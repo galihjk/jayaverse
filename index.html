@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#1d1245" />
+  <title>Jayaverse by Jayanti Fun-Lab</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #140c30;
+      --panel: #1f1548;
+      --tepi: #3b2d7a;
+      --jingga: #ffb347;
+      --biru: #4fd1ff;
+      --teks: #f1edff;
+      --redup: #b7addf;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh;
+      background: radial-gradient(1100px 700px at 50% -10%, #3a2380 0%, var(--bg) 62%);
+      color: var(--teks);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      padding: 48px 16px 80px;
+    }
+    header, main, footer { max-width: 960px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 36px; }
+    .oleh { letter-spacing: .22em; text-transform: uppercase; font-size: 12px; color: var(--redup); }
+    h1 {
+      margin: 10px 0 12px; font-size: clamp(40px, 8vw, 72px); line-height: 1;
+      background: linear-gradient(90deg, var(--jingga), #ff5f9e 45%, var(--biru));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    header p { margin: 0 auto; max-width: 560px; color: var(--redup); line-height: 1.6; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 360px)); justify-content: center; gap: 20px; }
+    .kartu {
+      display: block; text-decoration: none; color: inherit;
+      background: var(--panel); border: 1px solid var(--tepi); border-radius: 18px; overflow: hidden;
+      transition: transform .15s, border-color .15s;
+    }
+    .kartu:hover, .kartu:focus-visible { transform: translateY(-3px); border-color: var(--jingga); }
+    .kartu img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: left top; }
+    .isi { padding: 16px 18px 20px; }
+    .kartu h2 { margin: 0 0 6px; font-size: 22px; }
+    .kartu p { margin: 0 0 12px; color: var(--redup); line-height: 1.5; font-size: 15px; }
+    .chip { display: inline-block; font-size: 12px; padding: 3px 10px; border-radius: 999px; margin: 0 6px 6px 0;
+      background: rgba(255,255,255,.08); }
+    .chip.pemain { color: #7ee0a8; } .chip.alat { color: var(--jingga); }
+    footer { margin-top: 48px; text-align: center; font-size: 13px; color: var(--redup); opacity: .8; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="oleh">Jayanti Fun-Lab</div>
+    <h1>Jayaverse</h1>
+    <p>Wahana bermain sambil bugar. Pilih petualangan, lalu bergeraklah bersama Kak Anti.</p>
+  </header>
+
+  <main class="grid">
+    <a class="kartu" href="workout/">
+      <img src="aset/sampul-workout.jpg" alt="Pantai berpasir saat matahari terbit" />
+      <div class="isi">
+        <h2>Jayaverse Work Out</h2>
+        <p>Olahraga ±10 menit di depan webcam: jalan di tempat, lompat, merunduk, dan kayuh tangan untuk mengantar
+          Telur Fajar pulang. Buku pertama: <i>Legenda Pulau Seribu Naga</i>.</p>
+        <span class="chip pemain">1–2 pemain</span><span class="chip alat">📷 Laptop/PC + webcam</span><span class="chip">Berdampingan</span>
+      </div>
+    </a>
+  </main>
+
+  <footer>
+    Gambar kamera diproses di perangkat pemain dan tidak dikirim ke mana pun.<br>
+    Video: Dreamina AI · Musik: Suno AI · Suara: ElevenLabs · Gambar: ChatGPT / Gemini
+  </footer>
+</body>
+</html>
