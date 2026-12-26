@@ -24,19 +24,30 @@ Prompt untuk alat AI luar (Codex, Dreamina, gambar, Suno, ElevenLabs) judul pert
 3. Setel ambang dari masukan uji kamera pemilik (tombol `T` menampilkan angka mentah).
 
 ## Prototipe pelatih dumbbell (calon judul kedua, 26-12-2026)
-Judul kedua = work out **dewasa dengan dumbbell** (permintaan pemilik). Tahap sekarang hanya **visual pelatih**, belum tersambung ke
-game, kamera, galeri, atau suara. Buka `prototipe/pelatih.html` (bisa klik dua kali, tanpa server).
-- **Gaya terpilih: Studio** (keputusan pemilik 26-12-2026). Garis neon dan Siluet masih ada di prototipe sebagai pembanding.
-- Dua pelatih faceless bervisor: perempuan berkerudung dan laki-laki (ide pemilik). Baju longgar, lengan perempuan tertutup.
-- **3D dari kode, tanpa file aset dan tanpa pustaka**: `pelatih-tubuh.js` (rumus SDF → mesh + bobot tulang saat halaman dibuka),
-  `pelatih-gerak.js` (kerangka, IK, pustaka gerakan `PL.GERAKAN`), `pelatih-gambar.js` (WebGL2), `pelatih.js` (halaman).
-  Dipilih 3D karena gerakan harus bisa ditiru: satu pelatih menghadap depan, satu serong, jadi dua sudut terlihat sekaligus.
-- Gerakan baru = satu entri `PL.GERAKAN`: `tahap` (tempo + petunjuk + napas) dan `pose(u)`. Pose hanya angka supaya bisa dicampur.
-  `tangan.v` = genggaman relatif bahu, x ke arah luar badan.
-- Potongan lengan baju harus dilakukan pada bentuk lengannya sebelum digabung ke badan; kalau sesudahnya, ujung baju ikut terpotong.
-- Uji: `?gerak=squat&u=1` membekukan pose; juga `gaya`, `siapa`, `sudut`, `zum`, `ty`, `polos`. Foto dengan `uji/cdp.cjs`,
-  syarat `!!(window.PL&&PL.keadaan&&PL.keadaan.siap)`.
-- Belum: kelancaran saat berjalan bersama MediaPipe; ketiak masih sedikit menggembung saat lengan lurus di atas kepala.
+Judul kedua = work out **dewasa dengan dumbbell** (permintaan pemilik). Tahap sekarang hanya **visual pelatih**: `prototipe/roh.html`
+(bisa klik dua kali, tanpa server; tidak ditautkan dari galeri). Belum tersambung ke game, kamera, atau suara.
+- Dua pelatih faceless bervisor, perempuan berkerudung dan laki-laki (ide pemilik), digambar seluruhnya oleh kode tanpa file aset.
+  Gayanya sosok khayal seperti lukisan: tanpa detail realistis (jari, kerut), dengan partikel, angin, dan jejak gerak. Prototipe
+  pertama yang bergaya 3D realistis **ditolak pemilik** dan sudah dihapus (ada di riwayat git, commit 100c70b).
+- `pelatih-tubuh.js`: ukuran kerangka. `pelatih-gerak.js`: IK dan pustaka gerakan. Gerakan baru = satu entri `PL.GERAKAN`: `tahap`
+  (tempo + petunjuk + napas) dan `pose(u)`; `tangan.v` = genggaman relatif bahu, x ke arah luar badan.
+- Uji: `?gerak=squat&siapa=dia-p&sudut=-45&zum=1.5&ty=0.85&polos`, foto dengan `uji/cdp.cjs` (syarat
+  `!!(window.PL&&PL.keadaan&&PL.keadaan.siap)`). Belum diuji: kelancaran saat berjalan bersama MediaPipe.
+- `roh-hidup.js`: pegas per bagian badan (panggul memimpin, lengan dan kepala menyusul), napas, perpindahan berat, kain, partikel.
+  Hasil `pose()` wajib disalin sebelum diubah, karena memuat larik bersama (pernah membuat dumbbell naik perlahan).
+- `roh-lukis.js`: badan bukan mesh, tetapi ruas membulat yang dihitung di shader (tanpa jari, tanpa kerut). Aura = siluet yang
+  terseret angin dari bingkai ke bingkai. `roh.js`: merakit sosok, warna, pakaian, kamera, tombol.
+- Napas sengaja terlihat: menarik napas = cahaya masuk ke dada; membuang napas = uap dari bibir, embusan angin, riak lantai.
+- **Pedoman tetap pemilik: pelatih selalu bergerak natural seperti orang sungguhan**, termasuk saat bicara (mengangguk, bergestur,
+  menengok; yang tidak bicara menyimak dan ikut mengangguk). Contohnya gerakan `bicara`. `H.suara` (0–1) kini irama buatan; di game
+  nanti diisi dari kekuatan suara MP3, dan menggerakkan anggukan, gestur, serta batang suara di visor (pengganti mulut).
+- Efek (keputusan pemilik): aura penuh terasa seperti terbakar, jadi bawaannya efek tenang + **jejak artistik**. Tekstur jejak
+  menyimpan "kesegaran" siluet per tokoh (R/G) yang memudar; garis konturnya menjadi gema gerakan. Badan diam = tanpa jejak.
+- Seragam: visor besar + mikrofon mengikuti Kak Anti, emblem "J" Jayaverse / Jayanti Fun-Lab, motif kawung. Motif digambar di shader
+  dalam koordinat lokal badan (`motif` + `lokal` pada tiap bagian), jadi ikut miring dan memendek bersama badan.
+- Rok/tunik ditarik ke bentuk asal: bagian belakang menggantung lurus, bagian depan mengikuti kedua paha (masukan pemilik: saat
+  front squat kain depan dulu tersingkap ke pinggang). Selalu cek squat dan lunge dari depan **dan** serong setelah mengubah kain.
+- Kerudung lebar menutup bahu dan dada; bordirnya mengikuti tepi kain lewat jarak SDF, jadi tetap pas saat badan berputar.
 
 ## Peta kode
 Skrip biasa (bukan modul), semuanya di bawah satu objek global `JW`, dimuat berurutan oleh `index.html`:

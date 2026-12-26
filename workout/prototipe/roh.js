@@ -1,0 +1,201 @@
+// roh.js — roh.html: pelatih sebagai sosok khayal Jayaverse. Merakit badan dari ruas, kain, partikel, angin, dan kamera.
+// Parameter URL: ?gerak=squat &siapa=dua|dia-p|dia-l &sudut=derajat &zum &ty &polos &efek=0|0.5|1 &mulai=detik
+(function () {
+  const PL = window.PL, $ = s => document.querySelector(s), q = new URLSearchParams(location.search), { sin, cos, max, min, abs, hypot, PI, random, exp } = Math;
+  const { tb, kr, kl, tk, sl, nm, qp } = PL.vek, { halus, campur, jepit } = PL;
+  const st = PL.keadaan = { gerak: PL.GERAKAN[q.get('gerak')] ? q.get('gerak') : 'squat', siapa: q.get('siapa') || 'dua', laju: 1, putar: +(q.get('sudut') || 0) * PI / 180, tinggi: 0.045, zum: +(q.get('zum') || 1),
+    efek: q.has('efek') ? +q.get('efek') : 0.4, gema: q.has('gema') ? +q.get('gema') : 0.7, jeda: false, waktu: 0, w: +(q.get('mulai') || 0), fps: 0 };
+  if (q.has('polos')) document.body.classList.add('polos');
+  const lin = h => [1, 3, 5].map(i => Math.pow(parseInt(h.substr(i, 2), 16) / 255, 2.2)), ps = (...h) => h.map(lin);   // [atas, bawah, bayangan]
+  const lp = (a, b, t) => a.map((v, i) => campur(v, b[i], t));
+
+  const TOKOH = [
+    { id: 'dia-p', p: true, skala: 0.95, x: -0.86, hadap: 0.10, aura: [0.10, 0.58, 1.10], tepi: [1.0, 0.62, 0.36],
+      w: { kulit: ps('#f0b48c', '#d98c78', '#7a3a68'), baju: ps('#8a5cf0', '#5a3fd0', '#2a1a70'), celana: ps('#3c3494', '#2a2672', '#151044'), kepala: ps('#ff7d9c', '#f0507e', '#7c2468'), sepatu: ps('#f4f2ff', '#cfd8ff', '#6a62c0'), kain: ps('#ff6f92', '#ffb08a', '#8a2a70'), rok: ps('#6a48dc', '#8f5cf0', '#2c1c74'), sabuk: ps('#fff4fb', '#e6d8ff', '#7a62c4'), sarung: ps('#5a48d8', '#4434b4', '#221a68') } },
+    { id: 'dia-l', p: false, skala: 1.0, x: 0.86, hadap: -0.92, aura: [1.15, 0.50, 0.06], tepi: [1.0, 0.74, 0.44],
+      w: { kulit: ps('#dc9a70', '#c07858', '#5e2c58'), baju: ps('#22c4c0', '#1490a8', '#0e3a6c'), celana: ps('#26407c', '#1c2c62', '#0e143c'), kepala: ps('#2a2358', '#1c1844', '#0c0a28'), sepatu: ps('#f6f4ff', '#d4dcff', '#5c5cb4'), kain: ps('#ff9a3c', '#ffd070', '#a03a3c'), rok: ps('#1b9fae', '#1fb0b4', '#0e3a6c'), sabuk: ps('#fff8ee', '#e8dcff', '#6a62b4'), sarung: ps('#1c3a7c', '#162c64', '#0c1440') } },
+  ];
+  const PUTIH = lin('#f3efff'), BINGKAI = ps('#ffffff', '#dcd8ff', '#7468c4'); TOKOH[0].aksen = [0.10, 0.62, 1.0]; TOKOH[1].aksen = [1.0, 0.42, 0.05];
+  const partikel = PL.Partikel(1500), riakan = []; let G, angin = [1.4, 0, -0.6], semburan = 0;
+
+  function siapkan(t, i) {
+    t.K = PL.kerangka(t.p); t.hidup = PL.Hidup(i); t.jejak = [[], []]; t.xk = t.x; t.hk = t.hadap; t.lamaG = null; t.sisa = 0;
+    if (t.p) {
+      t.rok = PL.Kain(26, 9, true, r => campur(0.72, 1.46, r) / 26, 0.47, { layang: 0.55, berat: 5.5, redam: 0.975 });
+      t.ekor = [PL.Kain(5, 18, false, r => campur(0.055, 0.074, sin(r * PI)), 0.92, { layang: 2.2, berat: 1.9, redam: 0.985 }), PL.Kain(4, 14, false, () => 0.036, 0.66, { layang: 2.0, berat: 2.2, redam: 0.985 })];
+    } else {
+      t.rok = PL.Kain(24, 7, true, r => campur(0.80, 0.88, r) / 24, 0.170, { layang: 0.40, berat: 6.5, redam: 0.97 });
+      t.ekor = [PL.Kain(4, 17, false, r => campur(0.030, 0.042, r), 0.80, { layang: 2.2, berat: 1.9, redam: 0.985 }), PL.Kain(3, 14, false, () => 0.032, 0.58, { layang: 2.1, berat: 2.0, redam: 0.985 }), PL.Kain(4, 11, false, () => 0.034, 0.44, { layang: 1.3, berat: 3.6, redam: 0.98 })];
+    }
+  }
+
+  // ---------- Merakit satu sosok ----------
+  function rakit(t, i, mata, dt, keluar) {
+    const g = PL.GERAKAN[st.gerak], H = t.hidup, f = H.maju(g, st.w, st.waktu, dt), r = PL.selesaikan(t.K, H.x), dq = r.dq, K = t.K, P = t.p;
+    const c = cos(t.hk), s = sin(t.hk), sk = t.skala, D = p => [(c * p[0] + s * p[2]) * sk + t.xk, p[1] * sk * 1.045, (-s * p[0] + c * p[2]) * sk], ar = v => [c * v[0] + s * v[2], v[1], -s * v[0] + c * v[2]];
+    const T = (b, x, y, z) => D(PL.titikTulang(dq, b, [x, y, z])), arah = (b, v) => ar(qp([dq[b * 8], dq[b * 8 + 1], dq[b * 8 + 2], dq[b * 8 + 3]], v));
+    const n = H.napas, w = t.w, pusat = T(2, 0, 1.25, 0), sorot = g.sorot, panas = k => sorot.includes(k) ? 1 : 0, api = 0.25 + 0.85 * H.tenaga;
+    const B = (warna, ruas, o) => keluar.bagian.push(Object.assign({ warna, ruas, putih: PUTIH, aksen: t.aksen, saluran: i ? [0, 1, 0] : [1, 0, 0], tepi: t.tepi, aura: t.aura, pusat, panas: api, kuat: 0.42 + 0.35 * H.tenaga }, o));
+    const R = (a, b, r1, r2, p1, p2, t1, t2) => ({ a, b, r1: r1 * sk, r2: r2 * sk, p1, p2, t1, t2 });
+    // badan menyempit saat dilihat dari samping
+    const lihat = nm(kr(mata, pusat)), dDada = arah(2, [0, 0, 1]), depan = abs(tk(nm([dDada[0], 0, dDada[2]]), nm([lihat[0], 0, lihat[2]]))), lb = (d, sm) => campur(sm, d, depan);
+    const dada = 1 + 0.10 * (n - 0.3);
+    const sendi = [0, 1].map(k => { const o = k * 9, m = k ? -1 : 1, S = K.S; return { o, m, bahu: D(r.sendi[k].bahu), siku: D(r.sendi[k].siku), gg: D(r.genggam[k]), pinggul: D(r.sendi[k].pinggul), lutut: D(r.sendi[k].lutut), kaki: D(r.sendi[k].kaki), ujung: T(13 + o, K.B[0] * m, 0.030, 0.185), tumit: T(12 + o, K.A[0] * m, 0.045, -0.035), sumbu: nm(kr(T(9 + o, K.G[0] * m, K.G[1], K.G[2] + 0.1), T(9 + o, K.G[0] * m, K.G[1], K.G[2] - 0.1))) }; });
+
+    // --- badan
+    const lebarBahu = P ? 0.118 : 0.142, pg = panas('pinggang') * 0.9, pk = panas('punggung');
+    B(w.baju, [R(T(2, -lebarBahu * 0.72, 1.425, -0.01), T(2, lebarBahu * 0.72, 1.425, -0.01), P ? 0.056 : 0.066, P ? 0.056 : 0.066, pk * 0.5, pk * 0.5),
+      R(T(2, 0, 1.345, 0), T(1, 0, 1.13, 0.0), lb(P ? 0.128 : 0.152, 0.108) * dada, lb(P ? 0.094 : 0.112, 0.088), pk, pg),
+      R(T(1, 0, 1.13, 0), T(0, 0, 1.0, 0), lb(P ? 0.094 : 0.112, 0.088), lb(P ? 0.112 : 0.126, 0.104), pg, 0)], { k: 0.10, motif: 1, lokal: { o: T(2, 0, 1.33, 0.09), x: arah(2, [1, 0, 0]), y: arah(2, [0, 1, 0]), z: dDada } });
+    // sabuk seragam dengan gesper bercahaya
+    const ys = P ? 1.030 : 1.045, zs = P ? 0.098 : 0.106, xs = P ? 0.080 : 0.092, tS = t.w.sabuk, titikS = [[-xs, 0.02], [-0.04, zs - 0.018], [0.04, zs - 0.018], [xs, 0.02]].map(([x, z]) => T(0, x, ys, z));
+    B(tS, [R(titikS[0], titikS[1], 0.026, 0.026), R(titikS[1], titikS[2], 0.026, 0.026), R(titikS[2], titikS[3], 0.026, 0.026)], { k: 0.02, maju: 0.045 }); B([t.aksen, t.aksen, t.aksen], [R(T(0, -0.012, ys, zs + 0.006), T(0, 0.012, ys, zs + 0.006), 0.015, 0.015)], { maju: 0.06, sinar: 1.25 });
+    // --- tungkai
+    sendi.forEach((j, k) => {
+      const ph = panas('paha'), hm = panas('hamstring'), a = max(ph, hm);
+      B(w.celana, [R(j.pinggul, j.lutut, P ? 0.080 : 0.092, P ? 0.058 : 0.070, a * 0.75, a * 0.9, 0.1, 1), R(j.lutut, lp(j.lutut, j.kaki, 0.35), P ? 0.057 : 0.068, P ? 0.060 : 0.070, a * 0.6, 0), R(lp(j.lutut, j.kaki, 0.35), lp(j.lutut, j.kaki, 0.94), P ? 0.060 : 0.070, P ? 0.046 : 0.040)], { k: 0.025, motif: 3, lokal: { o: j.lutut, x: arah(10 + j.o, [j.m, 0, 0]), y: arah(10 + j.o, [0, 1, 0]), z: nm(tb(arah(10 + j.o, [0, 0, 1]), kl(arah(10 + j.o, [j.m, 0, 0]), 0.8))) } });
+      B(w.sepatu, [R(j.tumit, j.ujung, 0.038, 0.020), R(lp(j.kaki, j.lutut, 0.10), j.tumit, 0.034, 0.038), R(lp(j.kaki, j.lutut, 0.10), lp(j.kaki, j.lutut, 0.24), 0.038, 0.045)], { k: 0.03, maju: 0.02, motif: 4 });
+    });
+    // --- lengan
+    sendi.forEach((j, k) => {
+      const bh = panas('bahu'), bs = max(panas('bisep'), panas('trisep') * 0.8), tengah = lp(j.bahu, j.siku, 0.62), ag = nm(kr(j.gg, j.siku)), pgl = kr(j.gg, kl(ag, 0.085 * sk));
+      if (P) B(w.baju, [R(j.bahu, j.siku, 0.056, 0.043, max(bh, bs * 0.6), bs, 0.15, 1), R(j.siku, pgl, 0.043, 0.036, bs * 0.5, 0)], { k: 0.02, maju: 0.03, motif: 2 });
+      else {
+        B(w.kulit, [R(j.bahu, j.siku, 0.052, 0.041, bh * 0.5, bs), R(tengah, lp(j.siku, j.bahu, 0.2), 0.051, 0.042, bs, bs), R(j.siku, lp(j.siku, pgl, 0.4), 0.041, 0.043, bs * 0.4, 0), R(lp(j.siku, pgl, 0.4), pgl, 0.043, 0.026)], { k: 0.02, maju: 0.03 });
+        B(w.baju, [R(j.bahu, lp(j.bahu, j.siku, 0.52), 0.066, 0.058, bh, max(bh * 0.6, bs), 0.15, 1)], { maju: 0.045, motif: 2 });
+      }
+      // tangan: satu bentuk utuh tanpa jari
+      B(BINGKAI, [R(lp(pgl, j.siku, 0.16), pgl, 0.036, 0.031)], { maju: 0.045 }); B(w.sarung, [R(pgl, j.gg, 0.027, 0.036), R(tb(j.gg, kl(j.sumbu, -0.022)), tb(j.gg, kl(j.sumbu, 0.022)), 0.034, 0.034)], { k: 0.02, maju: 0.05 });
+      // dumbbell: batang terang, dua kepala segi gelap bertepi cahaya dan berinti nyala
+      if (H.beban < 0.04) return; const bb = H.beban, x = j.sumbu, ti = d => tb(j.gg, kl(x, d * sk * bb)), nyala = 1.2 + 0.6 * H.tenaga, gelap = ps('#4a3aa8', '#2c2478', '#120c3c');
+      B(ps('#ffffff', '#e8e4ff', '#8878c8'), [R(ti(-0.10), ti(0.10), 0.013 * bb, 0.013 * bb)], { maju: 0.02 });
+      for (const m of [-1, 1]) {
+        B(gelap, [R(ti(m * 0.076), ti(m * 0.106), 0.052 * bb, 0.047 * bb)], { maju: 0.03, tepi: lp(t.aura, [1, 1, 1], 0.25).map(v => v * 1.2), aura: t.aura, kuat: 0.9 });
+        B([t.aura, t.aura, t.aura], [R(ti(m * 0.090), ti(m * 0.094), 0.018 * bb, 0.018 * bb)], { maju: 0.095, sinar: nyala });
+      }
+    });
+
+    // --- kepala: tengok kecil ditambahkan di atas arah kepala dari kerangka
+    const L = T(4, 0, 1.688, -0.008), hz = arah(4, [0, 0, 1]), hy = arah(4, [0, 1, 0]), hx0 = arah(4, [1, 0, 0]), a = H.tengok * (i ? -1 : 1), an = H.angguk, lg = H.leng;
+    // tengok (putar), angguk (tunduk), lalu telengkan; poros di pangkal kepala supaya dagu ikut turun
+    const z1 = nm(tb(kl(hz, cos(a)), kl(hx0, sin(a)))), x1 = nm(sl(hy, z1)), mz = nm(tb(kl(z1, cos(an)), kl(hy, -sin(an)))), y1 = nm(sl(mz, x1)), mx = nm(tb(kl(x1, cos(lg)), kl(y1, sin(lg)))), my = nm(sl(mz, mx)), poros = T(4, 0, 1.60, -0.015), L3 = (x, y, z) => tb(poros, tb(tb(kl(mx, x * sk), kl(my, (y + 0.088) * sk)), kl(mz, (z + 0.007) * sk)));
+    const leher = T(3, 0, 1.50, -0.005), wajah = [R(L3(0, -0.016, 0.026), L3(0, -0.050, 0.038), 0.062, 0.045)];
+    if (P) {
+      B(w.kepala, [R(L3(0, 0.022, -0.012), L3(0, -0.035, 0.002), 0.100, 0.082), R(L3(0, -0.05, -0.01), T(2, 0, 1.475, 0.005), 0.072, 0.074, 0, 0, 1, 0.6), R(T(2, 0, 1.45, 0.012), T(2, 0, 1.30, 0.045), 0.112, lb(0.128, 0.098), 0, 0, 0.8, 1), R(T(2, -0.125, 1.408, 0), T(2, 0.125, 1.408, 0), 0.086, 0.086), R(T(2, -0.085, 1.33, 0.03), T(2, 0.085, 1.33, 0.03), 0.098, 0.098)], { k: 0.09, maju: 0.055, motif: 5, lokal: { o: T(2, 0, 1.33, 0.13), x: arah(2, [1, 0, 0]), y: arah(2, [0, 1, 0]), z: dDada } });
+      B(w.kulit, wajah, { maju: 0.095, k: 0.02 });
+    } else {
+      B(w.kulit, [R(leher, L3(0, -0.055, -0.01), 0.050, 0.044, 0, 0, 0.3, 0.3)], { maju: 0.02 });
+      B(w.kulit, [R(L3(0, 0.020, 0.000), L3(0, -0.052, 0.024), 0.080, 0.050)], { maju: 0.05, k: 0.03 });
+      // rambut: tiga lidah yang bergoyang seperti api
+      const v = k => 0.016 * sin(st.waktu * 3.1 + k * 1.7) + 0.010 * angin[0] * 0.4, jl = [];
+      jl.push(R(L3(0, 0.040, -0.022), L3(0, -0.012, -0.045), 0.082, 0.060));
+      [[-0.030, 0.0], [0.004, 0.4], [0.036, 0.9]].forEach(([x, k]) => jl.push(R(L3(x, 0.082, 0.050), L3(x * 1.2 + v(k), 0.150 - k * 0.018, -0.010 - k * 0.02), 0.032, 0.013), R(L3(x * 1.2 + v(k), 0.150 - k * 0.018, -0.010 - k * 0.02), L3(x * 1.4 + v(k) * 2.4, 0.158 - k * 0.02, -0.085), 0.018, 0.002)));
+      B(w.kepala, jl, { k: 0.022, maju: 0.075, tepi: t.aura });
+      // syal melilit leher
+      B(w.kain, [R(T(2, -0.070, 1.495, 0.018), T(2, 0.0, 1.475, 0.072), 0.034, 0.040), R(T(2, 0, 1.475, 0.072), T(2, 0.070, 1.495, 0.018), 0.040, 0.034), R(T(2, 0.070, 1.495, 0.018), T(2, 0.0, 1.505, -0.060), 0.034, 0.034), R(T(2, 0, 1.505, -0.060), T(2, -0.070, 1.495, 0.018), 0.034, 0.034)], { k: 0.03, maju: 0.07 });
+    }
+    // visor besar seperti milik Kak Anti: bingkai putih, lensa gelap, tali, penutup telinga, dan mikrofon
+    const ll = P ? 0.108 : 0.092, vd = 0.094, kepalaLok = { o: L3(0, 0.004, vd + 0.03), x: mx, y: my, z: mz }, vx = 0.060;
+    B(BINGKAI, [R(L3(-ll, 0.008, -0.020), L3(-vx - 0.014, 0.006, 0.066), 0.020, 0.042), R(L3(-vx, 0.004, vd - 0.012), L3(vx, 0.004, vd - 0.012), 0.050, 0.050), R(L3(vx + 0.014, 0.006, 0.066), L3(ll, 0.008, -0.020), 0.042, 0.020)], { k: 0.03, maju: 0.115, tepi: lp(t.aura, [1, 1, 1], 0.4) });
+    B(ps('#1a1650', '#120f3c', '#0a0828'), [R(L3(-vx + 0.002, 0.004, vd + 0.004), L3(vx - 0.002, 0.004, vd + 0.004), 0.038, 0.038)], { maju: 0.135, motif: 6, lokal: kepalaLok, suara: H.suara, kuat: 0.6, tepi: t.aura });
+    for (const m of [-1, 1]) { B(BINGKAI, [R(L3(m * ll, 0.0, -0.022), L3(m * (ll + 0.012), 0.0, -0.022), 0.034, 0.030)], { maju: 0.06 }); B([t.aksen, t.aksen, t.aksen], [R(L3(m * (ll + 0.018), 0, -0.022), L3(m * (ll + 0.020), 0, -0.022), 0.013, 0.013)], { maju: 0.085, sinar: 1.1 + 0.8 * H.suara }); }
+    B(ps('#4a4488', '#2c2766', '#15113c'), [R(L3(ll + 0.006, -0.022, -0.012), L3(ll - 0.012, -0.066, 0.050), 0.0065, 0.006), R(L3(ll - 0.012, -0.066, 0.050), L3(0.034, -0.074, 0.104), 0.006, 0.006), R(L3(0.034, -0.074, 0.104), L3(0.026, -0.073, 0.108), 0.0125, 0.0125)], { k: 0.006, maju: 0.14 });
+
+    // --- kain
+    const badan = [[T(2, 0, 1.36, 0), T(0, 0, 0.98, 0), 0.135 * sk, 0.125 * sk]], kaki = sendi.flatMap(j => [[j.pinggul, j.lutut, 0.092 * sk, 0.072 * sk], [j.lutut, j.kaki, 0.070 * sk, 0.055 * sk]]);
+    const ag = kl(angin, 1), catat = (k, warna, urai, tepi) => keluar.kain.push({ putih: PUTIH, aksen: t.aksen, saluran: i ? [0, 1, 0] : [1, 0, 0], v: k.verteks(), idx: k.idx, warna, tepi: tepi || t.tepi, aura: t.aura, urai, kuat: 0.30 + 0.25 * H.tenaga });
+    const angkat = sendi.map(j => jepit(1 + nm(kr(j.lutut, j.pinggul))[1], 0, 1));   // 0 = paha tegak, 1 = mendatar
+    if (t.rok) { t.rok.maju(k => { const o = k / t.rok.kol * 2 * PI + PI; return P ? T(0, sin(o) * 0.116, 1.02, cos(o) * 0.104) : T(0, sin(o) * 0.132, 1.035, cos(o) * 0.112); }, kaki.concat([[T(0, 0, 1.0, 0), T(0, 0, 0.92, 0), 0.110 * sk, (P ? 0.125 : 0.128) * sk]]), ag, st.waktu, dt, (k, v) => {
+      // belakang menggantung lurus ke bawah; depan mengikuti kedua paha, supaya saat jongkok kain terhampar di atas paha
+      const o = k / t.rok.kol * 2 * PI + PI, x = sin(o), z = cos(o), y = P ? 1.02 : 1.035, pj = (P ? 0.47 : 0.170) * v, rx = P ? campur(0.116, 0.225, v) : campur(0.132, 0.143, v), rz = P ? campur(0.104, 0.205, v) : campur(0.112, 0.128, v);
+      const a = T(0, x * (P ? 0.116 : 0.132), y, z * (P ? 0.104 : 0.112)), tegak = T(0, x * rx, y, z * rz); tegak[1] -= pj * sk;
+      const kiri = halus(-0.11, 0.11, x * rx), paha = (b, n) => T(b, x * campur(rx, 0.185, n), y - pj, z * campur(rz, 0.108, n)), ikut = lp(paha(19, angkat[1]), paha(10, angkat[0]), kiri);
+      const w = halus(-0.45, 0.35, z) * halus(0, 0.30, v), n = max(...angkat);
+      if (P) ikut[1] -= 0.13 * sk * v * v * min(...angkat) * exp(-Math.pow(x * rx / 0.075, 2));   // melandai di antara kedua paha
+      return { p: v ? lp(tegak, ikut, w * halus(0.02, 0.20, n)) : a, luar: arah(0, [x, 0, z]) }; }); catat(t.rok, w.rok, 0); }
+    const pasang = (k, jang, ls, y, z, b) => k.maju(u => T(b, jang + (u - (k.kol - 1) / 2) * ls, y, z), badan, ag, st.waktu + jang * 9, dt);
+    if (P) { t.ekor[0].maju(u => L3((u - 2) * 0.036, -0.045, -0.088), badan, ag, st.waktu, dt); catat(t.ekor[0], w.kain, 1); pasang(t.ekor[1], 0.055, 0.030, 1.45, -0.085, 2); catat(t.ekor[1], w.kain, 1); }
+    else { pasang(t.ekor[0], 0.025, 0.026, 1.50, -0.095, 2); catat(t.ekor[0], w.kain, 1); pasang(t.ekor[1], -0.040, 0.026, 1.49, -0.090, 2); catat(t.ekor[1], w.kain, 1); pasang(t.ekor[2], 0.075, 0.026, 0.99, -0.115, 0); catat(t.ekor[2], w.kain, 1); }
+
+    // --- jejak dan partikel
+    const mulut = L3(0, -0.055, 0.095), inti = T(2, 0, 1.33, 0.06);
+    if (dt > 0) {
+      sendi.forEach((j, k) => { const e = t.jejak[k]; e.push(j.gg); if (e.length > 30) e.shift(); });
+      const e = st.efek, kec = sendi.map((j, k) => { const u = t.jejak[k]; return u.length > 1 ? kl(kr(u[u.length - 1], u[u.length - 2]), 1 / dt) : [0, 0, 0]; }), ac = x => (random() - 0.5) * 2 * x;
+      const lahir = (laju, f) => { let m = laju * e * dt; m = Math.floor(m) + (random() < m % 1 ? 1 : 0); while (m-- > 0) f(); };
+      kec.forEach((v, k) => lahir(min(90, hypot(...v) * 65), () => partikel.tambah(tb(sendi[k].gg, [ac(.07), ac(.05), ac(.07)]), kl(v, 0.35), 0.6 + random() * 0.9, 0.007 + random() * 0.011, t.aura, 'bara')));
+      // tarik napas: cahaya dari sekeliling mengalir ke dada
+      if (f.tahap[4].startsWith('tarik')) lahir(46, () => { const o = random() * 6.28, y = ac(1); partikel.tambah(tb(inti, [cos(o) * 0.62, y * 0.45, sin(o) * 0.62]), [sin(o) * 0.5, 0, -cos(o) * 0.5], 1.1, 0.008 + random() * 0.007, lp(t.aura, [0.8, 0.9, 1], 0.45), 'napas', () => t.inti); });
+      // buang napas: semburan lembut dari bibir
+      if (H.buang && f.maju < 0.85) lahir(58, () => partikel.tambah(tb(mulut, [ac(.012), ac(.01), ac(.012)]), tb(kl(mz, 0.95 + random() * 0.5), [ac(.16), ac(.12) - 0.05, ac(.16)]), 0.9 + random() * 0.8, 0.022 + random() * 0.030, [0.20, 0.30, 0.42], 'napas'));
+      // bara halus dari badan yang sedang bekerja dan dari ujung kain
+      lahir(8 + 30 * H.tenaga, () => { const j = sendi[random() < 0.5 ? 0 : 1], o = panas('paha') || panas('hamstring') ? lp(j.pinggul, j.lutut, random()) : lp(j.bahu, j.siku, random()); partikel.tambah(tb(o, [ac(.07), ac(.07), ac(.07)]), [ac(.1), 0.15, ac(.1)], 1.1 + random(), 0.005 + random() * 0.009, lp([1.0, 0.45, 0.12], t.aura, random() * 0.6), 'bara'); });
+      t.ekor.forEach(k => lahir(16, () => { const o = (k.kol * (k.bar - 1) + Math.floor(random() * k.kol)) * 3; partikel.tambah([k.p[o], k.p[o + 1], k.p[o + 2]], kl(angin, 0.12), 0.8 + random() * 0.9, 0.005 + random() * 0.008, lp(w.kain[1], [1, 0.8, 0.6], 0.3), 'bara'); }));
+      // pergantian ke fase mendorong: gelombang di lantai dan embusan angin
+      if (H.buang && !t.dorong) { riakan[i + 2 * (t.sisa++ % 3)] = { x: t.xk, z: 0, t: 0 }; if (!i || st.siapa !== 'dua') semburan = g.rehat ? 0.5 : 1; } t.dorong = H.buang;
+    }
+    t.inti = inti;
+    t.jejak.forEach(e => keluar.pita.push({ titik: e.map((p, k) => { const m = k / (e.length - 1 || 1), a = e[max(0, k - 1)], v = min(1, hypot(...kr(p, a)) * 45); return [...p, 0.030 * m * m, m * m * v * 0.8 * st.efek]; }), warna: t.aura }));
+    sendi.forEach((j, k) => { keluar.kaki.push((j.kaki[0] + j.ujung[0]) / 2, (j.kaki[2] + j.ujung[2]) / 2, max(0, 0.85 - j.kaki[1] * 3), 0); });
+    return f;
+  }
+
+  // ---------- Garis angin: melintas dan sesekali membuat ikal ----------
+  const garisAngin = Array.from({ length: 11 }, (_, i) => ({ b: i * 2.399, y: 0.35 + (i * 0.618 % 1) * 1.9, z: -1.7 + (i * 0.382 % 1) * 2.3, w: random() * 6, l: 0.55 + random() * 0.4, ikal: i % 3 === 0 }));
+  function gambarAngin(dt, keluar) {
+    for (const a of garisAngin) {
+      a.w += dt * a.l * (0.55 + 0.35 * hypot(...angin) / 2); const T = 6.2, h = (a.w % T) - 0.6, t = [];
+      for (let k = 0; k < 44; k++) {
+        const s = h - (43 - k) * 0.030, ik = a.ikal ? jepit((s - 2.4) / 0.9, 0, 1) : 0; let x = -3.6 + (s - ik * 0.8) * 1.45, y = a.y + 0.13 * sin(s * 1.7 + a.b) + 0.05 * sin(s * 4.1 + a.b * 2), z = a.z + 0.25 * sin(s * 1.1 + a.b);
+        if (ik) { const th = ik * 2 * PI; x += 0.17 * sin(th); y += 0.17 * (1 - cos(th)); }
+        const m = k / 43; t.push([x, y, z, 0.0075 * sin(m * PI), sin(m * PI) * 0.34 * st.efek * halus(0, 0.6, h + 0.6) * halus(5.6, 4.6, h)]);
+      }
+      keluar.pita.push({ titik: t, warna: [0.75, 0.85, 1.0] });
+    }
+  }
+
+  // ---------- Putaran ----------
+  let tAkhir = 0;
+  function putar(now) {
+    const nyata = (now - tAkhir) / 1000 || 0.016, dt0 = min(0.05, nyata); st.fps = st.fps * 0.95 + 0.05 / max(0.001, nyata); tAkhir = now;
+    const dt = st.jeda ? 0 : dt0 * st.laju; langkah(dt, dt0); requestAnimationFrame(putar);
+  }
+  function langkah(dt, dt0) {
+    st.waktu += dt; st.w += dt; if (st.auto) st.putar = 0.55 * sin(st.waktu * 0.3);
+    semburan *= exp(-dt * 1.3); const w = st.waktu, kuat = (1.5 + 0.8 * PL.riak(w * 0.7, 1) + 3.6 * semburan) * (0.35 + 0.65 * st.efek);
+    angin = [kuat, 0.35 * PL.riak(w, 5) + 0.7 * semburan, -0.55 * kuat + 0.8 * PL.riak(w * 0.5, 9)];
+    const kan = $('#k'), dpr = min(1.5, window.devicePixelRatio || 1), W = Math.round(kan.clientWidth * dpr), Hh = Math.round(kan.clientHeight * dpr), as = W / Hh;
+    const jauh = max(6.0, (st.siapa === 'dua' ? 9.8 : 5.2) / as) / st.zum * (1 - 0.012 * semburan), e = st.tinggi, tuju = [0, +(q.get('ty') || 1.0), 0], mata = [sin(st.putar) * cos(e) * jauh, tuju[1] + sin(e) * jauh, cos(st.putar) * cos(e) * jauh];
+    const keluar = { bagian: [], kain: [], pita: [], kaki: [] }; let f0 = null; const pijak = [], warna = [];
+    TOKOH.forEach((t, i) => {
+      const ada = st.siapa === 'dua' || st.siapa === t.id; if (!ada) { pijak.push(0, 0, 0, 0); warna.push(0, 0, 0); return; }
+      const dua = st.siapa === 'dua', m = min(1, dt0 * 6); t.xk += ((dua ? t.x : 0) - t.xk) * m; t.hk += ((!dua ? 0.12 : PL.GERAKAN[st.gerak].bicara ? (i ? -0.38 : 0.34) : t.hadap) - t.hk) * m;
+      const f = rakit(t, i, mata, dt, keluar); f0 = f0 || f; pijak.push(t.xk, 0, 0.7 + 0.5 * t.hidup.tenaga, 0); warna.push(...t.aura);
+    });
+    if (dt > 0) { riakan.forEach(r => { r.t += dt; }); if (random() < dt * 26 * st.efek) partikel.tambah([-3 + random() * 5.5, random() * 2.4, -2 + random() * 3], [0.4, 0, 0], 3 + random() * 2, 0.004 + random() * 0.006, [1.0, 0.72, 0.5], 'debu'); }
+    partikel.maju(angin, w, dt); gambarAngin(dt, keluar);
+    const rk = new Float32Array(24); riakan.forEach((r, k) => { const a = r.t / 1.5; if (a < 1) rk.set([r.x, r.z, 0.15 + 1.5 * (1 - (1 - a) * (1 - a)), (1 - a) * (1 - a) * 0.9 * st.efek], k * 4); });
+    while (keluar.kaki.length < 16) keluar.kaki.push(0, 0, 0, 0);
+    G.gambar({ mata, tuju, fov: 0.44, waktu: w, dt, putar: st.putar, napas: TOKOH[0].hidup.napas, angin, bagian: keluar.bagian, kain: keluar.kain, pita: keluar.pita, partikel, aura: st.gema ? 0.13 : st.efek * 0.6, gema: st.gema, lantai: { pijak, warna, riak: rk, kaki: keluar.kaki } }, W, Hh);
+    if (f0) hud(f0); st.siap = true;
+  }
+
+  // ---------- Tulisan & tombol ----------
+  function hud(f) { const g = PL.GERAKAN[st.gerak], n = PL.fase(g, st.w); $('#ulang').textContent = n.ulangan + 1; $('#teks').textContent = n.tahap[3]; $('#napas').textContent = n.tahap[4] !== n.tahap[3].toLowerCase() ? n.tahap[4] : ''; $('#bilah').style.width = (n.maju * 100).toFixed(1) + '%'; }
+  const tombol = [], tandai = () => tombol.forEach(([b, f]) => b.classList.toggle('pilih', f()));
+  function tulis() { const g = PL.GERAKAN[st.gerak]; $('#nama').textContent = g.nama; $('#otot').textContent = g.otot; $('#fokus').textContent = g.fokus; tandai(); }
+  function buat(wadah, teks, klik, aktif) { const b = document.createElement('button'); b.textContent = teks; b.onclick = () => { klik(); tandai(); }; $(wadah).appendChild(b); if (aktif) tombol.push([b, aktif]); }
+  const jarak = () => { const s = document.createElement('span'); s.className = 'jarak'; $('#opsi').appendChild(s); };
+  // berganti gerakan tidak perlu dicampur: pegas membawa badan ke pose baru dengan sendirinya
+  Object.entries(PL.GERAKAN).forEach(([id, g]) => buat('#gerakan', g.nama, () => { if (st.gerak !== id) { st.gerak = id; st.w = 0; tulis(); } }, () => st.gerak === id));
+  [['Berdua', 'dua'], ['Pelatih perempuan', 'dia-p'], ['Pelatih laki-laki', 'dia-l']].forEach(([n, i]) => buat('#opsi', n, () => { st.siapa = i; }, () => st.siapa === i)); jarak();
+  [['Depan', 0], ['Serong', 0.7], ['Samping', 1.5]].forEach(([n, a]) => buat('#opsi', n, () => { st.auto = false; st.putar = a; }, () => !st.auto && abs(st.putar - a) < 0.01)); buat('#opsi', 'Kamera berayun', () => { st.auto = !st.auto; }, () => !!st.auto); jarak();
+  [['Jejak artistik', 0.4, 0.7], ['Efek tenang', 0.4, 0], ['Tanpa efek', 0, 0]].forEach(([n, e, g]) => buat('#opsi', n, () => { st.efek = e; st.gema = g; }, () => st.efek === e && st.gema === g)); jarak();
+  buat('#opsi', '½ lambat', () => { st.laju = st.laju === 1 ? 0.5 : 1; }, () => st.laju !== 1); buat('#opsi', 'Jeda', () => { st.jeda = !st.jeda; }, () => st.jeda);
+  const kan = $('#k'); let seret = null;
+  kan.addEventListener('pointerdown', e => { seret = [e.clientX, e.clientY]; kan.setPointerCapture(e.pointerId); st.auto = false; });
+  kan.addEventListener('pointermove', e => { if (!seret) return; st.putar -= (e.clientX - seret[0]) * 0.007; st.tinggi = max(0.01, min(0.7, st.tinggi + (e.clientY - seret[1]) * 0.004)); seret = [e.clientX, e.clientY]; tandai(); });
+  kan.addEventListener('pointerup', () => { seret = null; }); kan.addEventListener('wheel', e => { st.zum = max(0.7, min(3, st.zum * exp(-e.deltaY * 0.001))); }, { passive: true });
+  tulis();
+  setTimeout(() => { try { G = new PL.Pelukis(kan); TOKOH.forEach(siapkan); $('#muat').remove(); requestAnimationFrame(putar); } catch (e) { console.error(e); $('#muat').textContent = 'Pelatih gagal digambar.\n' + e.message; } }, 30);
+})();
