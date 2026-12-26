@@ -42,26 +42,32 @@ Skrip biasa (bukan modul), semuanya di bawah satu objek global `JW`, dimuat beru
 - `js/sesi.js`: mesin waktu (`tunggu`, `sampai`, `selama`; berhenti saat jeda, dibatalkan saat ke menu) + `sesi0()`
   bersama (Ruang Gerbang, kalibrasi, pemanasan, Lobi) + aturan (bintang, pulih, celetukan berjarak waktu, Telur Fajar,
   Matahari Jingga per zona) + registri `JW.judul` (`daftar`, `aktif`, `alat` = fungsi bersama untuk alur judul).
-- `judul/daftar.js`: judul yang tampil di menu (baris "Buku"). `judul/<id>/alur.js`: isi satu judul (lihat "Judul").
-- `js/main.js`: menu (termasuk pilihan judul), jeda (Spasi / tombol / silang tangan 2 dtk), keyboard, subtitle,
+- `judul/daftar.js`: judul yang tampil di galeri beserta rinciannya (genre, cocok untuk siapa, durasi, deskripsi). `judul/<id>/alur.js`: isi satu judul (lihat "Judul").
+- `js/main.js`: menu (galeri judul → rincian judul), jeda (Spasi / tombol / silang tangan 2 dtk), keyboard, subtitle,
   putaran utama.
 - `uji/`: harness uji permanen (lihat "Cara menjalankan & menguji"). `prompt/`: prompt aset judul pertama (arsip).
 
 ## Judul (cerita)
 Satu wahana (Ruang Gerbang + Lobi Pelangi + Kak Anti + Bubu), banyak judul/buku. **Pemain hanya mengunduh judul yang
 dipilih** (keputusan pemilik 26-12-2026, menjelang judul kedua).
+- **Menu dua tingkat** (keputusan pemilik 26-12-2026): halaman depan Jayaverse tetap satu kartu Work Out; `/workout/` dibuka
+  dengan **galeri judul**, tiap kartu membuka **halaman rincian** (deskripsi, genre, cocok untuk siapa, pilihan pemain/tingkat,
+  Mulai). Alasannya: pilihan judul harus jelas, dan galeri kelak bisa memuat judul selain olahraga (`jenis` di
+  `daftar.js` disiapkan untuk itu). Alamat rincian = `/workout/#<id>`, supaya tombol Back browser kembali ke galeri dan
+  satu judul bisa dibagikan langsung.
 - Bersama: `aset/gambar` (Kak Anti, Bubu, ikon HUD), `aset/musik` (tema, menang, lobi), `aset/video/zona0-lobi-a`,
   `aset/suara` + `data/naskah.json` (baris `G-*`, `A-00-*` kecuali `A-00-BUKU`, `B-00-KENALAN`). Daftar musik/video
   bersama ada di `MUSIK_BERSAMA`/`VIDEO_BERSAMA` di `aset.js`; nama lain dicari di folder judul.
 - Per judul `judul/<id>/`: `alur.js`, `naskah.json` (ID boleh sama dengan judul lain; MP3-nya dicari di folder judul),
-  `gambar/`, `musik/`, `suara/`, `video/`.
+  `gambar/`, `musik/`, `suara/`, `video/`, `sampul.jpg` (kartu galeri; dari klip zona, sisi kanan/bawah dipotong supaya
+  watermark hilang, label "AI" kiri atas tetap ada).
 - `alur.js` memanggil `JW.judul.daftar({ id, nama, lembar, gambarLepas, klipAwal, berikutnya, ringkasan, potret,
   buat(alat) })`. `buat` mengembalikan `{ lobi, urutan: [['S1', fn], ...] }`: `lobi()` = bagian Lobi milik judul
   (buku dibuka, peribahasa pembuka), dipanggil dari `sesi0`; `urutan` = zona judul setelah S0. `berikutnya` = null →
   layar akhir "Petualangan selesai!".
 - `prompt/` berisi prompt aset Pulau Naga yang sudah dipakai. Alamat di dalamnya (`data/naskah.json`, `aset/...`) masih
   susunan sebelum dipisah: naskah dan aset khas Pulau Naga kini di `judul/pulau-naga/`. Judul baru perlu prompt baru.
-- Judul baru: buat folder `judul/<id>/` dengan isi di atas, tambahkan satu baris di `judul/daftar.js`. Tes langsung:
+- Judul baru: buat folder `judul/<id>/` dengan isi di atas, tambahkan satu entri di `judul/daftar.js`. Tes langsung:
   `?judul=<id>&mulai=S3`.
 - **Belum dipisah:** gambar makhluk/benda khas Pulau Naga masih di `dunia.js` (kepiting, elang, komodo, Ratu, jembatan,
   sarang, …) dan penangan modus (`saatKayuh` laut/danau, `saatKepak`, `saatPanjat`, `saatLempar`) masih di `sesi.js`,

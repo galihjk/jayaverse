@@ -1,5 +1,6 @@
 // main.js — menu, mulai/selesai permainan, jeda, keyboard, subtitle, dan putaran utama.
-// Parameter URL ?mulai=S1 langsung ke zona 1, ?judul=<id> memilih judul (untuk pengembangan).
+// Menu dua tingkat: galeri judul → rincian satu judul (alamat #<id>, jadi tombol Back browser kembali ke galeri).
+// Parameter URL ?mulai=S1 langsung ke zona 1, ?judul=<id> langsung ke rincian judul itu.
 (function () {
   const JW = window.JW = window.JW || {};
   const $ = s => document.querySelector(s);
@@ -17,7 +18,7 @@
     document.querySelectorAll('.lapis').forEach(el => el.classList.toggle('tampil', el.id === id));
   }
 
-  // ---------- Menu judul ----------
+  // ---------- Menu: galeri judul dan rincian ----------
   document.querySelectorAll('[data-pemain]').forEach(b => b.onclick = () => {
     M.jumlah = +b.dataset.pemain;
     document.querySelectorAll('[data-pemain]').forEach(x => x.classList.toggle('pilih', x === b));
@@ -26,17 +27,57 @@
     M.tingkat = b.dataset.tingkat;
     document.querySelectorAll('[data-tingkat]').forEach(x => x.classList.toggle('pilih', x === b));
   });
-  // pilihan judul (buku) dibuat dari judul/daftar.js
+  // kartu galeri dan halaman rincian dibuat dari judul/daftar.js
   const daftarJudul = JW.DAFTAR_JUDUL || [];
-  const judulURL = new URLSearchParams(location.search).get('judul');
-  M.judul = (daftarJudul.find(j => j.id === judulURL) || daftarJudul[0] || {}).id || null;
+  const cariJudul = id => daftarJudul.find(j => j.id === id);
+  const sampul = j => `judul/${j.id}/sampul.jpg`;
+  function el(tag, kelas, teks) {
+    const e = document.createElement(tag); if (kelas) e.className = kelas; if (teks) e.textContent = teks;
+    return e;
+  }
+  const chipJudul = j => [el('span', 'chip jenis', j.jenis), ...j.genre.map(g => el('span', 'chip', g)),
+    el('span', 'chip cocok', j.cocok), el('span', 'chip', j.durasi)];
   daftarJudul.forEach(j => {
-    const b = document.createElement('button'); b.textContent = j.nama; b.dataset.judul = j.id;
-    b.classList.toggle('pilih', j.id === M.judul);
-    b.onclick = () => { M.judul = j.id; document.querySelectorAll('[data-judul]').forEach(x => x.classList.toggle('pilih', x === b)); };
-    $('#pilihJudul').appendChild(b);
+    const b = el('button', 'kartu'), img = el('img', 'sampul'), isi = el('span', 'isi');
+    b.dataset.judul = j.id; img.src = sampul(j); img.alt = '';
+    isi.append(el('span', 'nama', j.nama), el('span', 'ringkas', j.ringkas), ...chipJudul(j));
+    b.append(img, isi);
+    b.onclick = () => bukaJudul(j.id, true);
+    $('#galeriJudul').appendChild(b);
   });
-  document.querySelectorAll('[data-kembali]').forEach(b => b.onclick = keMenu);
+
+  let layarMenu = 'layarGaleri';   // tingkat menu yang ditampilkan lagi oleh keMenu()
+  // alamat lengkap ditulis (bukan '#id' saja) supaya ?mulai= tidak hilang di halaman uji yang memakai <base>
+  function catatAlamat(id) {
+    if (location.hash.slice(1) !== id) history.pushState(null, '', location.pathname + location.search + (id ? '#' + id : ''));
+  }
+  function bukaGaleri(catat) {
+    layarMenu = 'layarGaleri'; if (catat) catatAlamat('');
+    tampil(layarMenu);
+  }
+  function bukaJudul(id, catat) {
+    const j = cariJudul(id); if (!j) return bukaGaleri(catat);
+    M.judul = id; layarMenu = 'layarJudul'; if (catat) catatAlamat(id);
+    $('#rincianSampul').src = sampul(j);
+    $('#rincianNama').textContent = j.nama;
+    $('#rincianDeskripsi').textContent = j.deskripsi;
+    $('#rincianChip').replaceChildren(...chipJudul(j));
+    $('#rincianDaftar').replaceChildren(...j.rincian.flatMap(([label, isi]) => [el('dt', '', label), el('dd', '', isi)]));
+    tampil(layarMenu);
+  }
+  M.judul = (daftarJudul[0] || {}).id || null;
+  const judulAwal = location.hash.slice(1) || new URLSearchParams(location.search).get('judul');
+  if (judulAwal) bukaJudul(judulAwal);
+  // tombol Back/Forward browser; selama memuat diabaikan, saat bermain permainan dihentikan dulu
+  window.addEventListener('popstate', () => {
+    if ($('#layarMuat').classList.contains('tampil')) return;
+    if (M.main) keMenu();
+    bukaJudul(location.hash.slice(1));
+  });
+  $('#tombolGaleri').onclick = () => bukaGaleri(true);
+  document.querySelectorAll('[data-kembali]').forEach(b => b.onclick = () => {
+    keMenu(); if (b.dataset.kembali === 'galeri') bukaGaleri(true);
+  });
   $('#tombolKredit').onclick = () => tampil('layarKredit');
   $('#tombolMulai').onclick = () => mulai('kamera');
   $('#tombolSimulasi').onclick = () => mulai('simulasi');
@@ -61,7 +102,7 @@
     try {
       if (!M.asetSiap) { pesanMuat('Memuat gambar dan naskah…'); await JW.aset.muat(); JW.aset.siapkanVideo(); M.asetSiap = true; }
       if (JW.aset.judulAktif !== M.judul) {
-        const nama = (daftarJudul.find(j => j.id === M.judul) || {}).nama || M.judul;
+        const nama = (cariJudul(M.judul) || {}).nama || M.judul;
         pesanMuat('Memuat petualangan ' + nama + '…');
         await JW.aset.muatJudul(M.judul);
       }
@@ -127,7 +168,7 @@
     M.main = false; M.dijeda = false;
     $('#tombolJeda').classList.remove('tampil');
     JW.suara.musik('musik-tema');
-    tampil('layarJudul');
+    tampil(layarMenu);
   }
 
   function setJeda(b) {
@@ -143,7 +184,7 @@
   window.addEventListener('keydown', e => {
     if (JW.gerak.KUNCI_SIM && JW.gerak.KUNCI_SIM.has(e.code)) { JW.gerak.tombol.add(e.code); if (e.code.startsWith('Arrow')) e.preventDefault(); }
     if (e.repeat) return;
-    if (e.code === 'Space') { e.preventDefault(); if (M.main) setJeda(!M.dijeda); }
+    if (e.code === 'Space') { if (M.main) { e.preventDefault(); setJeda(!M.dijeda); } }
     else if (e.code === 'Escape' && M.main && !M.dijeda) setJeda(true);
     else if (e.code === 'KeyT') JW.dunia.uji = !JW.dunia.uji;
     else if (e.code === 'Enter' && M.main) JW.sesi.lewatiKalibrasi = true;
