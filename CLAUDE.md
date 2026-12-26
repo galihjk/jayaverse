@@ -11,7 +11,7 @@ HTML statis tanpa build step; publish dir = root.
 
 | Folder | Game | Pemain | Cara main |
 |---|---|---|---|
-| `workout/` | Jayaverse Work Out: olahraga dengan deteksi kamera, ±10 menit, banyak judul/buku (**versi uji**) | 1–2 | Laptop/PC + webcam, berdiri berdampingan |
+| `workout/` | Jayaverse Work Out: olahraga dengan deteksi kamera, ±10 menit, banyak judul/buku (**versi uji**) | 1–2 | Laptop/PC + webcam, berdiri berdampingan; judul dumbbell perlu sepasang dumbbell per orang |
 
 Asal-usul: Work Out dikembangkan di repo `galihjk/coopgames` (folder `jayaverse-workout/`) lalu dipindah ke sini
 26-12-2026. Riwayat commit sebelum itu ada di repo coopgames. Galeri coopgames (https://gcoopgames.netlify.app) cukup

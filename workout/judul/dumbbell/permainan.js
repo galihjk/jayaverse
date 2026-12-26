@@ -1,0 +1,178 @@
+// permainan.js — alur judul "Mengangkat Langit": sapaan → pemanasan → tiga pulau → jembatan cahaya → pendinginan → hasil.
+// Pelatih dan panggung digambar pelatih/roh.js; berkas ini mengatur waktu, hitungan pemain, pulau, dan tulisan di layar.
+// Uji: ?otomatis=1 &tiruan=1|2 &laju=4 (waktu dipercepat) &mulai=pemanasan|1|2|3|jembatan|pendinginan &hanya=1 (satu bagian itu saja) &n=4 (ulangan per set) &tanpa=1 (tanpa kamera) &bisu=1. Tombol T = angka kelancaran.
+(function () {
+  const PL = window.PL, G = window.JW.gerak, K = PL.Kamera, S = PL.Suara, $ = s => document.querySelector(s), q = new URLSearchParams(location.search), { min, max, floor, ceil, random } = Math, { jepit, halus } = PL;
+  const PIKSEL = 1.05e6, LAJU = +(q.get('laju') || 1), pilihAcak = a => a[floor(random() * a.length)];
+  // Santai: ulangan lebih sedikit, istirahat lebih panjang, dan gerakan kaki yang lebih dangkal sudah dihitung penuh
+  const TINGKAT = { santai: { n: 8, istirahat: 60, penutup: 'raise' }, bugar: { n: 10, istirahat: 45, penutup: 'thruster' } }, GANTI = 12;
+  const PULAU = [
+    { nama: 'Pulau Rimbun', gerak: ['squat', 'row'], jenis: 0, akhir: { x: -2.35, y: 2.55, z: -6, s: 0.85 } },
+    { nama: 'Pulau Kristal', gerak: ['rdl', 'press'], jenis: 1, akhir: { x: 2.35, y: 2.55, z: -6, s: 0.85 } },
+    { nama: 'Pulau Mercusuar', gerak: ['lunge', 'curl'], jenis: 2, akhir: { x: 0, y: 2.35, z: -6, s: 0.85 } } ];
+  const CERITA = [['C1-1', 'C1-2', 'C1-3', 'C1-4'], ['C2-1', 'C2-2', 'C2-3', 'C2-4'], ['C3-1', 'C3-2', 'C3-3', 'C3-4'], ['C4-1', 'C4-2', 'C4-3'], ['C5-1', 'C5-2', 'C5-3', 'C5-4'], ['C6-1', 'C6-2', 'C6-3']];
+  const M = PL.permainan = { jumlah: q.get('pemain') === '2' ? 2 : 1, tingkat: q.get('tingkat') === 'bugar' ? 'bugar' : 'santai', tanpaKamera: false, main: false, jeda: false, waktu: 0, kerja: null, hasil: [], langit: 0, bagian: '', catatan: [], fps: [] };
+  const pembaca = [PL.Pembaca(), PL.Pembaca()], kartu = [0, 1].map(i => { const e = $('.pemain.p' + i); return { e, isi: e.querySelector('i'), garis: e.querySelector('u'), n: e.querySelector('b'), dari: e.querySelector('.dari'), ket: e.querySelector('em'), siapa: e.querySelector('.siapa') }; });
+  const tulis = (s, t) => { const e = $(s); if (e.textContent !== t) e.textContent = t; }, aktif = () => M.tanpaKamera ? [] : G.pemain.filter(p => p.ikut);
+
+  // ---------- Waktu: semua penantian ikut berhenti saat jeda dan batal saat permainan dihentikan ----------
+  let menunggu = [], sesiKe = 0;
+  const HENTI = new Error('henti');
+  const sampai = (syarat, batas = Infinity) => new Promise((ya, tidak) => { menunggu.push({ syarat, habis: M.waktu + batas, ya, tidak }); }), tunggu = d => sampai(() => false, d);
+  const batalkan = () => { const m = menunggu; menunggu = []; m.forEach(x => x.tidak(HENTI)); };
+  const ucap = async (...ids) => { for (const id of ids) { await Promise.race([S.ucap(id), sampai(() => M.lewati, 60)]); await tunggu(0.35); } };
+  async function hitungMundur(d, judul, ket = '') { const akhir = M.waktu + d; let lama = -1; await sampai(() => { const s = max(0, ceil(akhir - M.waktu)); if (s !== lama) { lama = s; if (s <= 3 && s > 0) S.bunyi.hitung(); } M.teks = [judul, s ? ket + 'Mulai dalam ' + s : '', 1 - (akhir - M.waktu) / d]; return M.lewati; }, d); M.lewati = false; M.teks = null; }
+
+  // ---------- Pulau ----------
+  const pulauDi = i => M.pulau[i];
+  function siapkanPulau() { M.pulau = PULAU.map(p => ({ jenis: p.jenis, x: 0, y: 0.45, z: -3, s: 0.74, hidup: 0, nyala: 0, kabut: 0.3, ada: 0, naik: 0, tampil: false, selesai: false })); M.jembatan = 0; PL.keadaan.jembatan = 0; }
+  function majuPulau(dt) {
+    PL.keadaan.zum += ((M.pandang ? 0.72 : 1) - PL.keadaan.zum) * min(1, dt * 0.9);
+    M.pulau.forEach((p, i) => {
+      const a = min(1, dt * 1.6), t = p.selesai ? PULAU[i].akhir : { x: 0, y: 0.42 + 1.50 * p.hidup, z: -3, s: 0.74 }, h = p.selesai ? max(0.85, p.naik) : p.naik;
+      p.hidup += (h - p.hidup) * min(1, dt * 1.3); for (const k of ['x', 'y', 'z', 's']) p[k] += (t[k] - p[k]) * (p.selesai ? min(1, dt * 0.9) : a);
+      p.ada += ((p.tampil ? 1 : 0) - p.ada) * a; p.nyala = max(p.nyala * Math.exp(-dt * 1.6), 0.14 * p.hidup); p.kabut = -1.7 + 2.0 * halus(0.55, 0, p.hidup);
+    });
+    PL.keadaan.pulau = M.pulau.filter(p => p.ada > 0.01); PL.keadaan.jembatan += (M.jembatan - PL.keadaan.jembatan) * min(1, dt * 1.4); PL.keadaan.langit += (M.langit - PL.keadaan.langit) * min(1, dt * 0.12);
+  }
+
+  // ---------- Satu set ----------
+  function pilih(id) { PL.pilihGerak(id); PL.keadaan.w = 0; const g = PL.GERAKAN[id]; tulis('#nama', g.rehat ? '' : g.nama); tulis('#fokus', g.rehat ? '' : g.fokus); if (PL.tokoh[1].hidup) PL.tokoh[1].hidup.dalam = M.tingkat === 'santai' && ['squat', 'lunge'].includes(id) ? 0.70 : 1; }
+  // pasang(f): f = 0..1 kemajuan set, dirata-ratakan antarpemain
+  async function set(id, n, pasang, jeda = GANTI) {
+    pilih(id); if (jeda) { S.sela('M-' + id + '-1'); await hitungMundur(jeda, 'Siapkan ' + PL.GERAKAN[id].nama, PL.GERAKAN[id].serong ? 'Berdiri menyerong. ' : ''); }
+    PL.keadaan.w = 0; pembaca.forEach(s => { s.pilih(id); s.longgar = M.tingkat === 'santai' && id !== 'rdl' ? 0.78 : 1; }); S.bunyi.mulai();
+    const k = M.kerja = { id, n, pasang, f: 0, ucapan: {}, tDiam: M.waktu, tSaran: M.waktu, separuh: 0, cepat: 0, tempo: [false, false], tHilang: [0, 0], ikut: [false, false], mulai: M.waktu }; document.body.classList.add('set'); kartu.forEach(c => { c.garis.style.bottom = 70 * pembaca[0].longgar * (id === 'rdl' ? 0.86 : 1) + '%'; });
+    const g = PL.GERAKAN[id], rep = () => PL.fase(g, PL.keadaan.w).ulangan;
+    await sampai(() => { const r = rep(); aba(k, r, n); return r >= n || M.lewati; });
+    k.usai = true; if (!M.lewati) { pilih('rehat'); await sampai(() => aktif().every(p => pembaca[p.i].n >= n || !pembaca[p.i].bergerak && M.waktu - pembaca[p.i].tHitung2 > 1.2) || M.lewati, 4); }
+    M.lewati = false; const orang = [0, 1].filter(i => k.ikut[i]).map(i => ({ i, n: min(n, pembaca[i].n), separuh: pembaca[i].separuh, tempo: k.tempo[i], puncak: pembaca[i].puncakSemua.slice(), lama: pembaca[i].lama.slice() }));
+    M.hasil.push({ id, target: n, orang }); M.catatan.push(`${g.nama}: ` + (orang.map(o => `P${o.i + 1} ${o.n}/${n}+${o.separuh}½${o.tempo ? ' (ikut tempo)' : ''} [${o.puncak.join(' ')}] ${o.lama.join(' ')} dtk`).join('; ') || 'tanpa kamera'));
+    M.kerja = null; document.body.classList.remove('set'); pembaca.forEach(s => s.pilih(null)); S.sela(pilihAcak(['G-7', 'G-8', 'G-10', ...(M.tingkat === 'bugar' ? ['G-9'] : [])]));
+  }
+  // aba-aba menurut ulangan pelatih; masing-masing sekali per set
+  function aba(k, r, n) {
+    const sekali = (nama, ids) => { if (!k.ucapan[nama] && S.sela(pilihAcak(ids))) k.ucapan[nama] = true; };
+    if (r === 1) sekali('teknik', [`T-${k.id}-1`, `T-${k.id}-2`]); else if (r === floor(n / 2)) sekali('tengah', ['G-1', 'G-2']); else if (n > 4 && r === n - 2) sekali('dua', ['G-3', 'G-4']); else if (r === n - 1) sekali('akhir', ['G-5', 'G-6']);
+  }
+  function nilai(dt) {
+    const k = M.kerja, g = k && PL.GERAKAN[k.id], fp = k && (k.usai ? k.n : min(k.n, PL.fase(g, PL.keadaan.w).ulangan + PL.fase(g, PL.keadaan.w).maju * 0.25)); let jumlahF = 0, orang = aktif();
+    for (const p of M.tanpaKamera ? [] : G.pemain) {
+      const s = pembaca[p.i], h = s.maju(p, M.waktu, dt); if (!k || !p.ikut) continue; const c = kartu[p.i]; k.ikut[p.i] = true; if (s.tHitung2 == null || s.bergerak || h) s.tHitung2 = M.waktu;
+      if (h) {
+        k.tDiam = M.waktu; PL.riakPanggung(p.i); const lama = s.lama[s.lama.length - 1]; k.cepat = lama < 0.85 ? k.cepat + 1 : 0;
+        if (h === 'penuh' && s.n <= k.n) { S.bunyi.penuh(s.n, p.i); k.separuh = 0; k.tempo[p.i] = false; c.sampai = M.waktu + 0.5; const t = M.pulauAktif; if (t) { t.nyala = 1; PL.percik(t); } else M.pulau.forEach(x => { if (x.ada > 0.5) { x.nyala = 0.8; PL.percik(x, 8); } }); }
+        else if (h === 'separuh') { S.bunyi.separuh(); k.separuh++; c.teks = 'Hampir. Sedikit lebih jauh'; c.sampaiTeks = M.waktu + 2.5; }
+        if (k.separuh >= 2 && M.waktu > k.tSaran && S.sela(pilihAcak(['K-SEPARUH-1', 'K-SEPARUH-2']))) { k.separuh = 0; k.tSaran = M.waktu + 15; }
+        if (k.cepat >= 2 && M.waktu > k.tSaran && S.sela(pilihAcak(['K-CEPAT-1', 'K-CEPAT-2']))) { k.cepat = 0; k.tSaran = M.waktu + 15; }
+      } else if (s.bergerak) k.tDiam = M.waktu;
+      k.tHilang[p.i] = p.terlihat ? 0 : k.tHilang[p.i] + dt; if (k.tHilang[p.i] > 3 && M.waktu > k.tSaran && S.sela(pilihAcak(['K-HILANG-1', 'K-HILANG-2']))) k.tSaran = M.waktu + 15;
+      // gerakan yang tidak terbaca sama sekali: pulau naik mengikuti tempo pelatih, supaya pemain tidak merasa gagal
+      if (fp >= 4 && !s.n && !s.separuh) k.tempo[p.i] = true;
+      jumlahF += k.tempo[p.i] ? fp / k.n : min(1, (s.n + 0.5 * s.separuh) / k.n);
+      c.isi.style.height = min(100, s.u * 100).toFixed(0) + '%'; const angka = String(min(k.n, s.n)); if (c.n.textContent !== angka) c.n.textContent = angka; if (c.dari.textContent !== '/' + k.n) c.dari.textContent = '/' + k.n; c.e.classList.toggle('kena', M.waktu < (c.sampai || 0)); const sp = `Pemain ${p.i + 1}` + (s.separuh ? ` · ${s.separuh} separuh` : ''); if (c.siapa.textContent !== sp) c.siapa.textContent = sp;
+      const t = s.pesan || (M.waktu < (c.sampaiTeks || 0) ? c.teks : s.n >= k.n ? 'Selesai!' : k.tempo[p.i] ? 'Ikuti tempo pelatih' : ''); if (c.ket.textContent !== t) c.ket.textContent = t;
+      if (/menyerong/.test(s.pesan) && !k.ucapan.serong && M.waktu - k.mulai > 8 && S.sela('K-SERONG-1')) k.ucapan.serong = true;
+    }
+    if (!k) return; if (orang.length && !k.usai && M.waktu - k.tDiam > 10 && !k.ucapan.diam && orang.every(p => p.terlihat && pembaca[p.i].n < k.n && !k.tempo[p.i]) && S.sela(pilihAcak(['K-DIAM-1', 'K-DIAM-2']))) k.ucapan.diam = true;
+    k.f = max(k.f, M.tanpaKamera ? fp / k.n : orang.length ? jumlahF / orang.length : 0); k.pasang(k.f);
+  }
+
+  // ---------- Bagian-bagian sesi ----------
+  const bagian = (t, langit) => { M.bagian = t; if (langit != null) M.langit = langit; };
+  async function obrol(ids, dtk) {   // pelatih berbicara selama paling sedikit dtk detik; sisanya diam beristirahat
+    const akhir = M.waktu + dtk; pilih('bicara'); M.istirahat = dtk >= 20 ? { akhir, dtk } : null; for (const id of ids) { await ucap(id); if (M.lewati) break; }
+    if (M.waktu < akhir - 1.5 && !M.lewati) { pilih('rehat'); await sampai(() => M.lewati, akhir - M.waktu); } S.diam(); M.lewati = false; M.istirahat = null;
+  }
+  async function sapaan() {
+    bagian('', 0); PL.tanpaAlat = true; pilih('bicara'); S.musik('tenang');
+    if (!M.tanpaKamera) {
+      const siap = () => { const a = aktif(); return a.length >= K.jumlah && a.every(p => pembaca[p.i].acuan && p.utuh); }; bagian('Mencari posisi'); M.teks = ['Mundur sampai seluruh badan terlihat', 'lalu berdiri tegak', 0]; await tunggu(0.8); if (!siap()) S.ucap('P-POSISI-1'); let t = 0, ulang = M.waktu + 16;
+      await sampai(() => { t = siap() ? t + M.dt : 0; if (M.waktu > ulang && S.sela('P-POSISI-1')) ulang = M.waktu + 20; return t > 1.2 || M.lewati; }); M.lewati = false; aktif().forEach(p => G.kalibrasi(p)); M.teks = null; await ucap('P-SIAP-1'); bagian('');
+    }
+    M.pulau[0].tampil = true; await obrol(['B-ANTI-1', 'B-SEKAR-1', 'B-DAMAR-1', 'B-SEKAR-2', 'B-DAMAR-2', 'B-SEKAR-3', 'B-DAMAR-3'], 1);
+  }
+  // kamera mundur dan panel disingkirkan supaya pulau-pulau terlihat utuh
+  const pandang = b => { M.pandang = b; document.body.classList.toggle('pandang', b); };
+  const contoh = async (id, detik, ucapan) => { pilih(id); if (ucapan[0]) S.sela(ucapan[0]); const m = M.waktu; let k = 1; await sampai(() => { if (ucapan[k] && M.waktu - m > detik * 0.45 && S.sela(ucapan[k])) k++; return M.lewati; }, detik); M.lewati = false; };
+  async function pemanasan() {
+    PL.tanpaAlat = true; bagian('Pemanasan', 0.04); await obrol(['H-MULAI-1'], 1); await contoh('putarBahu', 24, ['H-BAHU-1', 'H-BAHU-2']); await contoh('bukaDada', 25, ['H-DADA-1', 'H-DADA-2']); await contoh('squatRingan', 32, ['H-SQUAT-1', 'H-SQUAT-2']); await contoh('engsel', 32, ['H-ENGSEL-1', 'H-ENGSEL-2']); bagian(''); await obrol(['H-SELESAI-1'], 9); PL.tanpaAlat = false; await obrol(['I1-BUKA-1', 'I1-BUKA-2'], 1);
+  }
+  async function pulau(i) {
+    const P = PULAU[i], p = pulauDi(i), T = TINGKAT[M.tingkat]; PL.tanpaAlat = false; M.pulauAktif = p; p.tampil = true; S.musik('latihan'); let dasar = 0;
+    for (let r = 0; r < 2; r++) {
+      bagian(`${P.nama} · putaran ${r + 1} dari 2`, 0.10 + i * 0.24 + r * 0.12);
+      for (const id of P.gerak) { const d0 = dasar; await set(id, M.n || T.n, f => { p.naik = d0 + 0.25 * f; }); dasar = p.naik; }
+      if (r === 1) { p.selesai = true; p.nyala = 1; S.bunyi.pulau(); PL.percik(p, 60); if (M.pulau[i + 1]) sampai(() => false, 5).then(() => { M.pulau[i + 1].tampil = true; }).catch(() => {}); }
+      bagian('Istirahat'); await obrol([...CERITA[i * 2 + r], ...(r === 1 && i < 2 ? [`I${i + 2}-BUKA-1`, `I${i + 2}-BUKA-2`] : [])], T.istirahat - GANTI);
+    }
+    M.pulauAktif = null;
+  }
+  async function jembatan() { PL.tanpaAlat = false; bagian('Jembatan cahaya', 0.80); S.musik('latihan'); await set(TINGKAT[M.tingkat].penutup, M.n || 8, f => { M.jembatan = f; }); M.jembatan = 1; S.bunyi.pulau(); M.pulau.forEach(p => { p.nyala = 1; PL.percik(p, 30); }); }
+  async function pendinginan() {
+    bagian('Pendinginan', 1); S.musik('tenang'); pandang(true); await obrol(['N-JEMBATAN-1'], 8); pandang(false); await obrol(['N-MULAI-1'], 6); PL.tanpaAlat = true; await contoh('regangSamping', 27.2, ['N-SAMPING-1']); await contoh('regangBahu', 26.4, ['N-BAHU-1']); await contoh('regangKaki', 24.6, ['N-KAKI-1']); await contoh('napasDalam', 26.4, ['N-NAPAS-1']); pandang(true); await obrol(['N-AKHIR-1', 'N-AKHIR-2'], 13); pandang(false);
+  }
+  const URUT = [['sapaan', sapaan], ['pemanasan', pemanasan], ['1', () => pulau(0)], ['2', () => pulau(1)], ['3', () => pulau(2)], ['jembatan', jembatan], ['pendinginan', pendinginan]];
+  async function jalankan(dari) {
+    const sesi = ++sesiKe, a = max(0, URUT.findIndex(u => u[0] === dari)); siapkanPulau(); for (let i = 0; i < 3; i++) if (a > i + 2) Object.assign(M.pulau[i], { naik: 1, hidup: 1, tampil: true, selesai: true, ada: 1 }, PULAU[i].akhir);  if (dari === 'pendinginan') M.jembatan = 1;
+    try { for (const [nama, f] of URUT.slice(a, q.has('hanya') ? a + 1 : undefined)) { const t = M.waktu; await f(); M.catatan.push(`— ${nama}: ${(M.waktu - t).toFixed(0)} dtk`); } if (sesi === sesiKe) selesai(true); } catch (e) { if (e !== HENTI) throw e; }
+  }
+
+  // ---------- Mulai, jeda, selesai ----------
+  async function mulai(tanpaKamera) {
+    if (M.memuat) return; M.memuat = true; S.siapkan(); M.tanpaKamera = tanpaKamera; $('#salah').textContent = ''; const tombol = $('#mulaiKamera'), kabar = t => { tombol.textContent = t; };
+    try { if (!tanpaKamera) { K.tiruan = +(q.get('tiruan') || 0); K.cara = q.get('deteksi') || K.cara; await K.nyalakan(M.jumlah, kabar); } } catch (e) { console.warn(e); K.matikan(); $('#salah').textContent = 'Kamera belum bisa dipakai. ' + K.galat(e) + ' Kamu juga bisa berlatih tanpa kamera.' + (e.message ? '\n' + e.message : ''); return; } finally { M.memuat = false; tombol.textContent = 'Mulai dengan kamera'; }
+    try { if (!q.has('otomatis') && document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen(); } catch (e) { /* boleh gagal */ }
+    pembaca.forEach(s => { s.pilih(null); s.lupakan(); }); Object.assign(M, { main: true, jeda: false, hasil: [], catatan: [], fps: [], waktu: 0, kerja: null, teks: null, istirahat: null, lewati: false, langit: 0, pulauAktif: null }); PL.keadaan.langit = 0; PL.keadaan.jeda = false;
+    $('#awal').hidden = $('#hasil').hidden = true; document.body.classList.add('main'); document.body.classList.toggle('tanpaKamera', tanpaKamera); jalankan(q.get('mulai'));
+  }
+  function setJeda(b) { if (!M.main || M.jeda === b) return; M.jeda = PL.keadaan.jeda = b; S.jeda(b); $('#jeda').hidden = !b; if (b) $('#lanjut').focus(); }
+  const KUNCI = 'jayaverse-dumbbell', baca = () => { try { return JSON.parse(localStorage.getItem(KUNCI)) || []; } catch (e) { return []; } };
+  function selesai(tamat) {
+    setJeda(false); pandang(false); sesiKe++; batalkan(); S.diam(); S.musik(tamat ? 'penutup' : null); if (!M.tanpaKamera) K.matikan(); M.main = false; M.kerja = null; document.body.classList.remove('main', 'set'); PL.tanpaAlat = true; PL.pilihGerak('rehat');
+    const siapa = [0, 1].filter(i => M.hasil.some(h => h.orang.some(o => o.i === i))), total = siapa.map(i => M.hasil.reduce((a, h) => a + (h.orang.find(o => o.i === i) || { n: 0 }).n, 0)), nama = [...new Set(M.hasil.map(h => h.id))];
+    $('#judulHasil').textContent = tamat ? 'Langit terangkat' : 'Latihan dihentikan'; const jadi = M.pulau.filter(p => p.selesai).length, semuaPenuh = tamat && siapa.length && M.hasil.every(h => h.orang.every(o => o.n >= h.target));
+    $('#kataHasil').textContent = (jadi === 3 ? 'Ketiga pulau sudah melayang. ' : jadi ? `${jadi} pulau sudah melayang. ` : '') + (semuaPenuh ? 'Semua set penuh. Kalau tadi terasa ringan, coba beban sedikit lebih berat di latihan berikutnya.' : tamat ? 'Beri badanmu istirahat sehari sebelum latihan berikutnya.' : 'Tidak apa-apa. Datang lagi kapan pun kamu siap.');
+    const T = $('#tabelHasil'); T.replaceChildren(); T.hidden = !siapa.length; const br = (sel, tag) => { const r = T.insertRow(); sel.forEach(t => { const c = document.createElement(tag); c.textContent = t; r.appendChild(c); }); };
+    br(['Gerakan', ...siapa.map(i => 'Pemain ' + (i + 1))], 'th'); nama.forEach(id => { const hs = M.hasil.filter(h => h.id === id); br([PL.GERAKAN[id].nama, ...siapa.map(i => { const o = hs.map(h => h.orang.find(x => x.i === i)).filter(Boolean); const sp = o.reduce((a, x) => a + x.separuh, 0); return o.length && o.every(x => x.tempo && !x.n) ? 'ikut tempo pelatih' : `${o.reduce((a, x) => a + x.n, 0)} dari ${hs.reduce((a, h) => a + h.target, 0)}` + (sp ? `, ${sp} separuh` : ''); })], 'td'); }); br(['Total ulangan penuh', ...total.map(String)], 'td');
+    const lalu = baca().filter(x => x.tamat).pop(); $('#lalu').textContent = lalu && siapa.length ? `Latihan lengkap terakhir: ${new Date(lalu.tgl).toLocaleDateString('id-ID', { day: 'numeric', month: 'long' })}, tingkat ${lalu.tingkat === 'bugar' ? 'Bugar' : 'Santai'}, total ${lalu.total.join(' dan ')} ulangan.` : '';
+    if (siapa.length && !K.tiruan) try { localStorage.setItem(KUNCI, JSON.stringify([...baca(), { tgl: Date.now(), tingkat: M.tingkat, tamat, total }].slice(-60))); } catch (e) { /* mode privat */ }
+    const f = M.fps, a = f.length ? f.reduce((x, y) => x + y, 0) / f.length : 0; $('#catatan').textContent = [`Mengangkat Langit, ${M.tingkat}, ${M.tanpaKamera ? 'tanpa kamera' : K.jumlah + ' orang'}, ${(M.waktu / 60).toFixed(1)} menit. Gambar rata-rata ${a.toFixed(0)}/dtk, terendah ${f.length ? min(...f).toFixed(0) : '-'}; deteksi ${K.hz.toFixed(0)}/dtk ${K.ms.toFixed(0)} ms.`, ...M.catatan].join('\n'); $('#hasil').hidden = false;
+  }
+
+  // ---------- Setiap bingkai (dipanggil roh.js sebelum menggambar) ----------
+  let tFps = 0;
+  PL.tiapBingkai = (now, nyata) => {
+    if (!M.pulau) { siapkanPulau(); PL.keadaan.piksel = PIKSEL; PL.keadaan.laju = LAJU; PL.keadaan.langit = 0.35; PL.pilihGerak('rehat'); PL.tanpaAlat = true; }
+    const dt = min(0.05, nyata) * LAJU; if (!M.main) { if (!M.pulau.some(p => p.selesai)) { M.langit = 0.35; } majuPulau(dt); S.maju(dt); return; }
+    if (!M.tanpaKamera) { if (!M.jeda) K.maju(now, dt); K.gambar($('#kam').getContext('2d')); } if (M.jeda) return;
+    M.dt = dt; M.waktu += dt; tFps += nyata; if (tFps > 2) { tFps = 0; M.fps.push(PL.keadaan.fps); }
+    nilai(dt); S.maju(dt); majuPulau(dt);
+    const selesaiTunggu = menunggu.filter(m => m.syarat() || M.waktu >= m.habis); if (selesaiTunggu.length) { menunggu = menunggu.filter(m => !selesaiTunggu.includes(m)); selesaiTunggu.forEach(m => m.ya()); }
+    layar();
+  };
+  function layar() {
+    const u = S.sekarang, e = $('#ucap'); e.classList.toggle('sembunyi', !u); if (u && e.dataset.id !== u.id) { e.dataset.id = u.id; e.style.setProperty('--w', { S: '#ff9fb8', D: '#ffb866', A: '#8fdcff' }[u.tokoh]); e.children[0].textContent = window.NASKAH.tokoh[u.tokoh]; e.children[1].textContent = u.teks; } if (!u) e.dataset.id = '';
+    tulis('#bagian', M.bagian); const g = PL.GERAKAN[PL.keadaan.gerak], f = PL.fase(g, PL.keadaan.w); let t = '', n = '', b = 0;
+    if (M.teks) [t, n, b] = M.teks; else if (M.istirahat) { const s = max(0, ceil(M.istirahat.akhir - M.waktu)); t = s ? `Istirahat ${s}` : 'Bersiap'; n = 'Minum seteguk kalau perlu'; b = 1 - s / M.istirahat.dtk; } else if (!g.bicara && !g.rehat) { t = f.tahap[3]; n = f.tahap[4] !== t.toLowerCase() ? f.tahap[4] : ''; b = f.maju; }
+    tulis('#teks', t); tulis('#napas', n); $('.bilah').style.visibility = t ? '' : 'hidden'; $('#bilah').style.width = (jepit(b, 0, 1) * 100).toFixed(1) + '%';
+    kartu.forEach((c, i) => { c.e.hidden = M.tanpaKamera || !G.pemain[i].ikut; }); tulis('#posisi', M.tanpaKamera || M.kerja && !aktif().some(p => !p.terlihat) ? '' : aktif().map(p => [p, K.saran(p, pembaca[p.i].acuan)]).filter(x => x[1]).map(([p, s]) => `Pemain ${p.i + 1}: ${s}`).join('. '));
+    if (!$('#kinerja').hidden) tulis('#kinerja', `Gambar ${PL.keadaan.fps.toFixed(0)}/dtk, deteksi ${K.hz.toFixed(0)}/dtk ${K.ms.toFixed(0)} ms`);
+  }
+  // pemain tiruan mengikuti pelatih sedikit terlambat; pemain kedua bergerak setengah
+  K.poseTiruan = () => { const g = PL.keadaan.gerak; return M.kerja && !PL.GERAKAN[g].rehat && !q.has('diam') ? { id: g, w: max(0, PL.keadaan.w - 0.4), dalam: [1, 0.62] } : null; };
+
+  // ---------- Tombol ----------
+  const kelompok = (k, nilai0, pakai) => { const b = [...document.querySelectorAll(`[data-${k}]`)], tandai = v => b.forEach(x => { x.classList.toggle('pilih', x.dataset[k] === v); x.setAttribute('aria-pressed', x.dataset[k] === v); }); b.forEach(x => { x.onclick = () => { pakai(x.dataset[k]); tandai(x.dataset[k]); }; }); tandai(String(nilai0)); };
+  kelompok('pemain', M.jumlah, v => { M.jumlah = +v; }); kelompok('tingkat', M.tingkat, v => { M.tingkat = v; });
+  const tandaiSuara = () => { $('#tSuara').textContent = S.nyala ? 'Suara menyala' : 'Suara mati'; $('#tSuara').classList.toggle('pilih', S.nyala); $('#ketSuara').textContent = !S.nyala ? 'Ucapan pelatih tampil sebagai teks.' : window.NASKAH.suara ? '' : S.adaSementara() ? 'Untuk sementara memakai suara bawaan browser.' : 'Browser ini tidak punya suara bahasa Indonesia, jadi ucapan tampil sebagai teks.'; }; S.saatSiap = tandaiSuara; tandaiSuara();
+  $('#tSuara').onclick = () => { S.nyala = !S.nyala; if (!S.nyala) S.diam(); tandaiSuara(); };
+  $('#mulaiKamera').onclick = () => mulai(false); $('#mulaiTanpa').onclick = () => mulai(true); $('#lanjut').onclick = () => setJeda(false); $('#akhiri').onclick = () => selesai(false); $('#tJeda').onclick = e => { e.target.blur(); setJeda(true); }; $('#tLewati').onclick = e => { e.target.blur(); lewati(); };
+  $('#ulangi').onclick = () => { $('#hasil').hidden = true; $('#awal').hidden = false; siapkanPulau(); }; $('#salin').onclick = async e => { const r = document.createRange(); r.selectNodeContents($('#catatan')); const p = getSelection(); p.removeAllRanges(); p.addRange(r); let ok = document.execCommand('copy'); if (!ok) try { await navigator.clipboard.writeText($('#catatan').textContent); ok = true; } catch (x) { /* sudah terpilih */ } e.target.textContent = ok ? 'Tersalin' : 'Tekan Ctrl+C'; };
+  const lewati = () => { if (M.main && !M.jeda) { M.lewati = true; if (!M.kerja) S.diam(); } };
+  addEventListener('keydown', e => { if (e.repeat) return; if (e.code === 'Space' && M.main) { e.preventDefault(); if (document.activeElement) document.activeElement.blur(); setJeda(!M.jeda); } else if (e.code === 'Escape' && M.main) setJeda(true); else if (e.code === 'ArrowRight') lewati(); else if (e.code === 'KeyT') $('#kinerja').hidden = !$('#kinerja').hidden; });
+  let tTetikus; addEventListener('pointermove', () => { document.body.classList.add('gerakTetikus'); clearTimeout(tTetikus); tTetikus = setTimeout(() => document.body.classList.remove('gerakTetikus'), 2500); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) setJeda(true); });
+  if (q.has('bisu')) { S.nyala = false; tandaiSuara(); } if (q.get('n')) M.n = +q.get('n');
+  const cek = setInterval(() => { if (!PL.keadaan || !PL.keadaan.siap) return; clearInterval(cek); $('#awal').hidden = false; if (q.has('otomatis')) mulai(q.has('tanpa')); }, 60);
+})();

@@ -9,10 +9,10 @@ const [, , keluar, ...sumber] = process.argv;
 if (!keluar || !sumber.length) { console.log('pakai: node daftar-rekam.cjs <keluaran.html> <naskah.json> [naskah2.json ...]'); process.exit(1); }
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // folder suara untuk tiap naskah: data/naskah.json → aset/suara/, judul/<id>/naskah.json → judul/<id>/suara/
-const folderSuara = f => { const p = path.resolve(f).replace(/\\/g, '/'); const m = p.match(/judul\/([^/]+)\/naskah\.json$/); return m ? `judul/${m[1]}/suara/` : 'aset/suara/'; };
+const folderSuara = f => { const p = path.resolve(f).replace(/\\/g, '/'); const m = p.match(/judul\/([^/]+)\/naskah\.js(?:on)?$/); return m ? `judul/${m[1]}/suara/` : 'aset/suara/'; };
 const tokoh = {}, baris = [], judul = [];
 for (const f of sumber) {
-  const n = JSON.parse(fs.readFileSync(f, 'utf8'));
+  const isi = fs.readFileSync(f, 'utf8'), n = JSON.parse(f.endsWith('.js') ? isi.slice(isi.indexOf('window.NASKAH = ') + 16).replace(/;\s*$/, '') : isi);
   Object.assign(tokoh, n.tokoh); judul.push(n.judul);
   for (const b of n.baris) baris.push({ ...b, folder: folderSuara(f) });
 }

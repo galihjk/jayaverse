@@ -4,6 +4,8 @@
 //   jenis    = kelompok besar permainan ("Olahraga"); disiapkan kalau kelak ada judul selain olahraga
 //   ringkas  = satu kalimat untuk kartu galeri; deskripsi = paragraf untuk halaman rincian
 //   rincian  = [label, isi] yang tampil di halaman rincian, bebas ditambah per judul
+//   halaman  = (opsional) judul dengan halaman permainan sendiri; tombol Mulai membuka halaman itu dan membawa pilihan
+//              pemain & tingkat. Tanpa ini, judul dimainkan mesin video di js/.
 window.JW = window.JW || {};
 JW.DAFTAR_JUDUL = [
   {
@@ -18,6 +20,21 @@ JW.DAFTAR_JUDUL = [
       ['Cocok untuk', 'Semua umur, sendiri atau berdua dengan teman dan keluarga'],
       ['Gerakan', 'Jalan dan lari di tempat, geser, lompat, merunduk, kayuh, kepak, lempar, panjat'],
       ['Sambil belajar', 'Fakta alam: karang, bakau, awan, komodo, gunung api'],
+    ],
+  },
+  {
+    id: 'dumbbell', nama: 'Mengangkat Langit', halaman: 'judul/dumbbell/index.html',
+    jenis: 'Olahraga', genre: ['Latihan dumbbell', 'Kelas dipandu', 'Fantasi'],
+    cocok: 'Dewasa', durasi: '±20 menit',
+    ringkas: 'Angkat tiga pulau dari laut awan, satu ulangan demi satu ulangan. Versi uji.',
+    deskripsi: 'Tiga pulau tenggelam di laut awan karena lama tidak dikunjungi. Berlatihlah dengan dumbbell bersama ' +
+      'Sekar yang tenang dan Damar yang ceria. Setiap ulangan yang rapi mengangkat pulau sedikit demi sedikit, dari ' +
+      'sore sampai malam berbintang. Tidak ada adu cepat, dan boleh berhenti kapan saja.',
+    rincian: [
+      ['Cocok untuk', 'Orang dewasa sehat, sendiri atau berdua'],
+      ['Perlu disiapkan', 'Sepasang dumbbell per orang, air minum, dan lantai kosong di sekitarmu'],
+      ['Gerakan', 'Squat, row, deadlift, shoulder press, lunge, curl, ditambah satu gerakan penutup'],
+      ['Susunan', 'Pemanasan, tiga pulau, jembatan cahaya, pendinginan'],
     ],
   },
 ];

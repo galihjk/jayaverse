@@ -63,6 +63,7 @@
     $('#rincianDeskripsi').textContent = j.deskripsi;
     $('#rincianChip').replaceChildren(...chipJudul(j));
     $('#rincianDaftar').replaceChildren(...j.rincian.flatMap(([label, isi]) => [el('dt', '', label), el('dd', '', isi)]));
+    $('#tombolSimulasi').parentElement.hidden = !!j.halaman;   // judul berhalaman sendiri punya pilihan tanpa kamera sendiri
     tampil(layarMenu);
   }
   M.judul = (daftarJudul[0] || {}).id || null;
@@ -79,7 +80,10 @@
     keMenu(); if (b.dataset.kembali === 'galeri') bukaGaleri(true);
   });
   $('#tombolKredit').onclick = () => tampil('layarKredit');
-  $('#tombolMulai').onclick = () => mulai('kamera');
+  $('#tombolMulai').onclick = () => {
+    const j = cariJudul(M.judul);
+    if (j && j.halaman) location.href = `${j.halaman}?pemain=${M.jumlah}&tingkat=${M.tingkat}`; else mulai('kamera');
+  };
   $('#tombolSimulasi').onclick = () => mulai('simulasi');
   $('#tombolGagalSimulasi').onclick = () => mulai('simulasi');
   $('#tombolLanjut').onclick = () => setJeda(false);

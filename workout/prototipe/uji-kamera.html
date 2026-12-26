@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uji kamera: Pelatih Dunia Jayaverse</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0722; color: #f4efff; font-family: "Segoe UI", system-ui, sans-serif; }
+  #k { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .atas { position: fixed; left: 28px; top: 20px; width: min(26vw, 350px); pointer-events: none; text-shadow: 0 1px 8px #0d0722; }
+  .atas small { font-size: 14px; opacity: .75; }
+  .atas h1 { margin: 2px 0 4px; font-size: clamp(26px, 3vw, 44px); line-height: 1.05; font-weight: 700; }
+  .otot { color: #ffb066; font-size: 16px; } .fokus { margin-top: 8px; font-size: 16px; line-height: 1.4; opacity: .88; }
+  .kanan { position: fixed; right: 24px; top: 20px; width: min(24vw, 330px); }
+  #kam { width: 100%; aspect-ratio: 4/3; border-radius: 14px; background: #1a1140; display: block; }
+  #posisi { margin-top: 8px; font-size: 16px; line-height: 1.35; color: #ffd28a; min-height: 22px; text-shadow: 0 1px 6px #0d0722; }
+  #kinerja { margin-top: 6px; text-shadow: 0 1px 4px #0d0722, 0 0 8px #0d0722; font-size: 13px; line-height: 1.5; font-variant-numeric: tabular-nums; white-space: pre-line; }
+  .pemain { position: fixed; bottom: 74px; display: flex; align-items: flex-end; gap: 14px; text-shadow: 0 1px 8px #0d0722; }
+  .pemain.p0 { left: 28px; } .pemain.p1 { right: 28px; flex-direction: row-reverse; text-align: right; }
+  .ukur { position: relative; width: 20px; height: 190px; border-radius: 10px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .ukur i { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: var(--w); border-radius: 10px; }
+  .ukur u { position: absolute; left: 0; right: 0; bottom: 70%; height: 3px; background: #fff; opacity: .8; }
+  .pemain b { display: block; font-size: clamp(64px, 8.4vw, 118px); line-height: .9; font-variant-numeric: tabular-nums; }
+  .pemain span { font-size: 18px; } .pemain em { display: block; font-style: normal; font-size: 18px; min-height: 26px; color: #ffd28a; }
+  .pemain.kena b { color: var(--w); }
+  .isyarat { position: fixed; left: 50%; bottom: 74px; transform: translateX(-50%); text-align: center; pointer-events: none; width: 44vw; }
+  .isyarat .teks { font-size: clamp(26px, 3vw, 42px); font-weight: 650; text-shadow: 0 2px 18px #0d0722, 0 0 4px #0d0722; }
+  .isyarat .napas { height: 24px; font-size: 18px; color: #8fdcff; text-shadow: 0 0 6px #0d0722; }
+  .bilah { height: 5px; width: 300px; max-width: 100%; border-radius: 9px; background: rgba(255,255,255,.16); margin: 8px auto 0; overflow: hidden; }
+  .bilah i { display: block; height: 100%; width: 0; border-radius: 9px; background: linear-gradient(90deg, #ff8a3d, #ff5f9e); }
+  #kabar { position: fixed; left: 50%; top: 24px; transform: translateX(-50%); padding: 10px 22px; border-radius: 14px; background: rgba(18,10,46,.84); font-size: clamp(20px, 2vw, 28px); text-align: center; max-width: 44vw; }
+  #kabar:empty { display: none; }
+  .bawah { position: fixed; left: 0; right: 0; bottom: 12px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; padding: 0 14px; }
+  button { font: inherit; font-size: 15px; color: #fff; background: rgba(24,14,58,.8); border: 1px solid rgba(255,255,255,.24); border-radius: 11px; padding: 7px 13px; cursor: pointer; }
+  button:hover { background: rgba(80,58,160,.85); } button.pilih { border-color: #ffb347; background: rgba(255,150,70,.28); }
+  button:focus-visible { outline: 3px solid #8fdcff; outline-offset: 2px; }
+  button.utama { background: #ff8a3d; border-color: #ff8a3d; color: #1d0d2e; font-weight: 700; font-size: 18px; padding: 12px 24px; } button.utama:hover { background: #ffa566; }
+  .lapis { position: fixed; inset: 0; background: rgba(13,7,34,.86); display: grid; place-items: center; overflow: auto; padding: 24px; }
+  .kotak { width: min(680px, 100%); font-size: 17px; line-height: 1.5; } .kotak h2 { font-size: 34px; margin: 0 0 8px; line-height: 1.1; } .kotak li { margin: 5px 0; } .kotak ul { padding-left: 22px; margin: 10px 0 16px; }
+  .baris { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0; }
+  .kecil { font-size: 14px; opacity: .78; } .salah { color: #ffb0a0; white-space: pre-line; }
+  #isiLaporan { width: 100%; height: 46vh; font: 13px/1.45 Consolas, monospace; color: #f4efff; background: #150c36; border: 1px solid rgba(255,255,255,.22); border-radius: 12px; padding: 12px; resize: vertical; }
+  #muat { position: fixed; inset: 0; display: grid; place-items: center; background: #0d0722; font-size: 18px; white-space: pre-line; text-align: center; }
+  #opsi, [hidden] { display: none !important; }
+  body:not(.jalan) .atas, body:not(.jalan) .kanan, body:not(.jalan) .isyarat, body:not(.jalan) .bawah, body:not(.jalan) .pemain { visibility: hidden; }
+  body.tenang .isyarat, body.tenang .pemain { visibility: hidden; }
+  body:not(.bebas) #gerakan, body:not(.bebas) #bebasOpsi { display: none; } #gerakan, #bebasOpsi { display: contents; }
+  body.bebas .pemain, body.bebas .isyarat { bottom: 112px; }
+</style>
+</head>
+<body>
+<canvas id="k"></canvas>
+<div class="atas"><small id="langkah"></small><h1 id="nama"></h1><div class="otot" id="otot"></div><div class="fokus" id="fokus"></div></div>
+<div class="kanan"><canvas id="kam" width="400" height="300"></canvas><div id="posisi"></div><div id="kinerja"></div></div>
+<div class="pemain p0" style="--w:#3fd0ff"><div class="ukur"><i></i><u></u></div><div><span>Pemain 1</span><b>0</b><em></em></div></div>
+<div class="pemain p1" style="--w:#ff9a4a" hidden><div class="ukur"><i></i><u></u></div><div><span>Pemain 2</span><b>0</b><em></em></div></div>
+<div class="isyarat"><div class="teks" id="teks"></div><div class="napas" id="napas"></div><div class="bilah"><i id="bilah"></i></div></div>
+<div id="kabar"></div>
+<b id="ulang" hidden></b><span id="opsi"></span>
+<div class="bawah"><span id="gerakan"></span><span id="bebasOpsi"></span><button id="jeda">Jeda (Spasi)</button><button id="lewati">Lewati (→)</button><button id="akhiri">Akhiri &amp; lihat laporan</button></div>
+
+<div class="lapis" id="awal" hidden><div class="kotak">
+  <h2>Uji pelatih bersama kamera</h2>
+  <div>Halaman ini memeriksa dua hal: apakah pelatih tetap lancar saat kamera mendeteksi gerakan, dan apakah ulangan Anda terhitung benar.</div>
+  <ul>
+    <li>Taruh laptop setinggi meja, lalu mundur sampai seluruh badan terlihat, termasuk tangan yang diangkat ke atas.</li>
+    <li>Pakai dumbbell ringan atau botol air. Tangan kosong juga boleh.</li>
+    <li>Tes terpandu berjalan sendiri ±4,5 menit: 8 gerakan, masing-masing 5 ulangan. Ikuti tempo pelatih.</li>
+    <li>Kalau nyeri atau pusing, berhenti.</li>
+  </ul>
+  <div class="baris"><span>Pemain:</span><button data-jumlah="1" class="pilih">1 orang</button><button data-jumlah="2">2 orang</button></div>
+  <div class="baris"><button class="utama" id="terpandu">Mulai tes terpandu</button><button id="bebas">Coba bebas</button></div>
+  <div class="kecil">Gambar kamera diolah di laptop ini saja dan tidak dikirim ke mana pun. Pertama kali dibuka, halaman perlu internet untuk mengunduh pendeteksi gerak.</div>
+  <div class="salah" id="salah"></div>
+</div></div>
+
+<div class="lapis" id="laporan" hidden><div class="kotak">
+  <h2>Hasil uji</h2>
+  <div>Salin laporan ini ke Claude. Kalau ada hitungan yang tidak sesuai dengan yang Anda lakukan, tulis juga gerakannya.</div>
+  <div class="baris"><button class="utama" id="salin">Salin laporan</button><button id="ulangi">Kembali ke awal</button></div>
+  <textarea id="isiLaporan" readonly aria-label="Isi laporan"></textarea>
+</div></div>
+
+<div id="muat">Memanggil pelatih…</div>
+<script src="../js/gerak.js"></script>
+<script src="../pelatih/pelatih-tubuh.js"></script>
+<script src="../pelatih/pelatih-gerak.js"></script>
+<script src="../pelatih/roh-hidup.js"></script>
+<script src="../pelatih/roh-lukis.js"></script>
+<script src="../pelatih/latihan.js"></script>
+<script src="../pelatih/deteksi-pekerja.js"></script>
+<script src="../pelatih/kamera.js"></script>
+<script src="uji-kamera.js"></script>
+<script src="../pelatih/roh.js"></script>
+</body>
+</html>

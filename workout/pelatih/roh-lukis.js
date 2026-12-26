@@ -11,35 +11,69 @@
   const VS_PENUH = K + 'out vec2 vU; void main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); vU=p; gl_Position=vec4(p*2.0-1.0,0.9999,1.0); }';
 
   // ---------- Langit dunia Jayaverse ----------
-  const FS_LATAR = K + DERAU + `in vec2 vU; out vec4 o; uniform float uAs,uT,uUfuk,uPutar,uNapas,uAngin;
-  void main(){ vec2 p=vec2((vU.x*2.0-1.0)*uAs,vU.y*2.0-1.0); float y=p.y-uUfuk, g=uPutar*1.4;
+  const FS_LATAR = K + DERAU + `in vec2 vU; out vec4 o; uniform float uAs,uT,uUfuk,uPutar,uNapas,uAngin,uLangit;   // uLangit: 0 sore, 0.5 senja, 1 malam berbintang
+  void main(){ vec2 p=vec2((vU.x*2.0-1.0)*uAs,vU.y*2.0-1.0); float y=p.y-uUfuk, g=uPutar*1.4, sore=1.0-smoothstep(0.0,0.45,uLangit), malam=smoothstep(0.55,1.0,uLangit);
     vec3 c=mix(vec3(0.62,0.20,0.27),vec3(0.17,0.075,0.31),smoothstep(0.0,0.42,y)); c=mix(c,vec3(0.040,0.040,0.190),smoothstep(0.25,1.05,y)); c=mix(c,vec3(0.012,0.016,0.075),smoothstep(0.9,1.7,y));
+    vec3 cs=mix(vec3(0.95,0.42,0.22),vec3(0.42,0.24,0.46),smoothstep(0.0,0.55,y)); cs=mix(cs,vec3(0.10,0.16,0.44),smoothstep(0.35,1.35,y)); c=mix(c,cs,sore*0.80);
+    vec3 cm=mix(vec3(0.16,0.09,0.30),vec3(0.035,0.045,0.20),smoothstep(0.0,0.5,y)); cm=mix(cm,vec3(0.008,0.012,0.070),smoothstep(0.4,1.4,y)); c=mix(c,cm,malam*0.92);
     // bintang
     vec2 q=(p+vec2(g,0))*13.0, i=floor(q); float b=ac(i); vec2 f=fract(q)-0.5-(vec2(ac(i+3.1),ac(i+7.7))-0.5)*0.6;
-    c+=vec3(0.8,0.85,1.0)*step(0.86,b)*exp(-dot(f,f)*260.0)*(0.5+0.5*sin(uT*1.5+b*40.0))*smoothstep(0.35,1.0,y);
+    c+=vec3(0.8,0.85,1.0)*step(mix(0.86,0.62,malam),b)*exp(-dot(f,f)*mix(260.0,170.0,malam*b))*(0.5+0.5*sin(uT*1.5+b*40.0))*smoothstep(mix(0.35,0.05,malam),1.0,y)*(1.0-0.9*sore)*(1.0+1.3*malam);
     // Matahari Jingga, dipotong awan tipis
-    vec2 m=p-vec2(-g*0.35,uUfuk+0.40); float r=length(m), R=0.50+0.016*uNapas, w=fwidth(r);
+    vec2 m=p-vec2(-g*0.35,uUfuk+0.40+0.16*sore-0.95*malam); float r=length(m), R=0.50+0.016*uNapas, w=fwidth(r);
     float serat=smoothstep(0.42,0.62,fbm(vec2(m.x*1.4-uT*0.035,m.y*9.0))), isi=1.0-smoothstep(R-w,R+w,r);
     vec3 sm=mix(vec3(1.0,0.22,0.16),vec3(1.0,0.60,0.22),smoothstep(-R,R,m.y)); c=mix(c,sm*0.74,isi*(0.94-0.62*serat*smoothstep(0.30,-0.55,m.y)));
     c+=vec3(1.0,0.38,0.18)*(exp(-max(r-R,0.0)*3.4)*0.26+exp(-max(r-R,0.0)*13.0)*0.16)*(0.8+0.4*uNapas)*(1.0-isi);
     // pita aurora mengikuti angin
     float au=fbm(vec2(p.x*0.8+g-uT*0.05,p.y*0.5+uT*0.02)); float pita=exp(-pow((y-1.0-0.35*au-0.12*sin(p.x*1.6+uT*0.2))/0.16,2.0));
-    c+=mix(vec3(0.10,0.55,0.65),vec3(0.55,0.18,0.75),au)*pita*(0.20+0.16*uAngin)*(0.6+0.6*dr(vec2(p.x*14.0+uT*0.3,2.0)));
+    c+=mix(vec3(0.10,0.55,0.65),vec3(0.55,0.18,0.75),au)*pita*(0.20+0.16*uAngin+0.22*malam)*(1.0-0.7*sore)*(0.6+0.6*dr(vec2(p.x*14.0+uT*0.3,2.0)));
     // pulau melayang dan lautan awan berlapis
     for(int k=0;k<4;k++){ float n=float(k), s=1.0-n*0.22; vec2 a=vec2(p.x+g*(0.5+n*0.25)+n*3.7,0.0);
       float h=0.10-n*0.085+0.15*(1.0-n*0.16)*(fbm(vec2(a.x*(0.9+n*0.35)-uT*0.012*(n+1.0),n*7.0))*2.0-1.0);
-      vec3 kb=mix(vec3(0.27,0.10,0.30),vec3(0.040,0.032,0.150),n/3.0); float d=h-y; float tp=smoothstep(0.0,0.010,d);
+      vec3 kb=mix(vec3(0.27,0.10,0.30),vec3(0.040,0.032,0.150),n/3.0); kb=mix(kb,kb*vec3(1.55,1.25,1.05)+vec3(0.10,0.035,0.0)*(1.0-n/3.0),sore); kb*=mix(vec3(1.0),vec3(0.42,0.60,0.85),malam); float d=h-y; float tp=smoothstep(0.0,0.010,d);
       c=mix(c,mix(kb*1.35+vec3(0.13,0.04,0.07),kb,smoothstep(0.0,0.10,d)),tp*0.93); }
     for(int k=0;k<2;k++){ float s=k==0?-1.0:1.0; vec2 a=p-vec2(s*(1.40+0.1*float(k))-g*0.8,uUfuk+0.44+0.14*float(k)+0.014*sin(uT*0.5+float(k)*2.0)); a/=0.30-0.07*float(k);
       float at=a.y-0.10*fbm(vec2(a.x*3.0+float(k)*9.0,1.0))*(1.0-a.x*a.x), bw=-a.y-(1.0-a.x*a.x)*(0.62+0.5*fbm(vec2(a.x*4.0,float(k)*5.0+3.0)));
       float d=max(max(at,bw),abs(a.x)-0.98); c=mix(c,mix(vec3(0.075,0.045,0.20),vec3(0.42,0.15,0.34),smoothstep(-0.10,0.02,at)),1.0-smoothstep(0.0,0.03,d)); }
     o=vec4(c+(ac(gl_FragCoord.xy*0.013)-0.5)*0.008,1.0); }`;
 
+  // ---------- Pulau yang diangkat pemain ----------
+  // Satu bidang menghadap kamera per pulau; bentuknya dihitung di shader. uJ: 0 air terjun, 1 kristal, 2 mercusuar.
+  const VS_PULAU = K + 'uniform mat4 uVP; uniform vec3 uPos,uX,uY; uniform float uS; out vec2 vA; void main(){ vA=(vec2(gl_VertexID&1,gl_VertexID>>1)*2.0-1.0)*vec2(1.25,1.45)+vec2(0.0,-0.05); gl_Position=uVP*vec4(uPos+(uX*vA.x+uY*vA.y)*uS,1.0); }';
+  const FS_PULAU = K + DERAU + `in vec2 vA; out vec4 o; uniform float uT,uHidup,uNyala,uKabut,uAda,uLangit,uJ;
+  float isi(float d){ float w=fwidth(d)+1e-4; return 1.0-smoothstep(-w,w,d); }
+  float puncak(float x){ return (0.13*fbm(vec2(x*2.6+uJ*9.0,1.0+uJ))+0.02)*(1.0-x*x); }
+  void tindih(inout vec4 c,vec3 w,float a){ c.rgb=mix(c.rgb,w,a); c.a=max(c.a,a); }
+  void main(){ vec2 a=vA; float x=a.x, bw=max(1.0-x*x,0.0), malam=smoothstep(0.5,1.0,uLangit), h=uHidup; vec4 c=vec4(0.0);
+    vec3 rumput=uJ<0.5?vec3(0.13,0.50,0.40):uJ<1.5?vec3(0.36,0.26,0.72):vec3(0.62,0.34,0.30), batu=vec3(0.16,0.085,0.30), tepi=vec3(1.0,0.56,0.34);
+    rumput=mix(batu*1.5,rumput,0.25+0.75*h); float gelap=mix(1.0,0.62,malam);
+    float dasar=-(pow(bw,0.75))*(0.40+0.42*fbm(vec2(x*3.6+uJ*5.0,4.0)))-0.02, atas=puncak(x);
+    // batang tubuh pulau
+    float d=max(max(a.y-atas,dasar-a.y),abs(x)-0.97); float bt=isi(d);
+    float lap=fbm(vec2(x*5.0+uJ*3.0,a.y*3.2)); vec3 wb=mix(batu*0.55,batu*1.75,smoothstep(0.3,0.75,lap))*mix(0.55,1.25,smoothstep(-0.7,0.1,a.y)); wb+=tepi*0.30*smoothstep(0.30,1.0,-x*0.8+0.25)*smoothstep(-0.5,0.05,a.y);
+    tindih(c,wb*gelap,bt); float rp=isi(max(a.y-atas,atas-0.055-0.05*fbm(vec2(x*9.0,uJ+2.0))-a.y)); tindih(c,(rumput+tepi*0.22*smoothstep(0.02,0.0,atas-a.y))*gelap,rp*bt);
+    // pohon tumbuh satu per satu
+    for(int i=0;i<7;i++){ float n=float(i), px=-0.72+n*0.235+0.05*sin(n*7.0+uJ*3.0), tb=smoothstep(n*0.10,n*0.10+0.35,h); if(uJ>0.5&&uJ<1.5) continue; if(uJ>1.5&&abs(px-0.18)<0.16) continue; if(tb<=0.01) continue;
+      float tg=(0.17+0.09*ac(vec2(n,uJ+3.0)))*tb; vec2 q=a-vec2(px+0.012*sin(uT*0.9+n)*step(0.05,a.y-puncak(px)),puncak(px)-0.012); float bg=isi(max(abs(q.x)-0.010,max(-q.y,q.y-tg)));
+      tindih(c,vec3(0.17,0.08,0.20)*gelap,bg); float r=0.075*tb+0.030*tb*ac(vec2(n,9.0)); vec2 k=q-vec2(0.0,tg); float dn=min(length(k)-r,min(length(k-vec2(0.06,-0.035)*tb)-r*0.75,length(k+vec2(0.062,0.03)*tb)-r*0.72));
+      vec3 wd=(uJ<0.5?mix(vec3(0.07,0.36,0.36),vec3(0.36,0.72,0.42),ac(vec2(n,2.0))):mix(vec3(0.80,0.28,0.34),vec3(1.0,0.58,0.26),ac(vec2(n,2.0)))); wd=mix(wd*0.55,wd*1.12,smoothstep(-0.09,0.08,k.y-k.x*0.5)); tindih(c,wd*gelap,isi(dn)); }
+    if(uJ<0.5){ float ax=0.30+0.018*sin(a.y*9.0), l=abs(x-ax)/(0.055+0.030*smoothstep(0.0,-1.1,a.y)), pj=mix(0.05,-1.35,smoothstep(0.25,0.95,h)); float al=(1.0-smoothstep(0.75,1.0,l))*step(a.y,puncak(ax)+0.004)*smoothstep(pj,pj+0.30,a.y)*smoothstep(0.2,0.35,h);
+      float alir=fbm(vec2(x*26.0,a.y*5.0+uT*2.6)); tindih(c,mix(vec3(0.22,0.60,0.86),vec3(0.86,0.97,1.0),smoothstep(0.35,0.7,alir))*mix(1.0,0.8,malam),al*(0.62+0.38*alir)); }
+    if(uJ>0.5&&uJ<1.5) for(int i=0;i<7;i++){ float n=float(i), px=-0.66+n*0.22, tb=smoothstep(n*0.09,n*0.09+0.40,h), tg=(0.16+0.30*ac(vec2(n,5.0)))*tb, mr=(ac(vec2(n,6.0))-0.5)*0.5; if(tb<=0.01) continue; vec2 q=a-vec2(px,puncak(px)-0.02); q.x-=q.y*mr; float lb=0.052*(1.0-smoothstep(tg*0.62,tg,q.y));
+      float dk=max(abs(q.x)-lb,max(-q.y,q.y-tg)); vec3 wk=mix(vec3(0.28,0.42,1.0),vec3(0.95,0.42,0.95),ac(vec2(n,8.0))); wk*=(q.x>0.0?0.75:1.35)*(0.85+0.35*sin(uT*1.4+n*2.0)*h); tindih(c,wk,isi(dk)); }
+    if(uJ>1.5){ float tb=smoothstep(0.10,0.70,h), nl=smoothstep(0.70,1.0,h); vec2 q=a-vec2(0.18,puncak(0.18)-0.02); float tg=0.52*tb, lb=mix(0.078,0.048,clamp(q.y/0.52,0.0,1.0)); float dm=max(abs(q.x)-lb,max(-q.y,q.y-tg)); vec3 wm=mix(vec3(0.95,0.90,0.96),vec3(0.86,0.26,0.32),step(0.5,fract(q.y*5.8+0.1)))*(q.x>0.0?0.62:1.0);
+      tindih(c,wm*gelap,isi(dm)); vec2 k=q-vec2(0.0,tg+0.035); tindih(c,mix(vec3(0.22,0.14,0.36),vec3(1.5,1.05,0.45),nl),isi(max(abs(k.x)-0.036,abs(k.y)-0.035))*step(0.02,tb)); tindih(c,vec3(0.30,0.12,0.36),isi(max(abs(k.x)+k.y*0.9-0.10,0.034-k.y))*step(0.02,tb));
+      float sr=atan(k.y,k.x)-0.30*sin(uT*0.5), sb=exp(-pow(sin(sr)/0.10,2.0))*exp(-length(k)*1.7)*nl*(0.35+0.5*malam); c.rgb+=vec3(1.0,0.72,0.34)*sb*0.8; c.a=max(c.a,sb*0.55); }
+    // kabut: pulau yang belum terangkat masih terbenam di laut awan
+    float kb=smoothstep(uKabut-0.30,uKabut+0.18,a.y+0.16*(fbm(vec2(x*2.2-uT*0.10,a.y*2.0))-0.5)); c.a*=kb;
+    float sinar=exp(-dot(a*vec2(0.95,1.25)+vec2(0.0,0.10),a*vec2(0.95,1.25)+vec2(0.0,0.10))*3.4)*uNyala; vec3 ws=vec3(1.0,0.62,0.28);
+    c.rgb=c.rgb*(1.0+uNyala*0.35)*c.a+ws*sinar*0.42*smoothstep(1.25,0.8,abs(x))*smoothstep(1.4,0.9,abs(a.y)); o=vec4(c.rgb*uAda,c.a*uAda); }`;
+
   // ---------- Lantai: kabut mengilap dengan riak cahaya ----------
   const VS_LANTAI = K + 'layout(location=0) in vec2 aP; uniform mat4 uVP; out vec3 vP; void main(){ vP=vec3(aP.x,0.0,aP.y)*14.0; gl_Position=uVP*vec4(vP,1.0); }';
-  const FS_LANTAI = K + DERAU + `in vec3 vP; out vec4 o; uniform float uT; uniform vec4 uPj[2]; uniform vec3 uWr[2]; uniform vec4 uRk[6]; uniform vec4 uKk[4];
+  const FS_LANTAI = K + DERAU + `in vec3 vP; out vec4 o; uniform float uT,uLangit; uniform vec4 uPj[2]; uniform vec3 uWr[2]; uniform vec4 uRk[6]; uniform vec4 uKk[4];
   void main(){ float r=length(vP.xz); vec3 c=mix(vec3(0.050,0.026,0.130),vec3(0.36,0.11,0.24),smoothstep(1.0,-9.0,vP.z)*0.8);
-    float kb=fbm(vP.xz*0.9+vec2(-uT*0.16,uT*0.03)); c+=vec3(0.16,0.07,0.22)*smoothstep(0.42,0.8,kb)*0.45;
+    c*=mix(vec3(1.0),vec3(0.50,0.66,0.95),smoothstep(0.55,1.0,uLangit)); c=mix(c,c*vec3(1.45,1.35,1.15),1.0-smoothstep(0.0,0.45,uLangit)); float kb=fbm(vP.xz*0.9+vec2(-uT*0.16,uT*0.03)); c+=vec3(0.16,0.07,0.22)*smoothstep(0.42,0.8,kb)*0.45;
     float by=1.0; for(int i=0;i<4;i++){ vec2 d=(vP.xz-uKk[i].xy)/vec2(0.17,0.12); by*=1.0-uKk[i].z*exp(-dot(d,d)); } c*=mix(1.0,by,0.8);
     for(int i=0;i<2;i++){ float d=length(vP.xz-uPj[i].xy); c+=uWr[i]*uPj[i].z*(exp(-d*d*2.6)*0.20); float cn=abs(d-0.55-0.02*sin(atan(vP.z-uPj[i].y,vP.x-uPj[i].x)*5.0+uT)); c+=uWr[i]*uPj[i].z*exp(-cn*70.0)*0.35; }
     for(int i=0;i<6;i++){ if(uRk[i].w<=0.0) continue; float d=abs(length(vP.xz-uRk[i].xy)-uRk[i].z); c+=uWr[i-2*(i/2)]*uRk[i].w*(exp(-d*55.0)*0.8+exp(-d*9.0)*0.10); }
@@ -161,7 +195,7 @@
       const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const k = gl.getActiveUniform(p, i).name; u[k.replace('[0]', '')] = gl.getUniformLocation(p, k); }
       return { p, u };
     }
-    const G = { latar: prog(VS_PENUH, FS_LATAR), lantai: prog(VS_LANTAI, FS_LANTAI), bagian: prog(VS_BAGIAN, FS_BAGIAN), kain: prog(VS_KAIN, FS_KAIN), pita: prog(VS_PITA, FS_PITA), titik: prog(VS_TITIK, FS_TITIK),
+    const G = { latar: prog(VS_PENUH, FS_LATAR), lantai: prog(VS_LANTAI, FS_LANTAI), pulau: prog(VS_PULAU, FS_PULAU), bagian: prog(VS_BAGIAN, FS_BAGIAN), kain: prog(VS_KAIN, FS_KAIN), pita: prog(VS_PITA, FS_PITA), titik: prog(VS_TITIK, FS_TITIK),
       seret: prog(VS_PENUH, FS_SERET), aura: prog(VS_PENUH, FS_AURA), pudar: prog(VS_PENUH, FS_PUDAR), gema: prog(VS_PENUH, FS_GEMA), terang: prog(VS_PENUH, FS_TERANG), kabur: prog(VS_PENUH, FS_KABUR), akhir: prog(VS_PENUH, FS_AKHIR) };
     const kosong = gl.createVertexArray(), vao = f => { const v = gl.createVertexArray(); gl.bindVertexArray(v); f(); gl.bindVertexArray(null); return v; };
     const buf = () => gl.createBuffer(), bLantai = buf(), bKain = buf(), iKain = buf(), bPita = buf(), bTitik = buf();
@@ -231,9 +265,11 @@
         gl.enable(gl.BLEND); gl.blendEquation(gl.MAX); gl.blendFunc(gl.ONE, gl.ONE); kain(2); lukis(2); gl.blendEquation(gl.FUNC_ADD); gl.disable(gl.BLEND); [S.g1, S.g2] = [S.g2, S.g1];
       }
       // 2. dunia
-      gl.bindFramebuffer(gl.FRAMEBUFFER, S.ms); gl.viewport(0, 0, w, h); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(G.latar.p); { const u = G.latar.u; gl.uniform1f(u.uAs, as); gl.uniform1f(u.uT, A.waktu); gl.uniform1f(u.uUfuk, ufuk); gl.uniform1f(u.uPutar, A.putar); gl.uniform1f(u.uNapas, A.napas); gl.uniform1f(u.uAngin, min(1, hypot(...A.angin) / 6)); }
-      penuh(); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(G.lantai.p); { const u = G.lantai.u; gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniform1f(u.uT, A.waktu); gl.uniform4fv(u.uPj, A.lantai.pijak); gl.uniform3fv(u.uWr, A.lantai.warna); gl.uniform4fv(u.uRk, A.lantai.riak); gl.uniform4fv(u.uKk, A.lantai.kaki); }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, S.ms); gl.viewport(0, 0, w, h); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(G.latar.p); { const u = G.latar.u; gl.uniform1f(u.uAs, as); gl.uniform1f(u.uT, A.waktu); gl.uniform1f(u.uUfuk, ufuk); gl.uniform1f(u.uPutar, A.putar); gl.uniform1f(u.uNapas, A.napas); gl.uniform1f(u.uLangit, A.langit == null ? 0.5 : A.langit); gl.uniform1f(u.uAngin, min(1, hypot(...A.angin) / 6)); }
+      penuh(); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(G.lantai.p); { const u = G.lantai.u; gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniform1f(u.uT, A.waktu); gl.uniform1f(u.uLangit, A.langit == null ? 0.5 : A.langit); gl.uniform4fv(u.uPj, A.lantai.pijak); gl.uniform3fv(u.uWr, A.lantai.warna); gl.uniform4fv(u.uRk, A.lantai.riak); gl.uniform4fv(u.uKk, A.lantai.kaki); }
       gl.bindVertexArray(vLantai); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      if (A.pulau && A.pulau.length) { gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(G.pulau.p); gl.bindVertexArray(kosong); const u = G.pulau.u; gl.uniformMatrix4fv(u.uVP, false, VP); f3(u.uX, x); f3(u.uY, y); gl.uniform1f(u.uT, A.waktu); gl.uniform1f(u.uLangit, A.langit);
+        for (const p of A.pulau.slice().sort((a, b) => a.z - b.z)) { gl.uniform3f(u.uPos, p.x, p.y, p.z); gl.uniform1f(u.uS, p.s); gl.uniform1f(u.uJ, p.jenis); gl.uniform1f(u.uHidup, p.hidup); gl.uniform1f(u.uNyala, p.nyala || 0); gl.uniform1f(u.uKabut, p.kabut); gl.uniform1f(u.uAda, p.ada == null ? 1 : p.ada); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } }
       if (A.aura > 0) { gl.blendFunc(gl.ONE, gl.ONE); gl.useProgram(G.aura.p); tekstur(0, S.r1.t); gl.uniform1i(G.aura.u.uG, 0); gl.uniform1f(G.aura.u.uKuat, A.aura); penuh(); }
       if (A.gema > 0) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(G.gema.p); tekstur(0, S.g1.t); gl.uniform1i(G.gema.u.uG, 0); gl.uniform3fv(G.gema.u.uWr, A.lantai.warna); gl.uniform1f(G.gema.u.uKuat, A.gema); penuh(); }
       // 3. kain dan badan

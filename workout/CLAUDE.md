@@ -15,32 +15,56 @@ Prompt untuk alat AI luar (Codex, Dreamina, gambar, Suno, ElevenLabs) judul pert
   orang sungguhan (ambang 2 dtk / 6 dtk), interval lari.
 
 ## Pekerjaan berikutnya
-1. **Judul kedua** (pemilik berencana dalam waktu dekat): pilih cerita dari novel bersama pemilik, susun peta zona dan
-   gerakan, tulis prompt aset baru (naskah Codex, Dreamina, gambar, Suno, ElevenLabs) mengikuti pola `prompt/`, lalu
-   buat `judul/<id>/`. Saat itu pindahkan juga kode gambar/penangan modus khas Pulau Naga yang masih di `dunia.js`/
-   `sesi.js` (lihat "Belum dipisah").
+1. **Judul kedua "Mengangkat Langit"** (dumbbell): versi uji dengan teks sudah tayang (27-12-2026) supaya pemilik bisa
+   mencobanya; **belum dicoba dengan orang sungguhan**. Urutannya: pemilik mencoba → perbaiki → gerakan diperiksa orang yang paham latihan beban → suara dan musik
+   (`judul/dumbbell/prompt/`) → rilis. Klip Dreamina untuk pembuka/penutup diputuskan setelah pemilik mencoba.
 2. Tombol **"Powered by Netlify"** muncul di pojok kanan bawah situs, tepat di area Gelang Jaya (HUD). Pemilik diminta
    mengecek pengaturannya di dasbor Netlify; kalau tidak bisa dimatikan, cari jalan lain.
 3. Setel ambang dari masukan uji kamera pemilik (tombol `T` menampilkan angka mentah).
 
-## Prototipe pelatih dumbbell (calon judul kedua, 26-12-2026)
-Judul kedua = work out **dewasa dengan dumbbell** (permintaan pemilik). Tahap sekarang hanya **visual pelatih**: `prototipe/roh.html`
-(bisa klik dua kali, tanpa server; tidak ditautkan dari galeri). Belum tersambung ke game, kamera, atau suara.
+## Mengangkat Langit (judul kedua, dumbbell, dewasa)
+Halaman sendiri: `judul/dumbbell/index.html`, dibuka dari galeri lewat `halaman` di `daftar.js`. **Tidak memakai mesin `js/`** kecuali
+`js/gerak.js`, karena panggungnya WebGL (bukan video) dan pelatihlah yang menentukan tempo. Bisa dibuka langsung sebagai file.
+- `permainan.js`: alur (`URUT`), set, pulau, tulisan layar, hasil. `naskah.js`: ucapan (JS, bukan JSON, supaya jalan lewat `file://`).
+  `suara.js`: ucapan, bunyi, musik. `RANCANGAN.md`: analisis gameplay, susunan, keselamatan. `prompt/`: aset yang perlu dibuat.
+- **Tanpa hukuman** (keputusan rancangan): pemain memegang beban, jadi tidak ada kecepatan, nyawa, atau kombo. Ulangan separuh tetap
+  mengangkat pulau setengahnya; berhenti awal = pulau tetap melayang. Gerakan yang sama sekali tidak terbaca kamera setelah 4 ulangan
+  pelatih → pulau mengikuti tempo pelatih, dan hasilnya tertulis "ikut tempo pelatih", bukan 0.
+- Set berakhir mengikuti pelatih (N ulangan) + tenggang ≤4 dtk. Santai: 8 ulangan, istirahat 60 dtk, ambang penuh ×0,78 (kecuali RDL,
+  yang sudah rendah), Damar memperagakan versi dangkal, penutup lateral raise. Bugar: 10 ulangan, 45 dtk, penutup thruster.
+- Tidak ada isyarat silang tangan untuk jeda (tangan memegang dumbbell): Spasi, Esc, atau tombol; pindah tab = jeda. → = lewati.
+- Suara: selama `suara: false` di `naskah.js`, dipakai suara bahasa Indonesia bawaan browser (suara "Online" milik Edge mengirim
+  teks naskah, bukan data pemain, ke Microsoft); tanpa itu, teks saja. Setelah MP3 ada, ubah menjadi `true`.
+- Hasil disimpan di `localStorage` `jayaverse-dumbbell` (60 sesi terakhir), hanya di perangkat itu.
+- Uji: `?otomatis&bisu&tiruan=1|2&pemain=2&laju=3&mulai=pemanasan|1|2|3|jembatan|pendinginan&hanya&n=4&tanpa`. `laju` ≤3 bila memakai
+  pemain tiruan. Selesai = `#hasil` tampil; angkanya di `#catatan`. Pemain tiruan kedua sengaja bergerak 62%.
+
+## Pelatih dan panggung (`pelatih/`, dipakai bersama)
+Dipakai permainan, `prototipe/roh.html` (panggung polos dengan tombol), dan `prototipe/uji-kamera.html`. Semua di `window.PL`.
+- `PL.keadaan` mengatur panggung: `gerak`, `w`, `laju`, `jeda`, `zum`, `langit` (0 sore – 1 malam), `pulau` (jenis 0 air terjun, 1 kristal,
+  2 mercusuar), `jembatan`. `PL.giliran` = siapa yang bicara. Halaman menumpang lewat `PL.tiapBingkai`. Cukup `<canvas id="k">`.
+- `tanpaBeban` pada gerakan atau `PL.tanpaAlat` menghilangkan dumbbell (pemanasan, pendinginan).
 - Dua pelatih faceless bervisor, perempuan berkerudung dan laki-laki (ide pemilik), digambar seluruhnya oleh kode tanpa file aset.
   Gayanya sosok khayal seperti lukisan: tanpa detail realistis (jari, kerut), dengan partikel, angin, dan jejak gerak. Prototipe
   pertama yang bergaya 3D realistis **ditolak pemilik** dan sudah dihapus (ada di riwayat git, commit 100c70b).
 - `pelatih-tubuh.js`: ukuran kerangka. `pelatih-gerak.js`: IK dan pustaka gerakan. Gerakan baru = satu entri `PL.GERAKAN`: `tahap`
   (tempo + petunjuk + napas) dan `pose(u)`; `tangan.v` = genggaman relatif bahu, x ke arah luar badan.
 - Uji: `?gerak=squat&siapa=dia-p&sudut=-45&zum=1.5&ty=0.85&polos`, foto dengan `uji/cdp.cjs` (syarat
-  `!!(window.PL&&PL.keadaan&&PL.keadaan.siap)`). Belum diuji: kelancaran saat berjalan bersama MediaPipe.
+  `!!(window.PL&&PL.keadaan&&PL.keadaan.siap)`).
 - `roh-hidup.js`: pegas per bagian badan (panggul memimpin, lengan dan kepala menyusul), napas, perpindahan berat, kain, partikel.
   Hasil `pose()` wajib disalin sebelum diubah, karena memuat larik bersama (pernah membuat dumbbell naik perlahan).
 - `roh-lukis.js`: badan bukan mesh, tetapi ruas membulat yang dihitung di shader (tanpa jari, tanpa kerut). Aura = siluet yang
   terseret angin dari bingkai ke bingkai. `roh.js`: merakit sosok, warna, pakaian, kamera, tombol.
 - Napas sengaja terlihat: menarik napas = cahaya masuk ke dada; membuang napas = uap dari bibir, embusan angin, riak lantai.
 - **Pedoman tetap pemilik: pelatih selalu bergerak natural seperti orang sungguhan**, termasuk saat bicara (mengangguk, bergestur,
-  menengok; yang tidak bicara menyimak dan ikut mengangguk). Contohnya gerakan `bicara`. `H.suara` (0–1) kini irama buatan; di game
-  nanti diisi dari kekuatan suara MP3, dan menggerakkan anggukan, gestur, serta batang suara di visor (pengganti mulut).
+  menengok; yang tidak bicara menyimak dan ikut mengangguk). Contohnya gerakan `bicara`. `H.suara` (0–1) kini irama buatan;
+  `PL.kuatSuara()` bisa mengisinya dari kekuatan MP3. Ia menggerakkan anggukan, gestur, serta batang suara di visor (pengganti mulut).
+- **Dua pelatih tidak boleh tampak kembar** (masukan pemilik: saat istirahat dulu mengangguk bersamaan). Tiap `PL.Hidup` punya jam
+  sendiri, selisih waktu yang berubah-ubah, dan kebiasaan acak (`TUGAS`: melirik rekan, bahu, leher, kibas, dumbbell, regang) yang
+  tidak pernah sama dengan rekannya pada saat yang sama; lirikan kadang dibalas anggukan. Saat latihan hanya lirikan. Pelatih pertama
+  tetap mengikuti petunjuk napas di layar.
+- Kamera hidup (usul pemilik): lebih banyak diam, sesekali mengayun pelan lalu kembali. `?kamera=ayun|diam` untuk uji; `sudut` atau
+  `polos` mematikannya.
 - Efek (keputusan pemilik): aura penuh terasa seperti terbakar, jadi bawaannya efek tenang + **jejak artistik**. Tekstur jejak
   menyimpan "kesegaran" siluet per tokoh (R/G) yang memudar; garis konturnya menjadi gema gerakan. Badan diam = tanpa jejak.
 - Seragam: visor besar + mikrofon mengikuti Kak Anti, emblem "J" Jayaverse / Jayanti Fun-Lab, motif kawung. Motif digambar di shader
@@ -48,6 +72,29 @@ Judul kedua = work out **dewasa dengan dumbbell** (permintaan pemilik). Tahap se
 - Rok/tunik ditarik ke bentuk asal: bagian belakang menggantung lurus, bagian depan mengikuti kedua paha (masukan pemilik: saat
   front squat kain depan dulu tersingkap ke pinggang). Selalu cek squat dan lunge dari depan **dan** serong setelah mengubah kain.
 - Kerudung lebar menutup bahu dan dada; bordirnya mengikuti tepi kain lewat jarak SDF, jadi tetap pas saat badan berputar.
+
+### Kamera dan penghitung ulangan (`pelatih/kamera.js`, `latihan.js`; halaman uji `prototipe/uji-kamera.html`)
+Menjalankan pelatih `roh.*` bersama deteksi kamera dan penghitung ulangan. Pemain berdiri jauh dari laptop, jadi tes terpandunya
+berjalan sendiri dan berakhir dengan laporan teks yang disalin pemilik ke Claude. Uji pertama pemilik (26-12-2026, solo, menghadap
+depan): 6 dari 8 gerakan 5/5; row 0/5, RDL 2/5. Setelah diperbaiki, uji ulang pemilik: row 5/5, RDL 4/5 (satu di 0,67; ambang RDL lalu
+diturunkan ke 0,60), gambar 60/dtk, deteksi 12/dtk. **Belum diuji: berdua dengan orang sungguhan.**
+- **Deteksi wajib di worker** (`deteksi-pekerja.js`), bawaannya **CPU**, dan gambar pelatih dibatasi ±1 juta piksel (`piksel`). Di jalur
+  utama seperti `js/gerak.js` sekarang, gambar jatuh ke ±19/dtk. Dengan worker GPU pada layar pemilik (1280×665 skala 1,5) gambar dan
+  deteksi berebut kartu grafis: ±43 gambar dan ±7 deteksi/dtk; CPU + batas piksel ±54–59 dan ±11–12 (berdua ±47 dan ±6, diukur saat memakai baterai). Ukur selalu dengan `SKALA=1.5`
+  (lihat `cdp.cjs`), karena pada skala 1 worker GPU tampak lebih baik. Bandingkan: `?deteksi=pekerja-cpu|pekerja-gpu|utama&piksel=1.05`.
+- **Row dan RDL diperagakan menyerong** (`serong` di `PL.GERAKAN`) dan pemain diminta ikut (temuan pemilik): dari depan, badan yang
+  membungkuk hampir tidak memendek, dan MediaPipe bahkan bisa membacanya lebih panjang. Row dihitung dari tarikan siku dan tangan;
+  kurang condong hanya memunculkan saran. Acuan ukuran badan disesuaikan dari panjang kaki saja, karena badan ikut memendek.
+- `js/gerak.js` sengaja tidak diubah (dipakai Pulau Naga yang live): halaman uji memberinya `landmarker` pengganti dan memanggil
+  `update` hanya saat ada hasil baru, dengan `dt` sejak hasil sebelumnya. Memindahkan Pulau Naga ke worker juga menarik, tetapi harus diuji ulang pemilik.
+- Solo memakai `numPoses: 1` dan orang yang paling besar di gambar; dengan 2, MediaPipe mencari orang kedua terus-menerus.
+- `latihan.js`: tiap gerakan diringkas menjadi u (0 = awal, 1 = penuh); satu ulangan = u melewati `penuh` lalu kembali. Ukurannya
+  relatif terhadap badan pemain saat berdiri tegak, yang terus disesuaikan pelan. Setel `AMBANG_LATIHAN` dan
+  rumus `PL.BACA` dari "kedalaman" dan "UKURAN BADAN" di laporan pemilik (squat pemilik ±0,8; gerakan tangan ±1).
+- Uji: `node workout/uji/uji-latihan.cjs` (jalankan setiap mengubah `latihan.js`, `gerak.js`, atau `PL.GERAKAN`); pemain tiruan
+  `uji/orang-tiruan.js` memproyeksikan pose pelatih menjadi landmark. Di browser: `?tiruan=1|2&otomatis=terpandu&ulangan=1&gerakan=squat`
+  (dengan tiruan=2, salah satu pemain sengaja bergerak setengah). Lewat MediaPipe sungguhan: `EDGE_OPSI` di `cdp.cjs` + rekaman mjpeg; pelatih
+  buatan kode pun dikenali MediaPipe sebagai orang, jadi rekamannya bisa dibuat dari `roh.html`. Ukur kelancaran satu browser saja.
 
 ## Peta kode
 Skrip biasa (bukan modul), semuanya di bawah satu objek global `JW`, dimuat berurutan oleh `index.html`:
@@ -71,6 +118,7 @@ Skrip biasa (bukan modul), semuanya di bawah satu objek global `JW`, dimuat beru
 - `judul/daftar.js`: judul yang tampil di galeri beserta rinciannya (genre, cocok untuk siapa, durasi, deskripsi). `judul/<id>/alur.js`: isi satu judul (lihat "Judul").
 - `js/main.js`: menu (galeri judul → rincian judul), jeda (Spasi / tombol / silang tangan 2 dtk), keyboard, subtitle,
   putaran utama.
+- `pelatih/` dan `judul/dumbbell/`: lihat dua bagian di atas; terpisah dari `JW` kecuali `js/gerak.js`.
 - `uji/`: harness uji permanen (lihat "Cara menjalankan & menguji"). `prompt/`: prompt aset judul pertama (arsip).
 
 ## Judul (cerita)
@@ -93,12 +141,13 @@ dipilih** (keputusan pemilik 26-12-2026, menjelang judul kedua).
   layar akhir "Petualangan selesai!".
 - `prompt/` berisi prompt aset Pulau Naga yang sudah dipakai. Alamat di dalamnya (`data/naskah.json`, `aset/...`) masih
   susunan sebelum dipisah: naskah dan aset khas Pulau Naga kini di `judul/pulau-naga/`. Judul baru perlu prompt baru.
-- Judul baru: buat folder `judul/<id>/` dengan isi di atas, tambahkan satu entri di `judul/daftar.js`. Tes langsung:
+- Judul dengan halaman sendiri (seperti `dumbbell`) cukup mengisi `halaman` di `daftar.js`; aturan `alur.js` tidak berlaku.
+- Judul baru bermesin video: buat folder `judul/<id>/` dengan isi di atas, tambahkan satu entri di `judul/daftar.js`. Tes langsung:
   `?judul=<id>&mulai=S3`.
 - **Belum dipisah:** gambar makhluk/benda khas Pulau Naga masih di `dunia.js` (kepiting, elang, komodo, Ratu, jembatan,
   sarang, …) dan penangan modus (`saatKayuh` laut/danau, `saatKepak`, `saatPanjat`, `saatLempar`) masih di `sesi.js`,
-  begitu juga Telur Fajar/Matahari Jingga di HUD. Itu kode, bukan unduhan besar. Dipindah saat judul kedua dibuat,
-  karena baru saat itu jelas mana yang umum.
+  begitu juga Telur Fajar/Matahari Jingga di HUD. Itu kode, bukan unduhan besar. Judul kedua ternyata tidak memakai
+  mesin ini, jadi pemindahannya ditunda sampai ada judul video berikutnya.
 
 Keputusan teknis:
 - **Video dijangkar ke kiri atas** (cover), jadi yang terpotong selalu kanan/bawah: label "AI" tidak pernah hilang.
@@ -161,7 +210,7 @@ Keputusan teknis:
   kalibrasi = lewati.
 
 ## Cara menjalankan & menguji
-Harus lewat http(s) (fetch JSON + kamera); `file://` gagal. Server harus mendukung **Range** supaya video bisa diulang
+Pulau Naga harus lewat http(s) (fetch JSON + kamera); `file://` gagal. Server harus mendukung **Range** supaya video bisa diulang
 (`python -m http.server` tidak; Netlify dan `uji/server.cjs` ya). Harness permanen ada di `uji/` (perintah dari root repo):
 - `node workout/uji/server.cjs [port]`: server lokal (default 8123) untuk seluruh repo. `/workout/` = game apa adanya;
   `/uji/main?…` = game + bot `uji/penggerak.js`. Permintaan yang bukan 200/206 dicetak, jadi file hilang langsung
@@ -176,7 +225,7 @@ Harus lewat http(s) (fetch JSON + kamera); `file://` gagal. Server harus menduku
 - `node workout/uji/uji-gerak.cjs`: uji logika deteksi kamera (merunduk/membungkuk, gabung/keluar, wilayah kursor) di
   Node dengan pose buatan lewat `landmarker` palsu. Jalankan setiap kali mengubah `gerak.js`; tambah skenario di sana.
 - `node workout/uji/daftar-rekam.cjs <keluaran.html> <naskah.json> [...]`: halaman daftar rekam ElevenLabs untuk
-  pemilik (salin teks, salin nama file, folder tujuan MP3). Contoh: `prompt/05-daftar-rekam.html` dibuat dari
+  pemilik (salin teks, salin nama file, folder tujuan MP3); menerima juga `naskah.js`. Contoh: `prompt/05-daftar-rekam.html` dibuat dari
   `data/naskah.json` + `judul/pulau-naga/naskah.json`.
 - Jalur kamera bisa dicek dengan `?mode=kamera` (Edge headless sudah diberi kamera palsu): membuktikan MediaPipe termuat
   dan berjalan, **bukan** bahwa deteksinya akurat.
@@ -244,6 +293,7 @@ Harus lewat http(s) (fetch JSON + kamera); `file://` gagal. Server harus menduku
 
 ## Kredit (wajib ada di layar kredit/tentang)
 Video: Dreamina AI · Musik: Suno AI · Suara: ElevenLabs · Gambar: ChatGPT / Gemini · Naskah: dibantu Codex.
+Mengangkat Langit: pelatih dan panggung digambar dengan kode; kode dan naskah dibantu Claude.
 Dunia dan tokoh: novel *Terjebak di Jayaverse* karya pemilik.
 
 ## Yang tidak bisa diuji Claude

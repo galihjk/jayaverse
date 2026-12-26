@@ -117,11 +117,11 @@
       tahap: [['naik', 1, 1.2, 'Tekuk siku', 'buang napas'], ['tahan', 1, 0.4, 'Remas', ''], ['turun', 0, 1.9, 'Turunkan pelan', 'tarik napas'], ['siap', 0, 0.35, 'Lengan lurus', '']],
       pose: u => { const a = campur(0.14, 2.32, u); return dasar({ dada: -0.02 * u, tangan: dua(() => ({ v: lengan([0.13, -1, campur(-0.03, 0.10, u)], [0.17, -cos(a), sin(a)]), f: 0,
         siku: [0.1, -0.25 * u, -1], jempol: [1, 0.05, 0.12] })) }); } },
-    row: { nama: 'Bent-over Row', otot: 'Punggung · lengan depan', sorot: ['punggung'], fokus: 'Punggung rata seperti papan. Tarik siku ke arah pinggul.',
+    row: { nama: 'Bent-over Row', otot: 'Punggung · lengan depan', sorot: ['punggung'], serong: 0.95, fokus: 'Berdiri menyerong ke layar. Punggung rata seperti papan. Tarik siku ke arah pinggul.',
       tahap: [['tarik', 1, 1.1, 'Tarik siku ke belakang', 'buang napas'], ['tahan', 1, 0.5, 'Rapatkan belikat', ''], ['turun', 0, 1.7, 'Luruskan pelan', 'tarik napas'], ['siap', 0, 0.3, 'Lengan menggantung', '']],
       pose: u => dasar(Object.assign(engsel(0.92, 0.045), { bahu: -0.05 * u, kaki: kakiLebar(0.15, 0.16), tangan: dua(() => ({
         v: lengan([campur(0.02, 0.26, u), campur(-1, -0.20, u), campur(0.03, -0.95, u)], [campur(0.02, -0.03, u), -1, campur(0.0, 0.10, u)]), f: 0, siku: [0.35, 0.35, -1], jempol: [0, 0, 1] })) })) },
-    rdl: { nama: 'Romanian Deadlift', otot: 'Paha belakang · pinggang bawah', sorot: ['hamstring', 'pinggang'], fokus: 'Dorong pinggul ke belakang. Dumbbell meluncur dekat kaki.',
+    rdl: { nama: 'Romanian Deadlift', otot: 'Paha belakang · pinggang bawah', sorot: ['hamstring', 'pinggang'], serong: 0.95, fokus: 'Berdiri menyerong ke layar. Dorong pinggul ke belakang. Dumbbell meluncur dekat kaki.',
       tahap: [['turun', 1, 2.0, 'Pinggul ke belakang', 'tarik napas'], ['tahan', 1, 0.35, 'Rasakan tarikan', ''], ['naik', 0, 1.3, 'Pinggul ke depan', 'buang napas'], ['siap', 0, 0.5, 'Berdiri tegak', '']],
       pose: u => dasar(Object.assign(engsel(1.16 * u, 0.060 * u), { kaki: kakiLebar(0.13, 0.12), tangan: dua(() => ({
         v: [campur(-0.015, -0.005, u), campur(-0.592, -0.612, u), campur(0.155, -0.055, u)], f: 0, siku: [0.6, 0.1, -1], jempol: [-1, 0, 0.08] })) })) },
@@ -140,6 +140,35 @@
       pose: u => { const j = max(0, u), d = max(0, -u); return dasar(Object.assign(jongkok(j), { kepala: 0.04 * j - 0.04 * d, tangan: dua(() => ({
         v: tb(lp(RAK.v, ATAS.v, d), [0.07 * sin(PI * d), 0, 0.02 * sin(PI * d)]), f: 1 - d, siku: lp(RAK.siku, ATAS.siku, d), jempol: nm(lp(RAK.jempol, ATAS.jempol, d)) })) })); } },
   };
+  // ---------- Pemanasan dan pendinginan (tanpa beban, tidak dihitung kamera) ----------
+  const PINGGANG = { v: [0.055, -0.415, 0.075], f: 1, siku: [1, -0.15, -0.55], jempol: [-0.6, 0, -0.8] }, tanpaBeban = true;
+  Object.assign(PL.GERAKAN, {
+    putarBahu: { nama: 'Putar Bahu', otot: 'Pemanasan', sorot: ['bahu'], tanpaBeban, fokus: 'Ujung jari di bahu, siku membuat lingkaran besar.',
+      tahap: [['putar', 1, 1.5, 'Siku ke depan dan naik', 'tarik napas'], ['putar', 0, 1.5, 'Siku ke belakang dan turun', 'buang napas']],
+      pose: (u, info) => { const a = (info.siklus || 0) * 2 * PI; return dasar({ bahu: 0.05 * sin(a), dada: -0.05 * cos(a - 1.2), tangan: dua(() => ({ v: [0.085, 0.035, 0.075], f: 1, siku: [1.15, 0.75 * sin(a) - 0.15, 0.85 * cos(a)], jempol: [-1, 0, -0.2] })) }); } },
+    bukaDada: { nama: 'Buka Dada', otot: 'Pemanasan', sorot: ['punggung'], tanpaBeban, fokus: 'Buka lengan lebar, lalu peluk ke depan.',
+      tahap: [['buka', 1, 1.4, 'Buka lebar', 'tarik napas'], ['tutup', 0, 1.4, 'Peluk ke depan', 'buang napas']],
+      pose: u => dasar({ dada: campur(0.06, -0.13, u), kepala: -0.03 * u, tangan: dua((_, i) => ({ v: [campur(-0.20, 0.54, u), campur(-0.10, -0.03, u) - 0.05 * i * (1 - u), campur(0.40, -0.06, u)], f: 1, siku: [1, -0.45, campur(0.3, -0.4, u)], jempol: [0, 1, 0.1] })) }) },
+    squatRingan: { nama: 'Squat Ringan', otot: 'Pemanasan', sorot: ['paha'], tanpaBeban, fokus: 'Turun setengah saja. Rasakan lutut dan pergelangan kaki menghangat.',
+      tahap: [['turun', 1, 1.6, 'Turun setengah', 'tarik napas'], ['naik', 0, 1.3, 'Berdiri', 'buang napas'], ['siap', 0, 0.3, 'Berdiri tegak', '']],
+      pose: u => dasar(Object.assign(jongkok(0.62 * u), { tangan: dua(() => ({ v: [campur(0.05, -0.05, u), campur(-0.60, -0.08, u), campur(0.05, 0.56, u)], f: 0, siku: [0.6, -0.6, -0.4], jempol: [-0.2, 1, 0.1] })) })) },
+    engsel: { nama: 'Engsel Pinggul', otot: 'Pemanasan', sorot: ['hamstring'], tanpaBeban, serong: 0.95, fokus: 'Berdiri menyerong. Dorong pinggul ke belakang, punggung tetap rata.',
+      tahap: [['turun', 1, 1.8, 'Pinggul ke belakang', 'tarik napas'], ['naik', 0, 1.4, 'Pinggul ke depan', 'buang napas'], ['siap', 0, 0.3, 'Berdiri tegak', '']],
+      pose: u => dasar(Object.assign(engsel(0.92 * u, 0.05 * u), { kaki: kakiLebar(0.14, 0.12), tangan: dua(() => PINGGANG) })) },
+    regangSamping: { nama: 'Regang Samping', otot: 'Pendinginan', sorot: ['pinggang'], tanpaBeban, bergantian: true, fokus: 'Satu tangan ke atas, condong ke samping. Jangan dipaksa.',
+      tahap: [['condong', 1, 2.0, 'Condong ke samping', 'buang napas'], ['tahan', 1, 3.2, 'Tahan', 'tarik napas'], ['kembali', 0, 1.6, 'Kembali ke tengah', '']],
+      pose: (u, info) => { const t = info.ganjil ? 1 : 0, s = t ? 1 : -1; return dasar({ px: -0.05 * s * u, miring: 0.36 * s * -1 * u, kepala: 0.02, kaki: kakiLebar(0.20, 0.2),
+        tangan: dua((_, i) => i === t ? { v: [campur(0.085, -0.13, u) + 0.42 * sin(PI * u), campur(-0.60, 0.585, u), 0.04], f: 1, siku: [1, 0.2, -0.2], jempol: [-0.6, 0, 0.8] } : Object.assign({}, PINGGANG)) }); } },
+    regangBahu: { nama: 'Regang Bahu', otot: 'Pendinginan', sorot: ['bahu'], tanpaBeban, bergantian: true, fokus: 'Tarik satu lengan ke seberang dada. Bahu tetap turun.',
+      tahap: [['tarik', 1, 1.8, 'Lengan ke seberang dada', 'buang napas'], ['tahan', 1, 3.4, 'Tahan', 'tarik napas'], ['lepas', 0, 1.4, 'Lepaskan', '']],
+      pose: (u, info) => { const t = info.ganjil ? 1 : 0; return dasar({ putar: (t ? 0.10 : -0.10) * u, bahu: -0.03 * u, tangan: dua((_, i) => i === t ? { v: [campur(0.085, -0.44, u), campur(-0.60, -0.07, u), campur(0.03, 0.33, u)], f: 1, siku: [0.6, -0.5, 0.6], jempol: [0, 1, 0] } : { v: [campur(0.085, -0.19, u), campur(-0.60, -0.17, u), campur(0.03, 0.34, u)], f: 1, siku: [0.8, -1, 0.1], jempol: [-0.3, 1, 0] }) }); } },
+    regangKaki: { nama: 'Regang Paha Belakang', otot: 'Pendinginan', sorot: ['hamstring'], tanpaBeban, serong: 0.95, fokus: 'Condong pelan, tangan meluncur ke paha. Lutut boleh sedikit menekuk.',
+      tahap: [['turun', 1, 2.4, 'Condong pelan', 'buang napas'], ['tahan', 1, 3.6, 'Tahan', 'tarik napas'], ['naik', 0, 2.2, 'Naik perlahan', '']],
+      pose: u => dasar(Object.assign(engsel(1.08 * u, 0.055 * u), { kaki: kakiLebar(0.13, 0.12), tangan: dua(() => ({ v: [campur(0.08, -0.02, u), -0.575, campur(0.05, 0.03, u)], f: 0, siku: [0.6, 0.1, -1], jempol: [-1, 0, 0.1] })) })) },
+    napasDalam: { nama: 'Napas Dalam', otot: 'Pendinginan', sorot: [], tanpaBeban, fokus: 'Tarik napas dari hidung, buang perlahan dari mulut.',
+      tahap: [['naik', 1, 3.6, 'Tarik napas', 'tarik napas'], ['tahan', 1, 0.6, 'Tahan sebentar', ''], ['turun', 0, 4.6, 'Buang perlahan', 'buang napas']],
+      pose: u => { const a = campur(0.17, 2.86, u); return dasar({ dada: -0.05 * u, kepala: -0.05 * u, tangan: dua(() => ({ v: [sin(a) * 0.60, -cos(a) * 0.60, 0.05 + 0.08 * sin(a)], f: 0, siku: lp([0.25, 0, -1], [1, -0.2, -0.2], u), jempol: [0, 0.4 * sin(a), 1] })) }); } },
+  });
   PL.TITIK_OTOT = K => { const g = (a, b, t, z) => [campur(a[0], b[0], t), campur(a[1], b[1], t), z]; return {
     paha: [[0.105, 0.745, 0.085], 0.130], hamstring: [[0.105, 0.73, -0.085], 0.125], bahu: [[K.S[0] + 0.025, K.S[1] + 0.01, 0], 0.085],
     bisep: [g(K.S, K.E, 0.58, 0.05), 0.082], trisep: [g(K.S, K.E, 0.5, -0.05), 0.080], punggung: [[0.095, 1.29, -0.12], 0.125], pinggang: [[0.05, 1.07, -0.11], 0.095] }; };
@@ -156,7 +185,7 @@
   PL.fase = function (g, w) {
     const T = g.tahap, total = T.reduce((a, b) => a + b[2], 0), ke = Math.floor(w / total); let s = w - ke * total, u0 = T[T.length - 1][1];
     for (const f of T) {
-      if (s < f[2]) return { u: campur(u0, f[1], lembut(s / f[2])), tahap: f, maju: s / f[2], sisa: f[2] - s, ulangan: ke, ganjil: ke % 2 === 1, total };
+      if (s < f[2]) return { u: campur(u0, f[1], lembut(s / f[2])), siklus: (w - ke * total) / total, tahap: f, maju: s / f[2], sisa: f[2] - s, ulangan: ke, ganjil: ke % 2 === 1, total };
       s -= f[2]; u0 = f[1];
     }
     return { u: u0, tahap: T[0], maju: 0, sisa: 0, ulangan: ke, ganjil: ke % 2 === 1, total };

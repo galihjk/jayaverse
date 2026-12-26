@@ -1,10 +1,10 @@
 // roh.js — roh.html: pelatih sebagai sosok khayal Jayaverse. Merakit badan dari ruas, kain, partikel, angin, dan kamera.
-// Parameter URL: ?gerak=squat &siapa=dua|dia-p|dia-l &sudut=derajat &zum &ty &polos &efek=0|0.5|1 &mulai=detik
+// Parameter URL: ?gerak=squat &siapa=dua|dia-p|dia-l &sudut=derajat &zum &ty &polos &efek=0|0.5|1 &mulai=detik &kamera=ayun|diam
 (function () {
-  const PL = window.PL, $ = s => document.querySelector(s), q = new URLSearchParams(location.search), { sin, cos, max, min, abs, hypot, PI, random, exp } = Math;
+  const PL = window.PL, $ = s => document.querySelector(s), UI = !!$('#gerakan'), q = new URLSearchParams(location.search), { sin, cos, max, min, abs, hypot, PI, random, exp } = Math;
   const { tb, kr, kl, tk, sl, nm, qp } = PL.vek, { halus, campur, jepit } = PL;
-  const st = PL.keadaan = { gerak: PL.GERAKAN[q.get('gerak')] ? q.get('gerak') : 'squat', siapa: q.get('siapa') || 'dua', laju: 1, putar: +(q.get('sudut') || 0) * PI / 180, tinggi: 0.045, zum: +(q.get('zum') || 1),
-    efek: q.has('efek') ? +q.get('efek') : 0.4, gema: q.has('gema') ? +q.get('gema') : 0.7, jeda: false, waktu: 0, w: +(q.get('mulai') || 0), fps: 0 };
+  const st = PL.keadaan = { gerak: PL.GERAKAN[q.get('gerak')] ? q.get('gerak') : 'squat', siapa: q.get('siapa') || 'dua', laju: 1, putar: +(q.get('sudut') || 0) * PI / 180, tinggi: 0.045, zum: +(q.get('zum') || 1), langit: 0.5, pulau: [], jembatan: 0,
+    tajam: 1, kamera: !q.has('sudut') && !q.has('polos') && q.get('kamera') !== 'diam', efek: q.has('efek') ? +q.get('efek') : 0.4, gema: q.has('gema') ? +q.get('gema') : 0.7, jeda: false, waktu: 0, w: +(q.get('mulai') || 0), fps: 0 };
   if (q.has('polos')) document.body.classList.add('polos');
   const lin = h => [1, 3, 5].map(i => Math.pow(parseInt(h.substr(i, 2), 16) / 255, 2.2)), ps = (...h) => h.map(lin);   // [atas, bawah, bayangan]
   const lp = (a, b, t) => a.map((v, i) => campur(v, b[i], t));
@@ -31,7 +31,7 @@
 
   // ---------- Merakit satu sosok ----------
   function rakit(t, i, mata, dt, keluar) {
-    const g = PL.GERAKAN[st.gerak], H = t.hidup, f = H.maju(g, st.w, st.waktu, dt), r = PL.selesaikan(t.K, H.x), dq = r.dq, K = t.K, P = t.p;
+    const g = PL.GERAKAN[st.gerak], H = t.hidup, rekan = TOKOH[1 - i]; H.teman = st.siapa === 'dua' ? rekan.hidup : null; H.hadap = t.hk; const f = H.maju(g, st.w, st.waktu, dt), r = PL.selesaikan(t.K, H.x), dq = r.dq, K = t.K, P = t.p;
     const c = cos(t.hk), s = sin(t.hk), sk = t.skala, D = p => [(c * p[0] + s * p[2]) * sk + t.xk, p[1] * sk * 1.045, (-s * p[0] + c * p[2]) * sk], ar = v => [c * v[0] + s * v[2], v[1], -s * v[0] + c * v[2]];
     const T = (b, x, y, z) => D(PL.titikTulang(dq, b, [x, y, z])), arah = (b, v) => ar(qp([dq[b * 8], dq[b * 8 + 1], dq[b * 8 + 2], dq[b * 8 + 3]], v));
     const n = H.napas, w = t.w, pusat = T(2, 0, 1.25, 0), sorot = g.sorot, panas = k => sorot.includes(k) ? 1 : 0, api = 0.25 + 0.85 * H.tenaga;
@@ -154,48 +154,70 @@
     }
   }
 
+  // ---------- Jembatan cahaya antarpulau (0..1 = sejauh mana sudah tersambung) ----------
+  function gambarJembatan(keluar, w) {
+    const P = st.pulau.filter(p => p.utama !== false).slice().sort((a, b) => a.x - b.x); if (st.jembatan <= 0 || P.length < 2) return;
+    const n = P.length - 1; for (let k = 0; k < n; k++) { const a = P[k], b = P[k + 1], j = jepit(st.jembatan * n - k, 0, 1); if (!j) continue;
+      for (let g = 0; g < 3; g++) { const t = []; for (let i = 0; i < 40; i++) { const m = i / 39 * j, y0 = campur(a.y, b.y, m) + 0.06 * a.s; t.push([campur(a.x + a.s * 0.62, b.x - b.s * 0.62, m), y0 + sin(m * PI) * (0.20 + 0.035 * g) + 0.012 * sin(w * 2 + m * 14 + g), campur(a.z, b.z, m) + 0.05, 0.020 - 0.005 * g, 0.75 * (0.8 + 0.2 * sin(w * 3 - m * 20 + g))]); }
+        keluar.pita.push({ titik: t, warna: [[1.2, 0.62, 0.18], [1.15, 0.42, 0.38], [0.5, 0.75, 1.1]][g] }); } }
+  }
+  // percikan cahaya di sekitar pulau saat satu ulangan berhasil
+  PL.percik = (p, n = 26) => { for (let i = 0; i < n; i++) { const o = random() * 6.28, r = p.s * (0.3 + 0.5 * random()); partikel.tambah([p.x + cos(o) * r, p.y - 0.15 * p.s + (random() - 0.5) * 0.3 * p.s, p.z + 0.1], [cos(o) * 0.25, 0.5 + random() * 0.5, 0], 1.0 + random(), 0.012 + random() * 0.018, [1.0, 0.72, 0.34], 'bara'); } };
+  PL.riakPanggung = i => { const t = TOKOH[i]; riakan[i + 2 * (t.sisa++ % 3)] = { x: t.xk, z: 0, t: 0 }; };
+  PL.tokoh = TOKOH;
+
   // ---------- Putaran ----------
   let tAkhir = 0;
   function putar(now) {
-    const nyata = (now - tAkhir) / 1000 || 0.016, dt0 = min(0.05, nyata); st.fps = st.fps * 0.95 + 0.05 / max(0.001, nyata); tAkhir = now;
+    const nyata = (now - tAkhir) / 1000 || 0.016, dt0 = min(0.05, nyata); st.fps = st.fps * 0.95 + 0.05 / max(0.001, nyata); tAkhir = now; if (PL.tiapBingkai) PL.tiapBingkai(now, nyata);   // halaman uji kamera menumpang di sini
     const dt = st.jeda ? 0 : dt0 * st.laju; langkah(dt, dt0); requestAnimationFrame(putar);
   }
+  // Kamera hidup: sebagian besar waktu diam, sesekali mengayun pelan ke satu sisi, ke sisi lain, lalu kembali. Digeser tangan = berhenti dulu.
+  const kmr = { t: 0, tunggu: q.get('kamera') === 'ayun' ? 0.5 : 9 + random() * 6, lama: 0, besar: 0 };
+  function kameraHidup(dt) {
+    if (!st.kamera) { kmr.lama = 0; kmr.tunggu = 6; return { putar: 0, zum: 1, tinggi: 0 }; }
+    if (!kmr.lama) { kmr.tunggu -= dt; if (kmr.tunggu > 0) return { putar: 0, zum: 1, tinggi: 0 }; kmr.t = 0; kmr.lama = 13 + random() * 5; kmr.besar = (0.30 + random() * 0.18) * (random() < 0.5 ? -1 : 1); }
+    kmr.t += dt; const m = kmr.t / kmr.lama; if (m >= 1) { kmr.lama = 0; kmr.tunggu = 12 + random() * 12; return { putar: 0, zum: 1, tinggi: 0 }; }
+    const s = halus(0, 0.22, m) * halus(1, 0.78, m); return { putar: kmr.besar * s * sin(2 * PI * m), zum: 1 + 0.07 * s * sin(PI * m), tinggi: 0.045 * s * sin(PI * m) };
+  }
   function langkah(dt, dt0) {
-    st.waktu += dt; st.w += dt; if (st.auto) st.putar = 0.55 * sin(st.waktu * 0.3);
+    st.waktu += dt; st.w += dt; const kam = kameraHidup(dt), putar = st.putar + kam.putar;
     semburan *= exp(-dt * 1.3); const w = st.waktu, kuat = (1.5 + 0.8 * PL.riak(w * 0.7, 1) + 3.6 * semburan) * (0.35 + 0.65 * st.efek);
     angin = [kuat, 0.35 * PL.riak(w, 5) + 0.7 * semburan, -0.55 * kuat + 0.8 * PL.riak(w * 0.5, 9)];
-    const kan = $('#k'), dpr = min(1.5, window.devicePixelRatio || 1), W = Math.round(kan.clientWidth * dpr), Hh = Math.round(kan.clientHeight * dpr), as = W / Hh;
-    const jauh = max(6.0, (st.siapa === 'dua' ? 9.8 : 5.2) / as) / st.zum * (1 - 0.012 * semburan), e = st.tinggi, tuju = [0, +(q.get('ty') || 1.0), 0], mata = [sin(st.putar) * cos(e) * jauh, tuju[1] + sin(e) * jauh, cos(st.putar) * cos(e) * jauh];
+    const kan = $('#k'), dpr = min(1.5, window.devicePixelRatio || 1, Math.sqrt((st.piksel || 1e9) / (kan.clientWidth * kan.clientHeight || 1))) * st.tajam, W = Math.round(kan.clientWidth * dpr), Hh = Math.round(kan.clientHeight * dpr), as = W / Hh;
+    const jauh = max(6.0, (st.siapa === 'dua' ? 9.8 : 5.2) / as) / (st.zum * kam.zum) * (1 - 0.012 * semburan), e = st.tinggi + kam.tinggi, tuju = [0, +(q.get('ty') || 1.0), 0], mata = [sin(putar) * cos(e) * jauh, tuju[1] + sin(e) * jauh, cos(putar) * cos(e) * jauh];
     const keluar = { bagian: [], kain: [], pita: [], kaki: [] }; let f0 = null; const pijak = [], warna = [];
     TOKOH.forEach((t, i) => {
       const ada = st.siapa === 'dua' || st.siapa === t.id; if (!ada) { pijak.push(0, 0, 0, 0); warna.push(0, 0, 0); return; }
-      const dua = st.siapa === 'dua', m = min(1, dt0 * 6); t.xk += ((dua ? t.x : 0) - t.xk) * m; t.hk += ((!dua ? 0.12 : PL.GERAKAN[st.gerak].bicara ? (i ? -0.38 : 0.34) : t.hadap) - t.hk) * m;
+      const dua = st.siapa === 'dua', m = min(1, dt0 * 6); t.xk += ((dua ? t.x : 0) - t.xk) * m; t.hk += ((PL.GERAKAN[st.gerak].serong ? PL.GERAKAN[st.gerak].serong * (i ? -1 : 1) : !dua ? 0.12 : PL.GERAKAN[st.gerak].bicara ? (i ? -0.38 : 0.34) : t.hadap) - t.hk) * m;
       const f = rakit(t, i, mata, dt, keluar); f0 = f0 || f; pijak.push(t.xk, 0, 0.7 + 0.5 * t.hidup.tenaga, 0); warna.push(...t.aura);
     });
     if (dt > 0) { riakan.forEach(r => { r.t += dt; }); if (random() < dt * 26 * st.efek) partikel.tambah([-3 + random() * 5.5, random() * 2.4, -2 + random() * 3], [0.4, 0, 0], 3 + random() * 2, 0.004 + random() * 0.006, [1.0, 0.72, 0.5], 'debu'); }
-    partikel.maju(angin, w, dt); gambarAngin(dt, keluar);
+    gambarJembatan(keluar, w); partikel.maju(angin, w, dt); gambarAngin(dt, keluar);
     const rk = new Float32Array(24); riakan.forEach((r, k) => { const a = r.t / 1.5; if (a < 1) rk.set([r.x, r.z, 0.15 + 1.5 * (1 - (1 - a) * (1 - a)), (1 - a) * (1 - a) * 0.9 * st.efek], k * 4); });
     while (keluar.kaki.length < 16) keluar.kaki.push(0, 0, 0, 0);
-    G.gambar({ mata, tuju, fov: 0.44, waktu: w, dt, putar: st.putar, napas: TOKOH[0].hidup.napas, angin, bagian: keluar.bagian, kain: keluar.kain, pita: keluar.pita, partikel, aura: st.gema ? 0.13 : st.efek * 0.6, gema: st.gema, lantai: { pijak, warna, riak: rk, kaki: keluar.kaki } }, W, Hh);
+    G.gambar({ mata, tuju, fov: 0.44, waktu: w, dt, putar, langit: st.langit, pulau: st.pulau, napas: TOKOH[0].hidup.napas, angin, bagian: keluar.bagian, kain: keluar.kain, pita: keluar.pita, partikel, aura: st.gema ? 0.13 : st.efek * 0.6, gema: st.gema, lantai: { pijak, warna, riak: rk, kaki: keluar.kaki } }, W, Hh);
     if (f0) hud(f0); st.siap = true;
   }
 
   // ---------- Tulisan & tombol ----------
-  function hud(f) { const g = PL.GERAKAN[st.gerak], n = PL.fase(g, st.w); $('#ulang').textContent = n.ulangan + 1; $('#teks').textContent = n.tahap[3]; $('#napas').textContent = n.tahap[4] !== n.tahap[3].toLowerCase() ? n.tahap[4] : ''; $('#bilah').style.width = (n.maju * 100).toFixed(1) + '%'; }
+  function hud(f) { if (!UI) return; const g = PL.GERAKAN[st.gerak], n = PL.fase(g, st.w); $('#ulang').textContent = n.ulangan + 1; $('#teks').textContent = n.tahap[3]; $('#napas').textContent = n.tahap[4] !== n.tahap[3].toLowerCase() ? n.tahap[4] : ''; $('#bilah').style.width = (n.maju * 100).toFixed(1) + '%'; }
   const tombol = [], tandai = () => tombol.forEach(([b, f]) => b.classList.toggle('pilih', f()));
-  function tulis() { const g = PL.GERAKAN[st.gerak]; $('#nama').textContent = g.nama; $('#otot').textContent = g.otot; $('#fokus').textContent = g.fokus; tandai(); }
+  function tulis() { if (!UI) return; const g = PL.GERAKAN[st.gerak]; $('#nama').textContent = g.nama; $('#otot').textContent = g.otot; $('#fokus').textContent = g.fokus; tandai(); }
   function buat(wadah, teks, klik, aktif) { const b = document.createElement('button'); b.textContent = teks; b.onclick = () => { klik(); tandai(); }; $(wadah).appendChild(b); if (aktif) tombol.push([b, aktif]); }
   const jarak = () => { const s = document.createElement('span'); s.className = 'jarak'; $('#opsi').appendChild(s); };
   // berganti gerakan tidak perlu dicampur: pegas membawa badan ke pose baru dengan sendirinya
-  Object.entries(PL.GERAKAN).forEach(([id, g]) => buat('#gerakan', g.nama, () => { if (st.gerak !== id) { st.gerak = id; st.w = 0; tulis(); } }, () => st.gerak === id));
+  PL.pilihGerak = id => { if (st.gerak !== id) { st.gerak = id; st.w = 0; tulis(); if (PL.saatGerakBerganti) PL.saatGerakBerganti(id); } };
+  if (UI) { Object.entries(PL.GERAKAN).forEach(([id, g]) => buat('#gerakan', g.nama, () => PL.pilihGerak(id), () => st.gerak === id));
   [['Berdua', 'dua'], ['Pelatih perempuan', 'dia-p'], ['Pelatih laki-laki', 'dia-l']].forEach(([n, i]) => buat('#opsi', n, () => { st.siapa = i; }, () => st.siapa === i)); jarak();
-  [['Depan', 0], ['Serong', 0.7], ['Samping', 1.5]].forEach(([n, a]) => buat('#opsi', n, () => { st.auto = false; st.putar = a; }, () => !st.auto && abs(st.putar - a) < 0.01)); buat('#opsi', 'Kamera berayun', () => { st.auto = !st.auto; }, () => !!st.auto); jarak();
+  [['Depan', 0], ['Serong', 0.7], ['Samping', 1.5]].forEach(([n, a]) => buat('#opsi', n, () => { st.kamera = false; st.putar = a; }, () => !st.kamera && abs(st.putar - a) < 0.01)); buat('#opsi', 'Kamera hidup', () => { st.kamera = !st.kamera; if (st.kamera) { st.putar = 0; kmr.tunggu = 1; } }, () => st.kamera); jarak();
   [['Jejak artistik', 0.4, 0.7], ['Efek tenang', 0.4, 0], ['Tanpa efek', 0, 0]].forEach(([n, e, g]) => buat('#opsi', n, () => { st.efek = e; st.gema = g; }, () => st.efek === e && st.gema === g)); jarak();
   buat('#opsi', '½ lambat', () => { st.laju = st.laju === 1 ? 0.5 : 1; }, () => st.laju !== 1); buat('#opsi', 'Jeda', () => { st.jeda = !st.jeda; }, () => st.jeda);
+  }
   const kan = $('#k'); let seret = null;
-  kan.addEventListener('pointerdown', e => { seret = [e.clientX, e.clientY]; kan.setPointerCapture(e.pointerId); st.auto = false; });
+  if (UI) { kan.addEventListener('pointerdown', e => { seret = [e.clientX, e.clientY]; kan.setPointerCapture(e.pointerId); st.kamera = false; });
   kan.addEventListener('pointermove', e => { if (!seret) return; st.putar -= (e.clientX - seret[0]) * 0.007; st.tinggi = max(0.01, min(0.7, st.tinggi + (e.clientY - seret[1]) * 0.004)); seret = [e.clientX, e.clientY]; tandai(); });
-  kan.addEventListener('pointerup', () => { seret = null; }); kan.addEventListener('wheel', e => { st.zum = max(0.7, min(3, st.zum * exp(-e.deltaY * 0.001))); }, { passive: true });
+  kan.addEventListener('pointerup', () => { seret = null; }); kan.addEventListener('wheel', e => { st.zum = max(0.7, min(3, st.zum * exp(-e.deltaY * 0.001))); }, { passive: true }); }
   tulis();
-  setTimeout(() => { try { G = new PL.Pelukis(kan); TOKOH.forEach(siapkan); $('#muat').remove(); requestAnimationFrame(putar); } catch (e) { console.error(e); $('#muat').textContent = 'Pelatih gagal digambar.\n' + e.message; } }, 30);
+  setTimeout(() => { try { G = new PL.Pelukis(kan); TOKOH.forEach(siapkan); if ($('#muat')) $('#muat').remove(); requestAnimationFrame(putar); } catch (e) { console.error(e); if ($('#muat')) $('#muat').textContent = 'Pelatih gagal digambar.\n' + e.message; } }, 30);
 })();
