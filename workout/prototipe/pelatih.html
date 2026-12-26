@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipe Pelatih Dumbbell — Jayaverse Work Out</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0722; color: #f4efff; font-family: "Segoe UI", system-ui, sans-serif; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+  .atas { position: fixed; left: 28px; top: 22px; max-width: 330px; pointer-events: none; }
+  .atas small { letter-spacing: .14em; text-transform: uppercase; font-size: 11px; opacity: .65; }
+  .atas h1 { margin: 4px 0 6px; font-size: clamp(26px, 3.2vw, 44px); line-height: 1.02; font-weight: 700; }
+  .otot { color: #ffb066; font-size: 15px; }
+  .fokus { margin-top: 10px; font-size: 14px; line-height: 1.45; opacity: .82; }
+  .hitung { position: fixed; right: 30px; top: 18px; text-align: right; pointer-events: none; }
+  .hitung b { display: block; font-size: clamp(52px, 7vw, 96px); line-height: .95; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .hitung span { font-size: 13px; opacity: .7; }
+  .isyarat { position: fixed; left: 50%; bottom: 104px; transform: translateX(-50%); text-align: center; pointer-events: none; min-width: 300px; }
+  .isyarat .teks { font-size: clamp(24px, 2.7vw, 38px); font-weight: 650; text-shadow: 0 2px 18px #0d0722, 0 0 4px #0d0722; }
+  .isyarat .napas { height: 22px; font-size: 16px; color: #8fdcff; text-shadow: 0 0 6px #0d0722; }
+  .bilah { height: 5px; border-radius: 9px; background: rgba(255,255,255,.16); margin-top: 8px; overflow: hidden; }
+  .bilah i { display: block; height: 100%; width: 0; border-radius: 9px; background: linear-gradient(90deg, #ff8a3d, #ff5f9e); }
+  .bawah { position: fixed; left: 0; right: 0; bottom: 14px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; padding: 0 14px; }
+  button { font: inherit; font-size: 14px; color: #fff; background: rgba(24,14,58,.72); border: 1px solid rgba(255,255,255,.2); border-radius: 11px; padding: 7px 12px; cursor: pointer; }
+  button:hover { background: rgba(80,58,160,.75); } button.pilih { border-color: #ffb347; background: rgba(255,150,70,.28); }
+  .sela { width: 100%; height: 0; } .jarak { width: 14px; }
+  #muat { position: fixed; inset: 0; display: grid; place-items: center; background: #0d0722; font-size: 18px; white-space: pre-line; text-align: center; }
+  body.polos .atas, body.polos .hitung, body.polos .isyarat, body.polos .bawah { display: none; }
+</style>
+</head>
+<body>
+<canvas id="k"></canvas>
+<div class="atas"><small>Prototipe visual</small><h1 id="nama"></h1><div class="otot" id="otot"></div><div class="fokus" id="fokus"></div></div>
+<div class="hitung"><b id="ulang">1</b><span>ulangan</span></div>
+<div class="isyarat"><div class="teks" id="teks"></div><div class="napas" id="napas"></div><div class="bilah"><i id="bilah"></i></div></div>
+<div class="bawah"><span id="gerakan" style="display:contents"></span><span class="sela"></span><span id="opsi" style="display:contents"></span></div>
+<div id="muat">Memahat pelatih…</div>
+<script src="pelatih-tubuh.js"></script>
+<script src="pelatih-gerak.js"></script>
+<script src="pelatih-gambar.js"></script>
+<script src="pelatih.js"></script>
+</body>
+</html>

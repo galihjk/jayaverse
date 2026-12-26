@@ -23,6 +23,21 @@ Prompt untuk alat AI luar (Codex, Dreamina, gambar, Suno, ElevenLabs) judul pert
    mengecek pengaturannya di dasbor Netlify; kalau tidak bisa dimatikan, cari jalan lain.
 3. Setel ambang dari masukan uji kamera pemilik (tombol `T` menampilkan angka mentah).
 
+## Prototipe pelatih dumbbell (calon judul kedua, 26-12-2026)
+Judul kedua = work out **dewasa dengan dumbbell** (permintaan pemilik). Tahap sekarang hanya **visual pelatih**, belum tersambung ke
+game, kamera, galeri, atau suara. Buka `prototipe/pelatih.html` (bisa klik dua kali, tanpa server).
+- **Gaya terpilih: Studio** (keputusan pemilik 26-12-2026). Garis neon dan Siluet masih ada di prototipe sebagai pembanding.
+- Dua pelatih faceless bervisor: perempuan berkerudung dan laki-laki (ide pemilik). Baju longgar, lengan perempuan tertutup.
+- **3D dari kode, tanpa file aset dan tanpa pustaka**: `pelatih-tubuh.js` (rumus SDF → mesh + bobot tulang saat halaman dibuka),
+  `pelatih-gerak.js` (kerangka, IK, pustaka gerakan `PL.GERAKAN`), `pelatih-gambar.js` (WebGL2), `pelatih.js` (halaman).
+  Dipilih 3D karena gerakan harus bisa ditiru: satu pelatih menghadap depan, satu serong, jadi dua sudut terlihat sekaligus.
+- Gerakan baru = satu entri `PL.GERAKAN`: `tahap` (tempo + petunjuk + napas) dan `pose(u)`. Pose hanya angka supaya bisa dicampur.
+  `tangan.v` = genggaman relatif bahu, x ke arah luar badan.
+- Potongan lengan baju harus dilakukan pada bentuk lengannya sebelum digabung ke badan; kalau sesudahnya, ujung baju ikut terpotong.
+- Uji: `?gerak=squat&u=1` membekukan pose; juga `gaya`, `siapa`, `sudut`, `zum`, `ty`, `polos`. Foto dengan `uji/cdp.cjs`,
+  syarat `!!(window.PL&&PL.keadaan&&PL.keadaan.siap)`.
+- Belum: kelancaran saat berjalan bersama MediaPipe; ketiak masih sedikit menggembung saat lengan lurus di atas kepala.
+
 ## Peta kode
 Skrip biasa (bukan modul), semuanya di bawah satu objek global `JW`, dimuat berurutan oleh `index.html`:
 - `js/aset.js`: memuat aset **bersama** saat mulai (`aset/`, `data/naskah.json`) dan aset **judul** setelah judul
