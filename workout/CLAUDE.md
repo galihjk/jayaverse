@@ -1,9 +1,27 @@
 # Jayaverse Work Out — catatan untuk sesi game
 
-**Status: petualangan lengkap Sesi 0–7 (Ruang Gerbang sampai Pendinginan), versi uji** (26-12-2026). Sesi 0–2 sudah
-dicoba pemilik (kamera/simulasi); Sesi 3–7 baru diuji simulasi. Semua baris naskah sudah bersuara. Baca `RENCANA.md` dulu: isinya keputusan pemilik, cerita, peta sesi, gerakan, dan tahapan.
-Prompt untuk alat AI luar (Codex untuk naskah, Dreamina, gambar, Suno, ElevenLabs) ada di `prompt/`. Aturan proyek ada
-di `../CLAUDE.md`.
+Live: https://jayaverse.netlify.app/workout/ . Aturan proyek, lingkungan (path ffmpeg/Edge), dan cara pemilik bekerja
+ada di `../CLAUDE.md`. Baca `RENCANA.md` untuk keputusan awal pemilik, cerita judul pertama, peta sesi, dan gerakan.
+Prompt untuk alat AI luar (Codex, Dreamina, gambar, Suno, ElevenLabs) judul pertama ada di `prompt/`.
+
+## Status (26-12-2026)
+- **Judul pertama "Legenda Pulau Seribu Naga" lengkap**: Sesi 0–7 (Ruang Gerbang sampai Pendinginan), semua 151 baris
+  naskah bersuara. Pemilik sudah memainkan seluruhnya (solo, Santai, kamera) dan durasinya "terasa pas" (simulasi
+  berdua ±17 menit waktu sesi; tidak dipangkas).
+- Masukan terakhir pemilik: merunduk sambil membungkuk tidak terbaca → sudah diperbaiki (lihat `jongkok` di bawah),
+  **belum dicoba ulang dengan kamera**.
+- Aset sudah dipisah per judul (lihat "Judul"); pemain hanya mengunduh judul yang dipilih.
+- Belum diuji dengan kamera sungguhan secara khusus: kepak, lempar, panjat, Daya Khayal berdua, gabung/keluar dengan
+  orang sungguhan (ambang 2 dtk / 6 dtk), interval lari.
+
+## Pekerjaan berikutnya
+1. **Judul kedua** (pemilik berencana dalam waktu dekat): pilih cerita dari novel bersama pemilik, susun peta zona dan
+   gerakan, tulis prompt aset baru (naskah Codex, Dreamina, gambar, Suno, ElevenLabs) mengikuti pola `prompt/`, lalu
+   buat `judul/<id>/`. Saat itu pindahkan juga kode gambar/penangan modus khas Pulau Naga yang masih di `dunia.js`/
+   `sesi.js` (lihat "Belum dipisah").
+2. Tombol **"Powered by Netlify"** muncul di pojok kanan bawah situs, tepat di area Gelang Jaya (HUD). Pemilik diminta
+   mengecek pengaturannya di dasbor Netlify; kalau tidak bisa dimatikan, cari jalan lain.
+3. Setel ambang dari masukan uji kamera pemilik (tombol `T` menampilkan angka mentah).
 
 ## Peta kode
 Skrip biasa (bukan modul), semuanya di bawah satu objek global `JW`, dimuat berurutan oleh `index.html`:
@@ -27,6 +45,7 @@ Skrip biasa (bukan modul), semuanya di bawah satu objek global `JW`, dimuat beru
 - `judul/daftar.js`: judul yang tampil di menu (baris "Buku"). `judul/<id>/alur.js`: isi satu judul (lihat "Judul").
 - `js/main.js`: menu (termasuk pilihan judul), jeda (Spasi / tombol / silang tangan 2 dtk), keyboard, subtitle,
   putaran utama.
+- `uji/`: harness uji permanen (lihat "Cara menjalankan & menguji"). `prompt/`: prompt aset judul pertama (arsip).
 
 ## Judul (cerita)
 Satu wahana (Ruang Gerbang + Lobi Pelangi + Kak Anti + Bubu), banyak judul/buku. **Pemain hanya mengunduh judul yang
@@ -104,19 +123,31 @@ Keputusan teknis:
 - Pose Kak Anti digambar dengan skala seragam (tinggi kotak ÷ 346), supaya pose mendatar (kayuh) tidak membesar.
 - `aturLatar(..., faktor)`: pengali kecepatan video per klip (Lobi 1,7 karena gerak kameranya pelan; zona lain 1,15–1,2).
 - Suara: `aset/suara/<id>.mp3` (bersama) atau `judul/<id>/suara/<id>.mp3`. Pemilik mengunduh ke Downloads; Claude menyalinnya dengan
-  `loudnorm=I=-16:TP=-1.5:LRA=11`, mono 44,1 kHz 96 kbps.
+  `ffmpeg -i <unduhan>.mp3 -af loudnorm=I=-16:TP=-1.5:LRA=11 -ac 1 -ar 44100 -b:a 96k <id>.mp3`. Nama file = ID baris naskah.
+  Hati-hati dengan loop `while read` di bash: baris terakhir tanpa newline terlewat.
 - `?mulai=S1` … `S7` langsung ke zona itu. Tombol `T` = angka deteksi mentah (untuk menyetel `AMBANG`). `Enter` saat
   kalibrasi = lewati.
 
 ## Cara menjalankan & menguji
-- Harus lewat http(s) (fetch JSON + kamera). `file://` gagal. Server statis harus mendukung **Range** supaya video
-  bisa diulang; `python -m http.server` tidak mendukungnya. Situs Netlify mendukung.
-- Uji headless (skrip di scratchpad, bukan repo): server Node kecil dengan Range, salinan `index.html` berisi
-  `<base href="/jayaverse-workout/">` + skrip penggerak (klik simulasi, tahan tombol jalan, ikuti ikon panah, raih
-  kerang), lalu Edge headless dikendalikan lewat **CDP** (WebSocket bawaan Node 24) dengan waktu sungguhan.
-  `--virtual-time-budget` **tidak bisa dipakai** karena waktu virtual macet saat audio diputar.
-- Jalur kamera bisa dicek dengan `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream`: membuktikan
-  MediaPipe termuat dan berjalan, **bukan** bahwa deteksinya akurat.
+Harus lewat http(s) (fetch JSON + kamera); `file://` gagal. Server harus mendukung **Range** supaya video bisa diulang
+(`python -m http.server` tidak; Netlify dan `uji/server.cjs` ya). Harness permanen ada di `uji/` (perintah dari root repo):
+- `node workout/uji/server.cjs [port]`: server lokal (default 8123) untuk seluruh repo. `/workout/` = game apa adanya;
+  `/uji/main?…` = game + bot `uji/penggerak.js`. Permintaan yang bukan 200/206 dicetak, jadi file hilang langsung
+  ketahuan. Jalankan di latar (`run_in_background`) dan hentikan setelah selesai.
+- Parameter bot: `jumlah=1|2`, `tingkat=bugar`, `judul=<id>`, `mulai=S1..S7`, `aksi=jalan,pintar,kayuh` (`pintar` =
+  menghindar mengikuti isyarat, lompat/merunduk, raih, pecahkan, lempar, Daya Khayal), `tekanJ=20,50` (P2 gabung/keluar
+  pada detik itu). Laporan keadaan tampil di kotak hijau `#laporUji` (baris `GALAT` = error halaman).
+- `node workout/uji/cdp.cjs <url> <awalan-file> <detik,...> [--syarat "<js>"] [--batas dtk]`: Edge headless lewat
+  **CDP** dengan waktu sungguhan, screenshot `<awalan>-<detik>.png` + cetak laporan bot dan error. `--syarat` menunggu
+  keadaan tertentu dulu (mis. ikon merunduk tampil). Simpan screenshot di scratchpad. `--virtual-time-budget` **tidak
+  bisa dipakai** karena waktu virtual macet saat audio diputar. Satu permainan penuh berdua ±18 menit waktu nyata.
+- `node workout/uji/uji-gerak.cjs`: uji logika deteksi kamera (merunduk/membungkuk, gabung/keluar, wilayah kursor) di
+  Node dengan pose buatan lewat `landmarker` palsu. Jalankan setiap kali mengubah `gerak.js`; tambah skenario di sana.
+- `node workout/uji/daftar-rekam.cjs <keluaran.html> <naskah.json> [...]`: halaman daftar rekam ElevenLabs untuk
+  pemilik (salin teks, salin nama file, folder tujuan MP3). Contoh: `prompt/05-daftar-rekam.html` dibuat dari
+  `data/naskah.json` + `judul/pulau-naga/naskah.json`.
+- Jalur kamera bisa dicek dengan `?mode=kamera` (Edge headless sudah diberi kamera palsu): membuktikan MediaPipe termuat
+  dan berjalan, **bukan** bahwa deteksinya akurat.
 
 ## Aturan yang wajib dijaga (keputusan pemilik, 24-12-2026)
 - **Co-op 1–2 pemain di depan satu kamera**, ditambah mode solo.
@@ -133,7 +164,7 @@ Keputusan teknis:
 ## Aset video
 - Mentah dari Dreamina (1248×704, 5–8 dtk, bitrate 7–34 Mbps) ada di folder Downloads pemilik dan **tidak masuk
   repo**. Hasil kompres disimpan di `judul/<id>/video/zonaN-nama-[a|b|c].mp4` (Lobi: `aset/video/`).
-- Resep kompres (ffmpeg, path lengkapnya ada di memori): `-an -c:v libx264 -preset slow -crf 30 -pix_fmt yuv420p
+- Resep kompres (ffmpeg, path lengkapnya di `../CLAUDE.md`): `-an -c:v libx264 -preset slow -crf 30 -pix_fmt yuv420p
   -movflags +faststart`. Hasilnya ±0,4–1,4 MB per klip, dan secara kasat mata sama dengan aslinya.
 - Semua klip punya **watermark "Dreamina AI" di pojok kanan bawah**, kira-kira x ≥ 76% dan y ≥ 90% dari bingkai
   video. **Keputusan pemilik (24-12-2026): watermark ditutup Gelang Jaya (HUD) di pojok kanan bawah.** Video

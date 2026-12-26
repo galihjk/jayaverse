@@ -4,6 +4,9 @@ Game olahraga co-op dengan deteksi gerak lewat kamera. Pemain **berjalan di temp
 laptop/PC, dan layar menampilkan dunia Jayaverse yang **bergerak maju dari sudut pandang orang pertama**.
 Satu permainan berlangsung ±10 menit dan dipandu **Kak Anti**.
 
+Dokumen ini rencana awal (24-12-2026) dengan cerita judul pertama, *Legenda Pulau Seribu Naga*. Sejak itu game
+mendukung banyak judul (`judul/<id>/`); keputusan terbaru selalu di `CLAUDE.md`.
+
 Sumber dunia: novel *Terjebak di Jayaverse* (`D:\Galih\novel bikin\terjebak-di-jayaverse`), terutama
 `03-dunia-jayaverse/dunia.md`, `02-tokoh/visual-tokoh.md`, dan `01-konsep/peribahasa-bubu.md`.
 
@@ -128,7 +131,7 @@ dikirim ke mana pun**, dan ini dinyatakan di layar awal.
   ada yang bicara.
 - Rencana struktur folder:
   ```
-  jayaverse-workout/
+  workout/
     index.html
     js/            (deteksi gerak, alur sesi, gambar, audio)
     data/naskah.json           (baris bersama: Ruang Gerbang, Lobi, seruan umum)
@@ -142,6 +145,9 @@ dikirim ke mana pun**, dan ini dinyatakan di layar awal.
 - Ukuran aset dijaga: video 720p dengan bitrate rendah (±1–3 MB per klip), musik MP3 128 kbps.
 
 ## 7. Tahapan
+
+*Status 26-12-2026: tahap 1–6 selesai untuk judul pertama. Tahap 7 menjadi kartu di halaman depan Jayaverse
+(repo sendiri) dan kartu tautan di galeri coopgames. Keputusan sesudah rencana ini ada di `CLAUDE.md`.*
 
 1. **Prototipe deteksi gerak** (Claude): kamera + MediaPipe, kalibrasi, jalan di tempat → video kotak-kotak
    sementara bergerak, lompat/jongkok/geser/tangan, dua pemain. Diuji pemilik di laptop.

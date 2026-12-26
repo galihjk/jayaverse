@@ -1,3 +1,7 @@
+> **Arsip judul pertama.** Prompt ini dipakai saat game masih di repo coopgames (`jayaverse-workout/`). Naskahnya kini
+> ada di `workout/data/naskah.json` (baris bersama) dan `workout/judul/pulau-naga/naskah.json`. Untuk judul baru,
+> tulis prompt baru dengan pola yang sama.
+
 # Spesifikasi naskah dialog (dikerjakan Codex)
 
 ## Cara pakai (untuk pemilik)
