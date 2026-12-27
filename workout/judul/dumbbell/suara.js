@@ -24,7 +24,8 @@
     return new Promise(res => {
       const u = { id, ke: b.ke || 'P', tokoh: b.tokoh, teks: b.teks, sisa: lamaBaca(b.teks), selesai: res, beres: false }; S.sekarang = u; PL.giliran = GILIRAN[b.tokoh];
       if (!S.nyala) return;
-      if (N.suara) { const a = u.audio = new Audio('suara/' + id + '.mp3'); u.sisa += 6; a.onended = () => tutup(u); a.onerror = () => { u.audio = null; u.sisa = lamaBaca(b.teks); }; a.play().catch(() => { u.audio = null; u.sisa = lamaBaca(b.teks); }); return; }
+      if (N.suara || b.rekaman) { const a = u.audio = new Audio((b.rekaman || 'suara/') + id + '.mp3');   // rekaman: baris yang memakai MP3 bersama (Kak Anti), walau suara pelatih masih suara browser
+        u.sisa += 6; a.onended = () => tutup(u); a.onerror = () => { u.audio = null; u.sisa = lamaBaca(b.teks); }; a.play().catch(() => { u.audio = null; u.sisa = lamaBaca(b.teks); }); return; }
       const v = suaraId(); if (!v.length) return;
       const pria = cariPria(v), wanita = v.find(x => /gadis|female|damayanti/i.test(x.name)) || v.find(x => x !== pria) || v[0], p = new SpeechSynthesisUtterance(b.teks);
       p.lang = 'id-ID'; p.voice = b.tokoh === 'D' ? pria || wanita : wanita; p.pitch = b.tokoh === 'D' ? (pria ? NADA : 0.45) : b.tokoh === 'A' ? 1.2 : 1; p.rate = b.tokoh === 'D' ? 0.96 : 1; u.t0 = performance.now(); u.sisa = lamaBaca(b.teks) * 1.4 + 2; p.onend = () => tutup(u, true); p.onerror = () => { u.sisa = Math.min(u.sisa, lamaBaca(b.teks)); }; u.p = p; speechSynthesis.speak(p);

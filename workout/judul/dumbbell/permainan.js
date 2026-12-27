@@ -10,7 +10,7 @@
     { nama: 'Pulau Rimbun', gerak: ['squat', 'row'], jenis: 0, tahap: ['Rumput', 'Pohon', 'Air terjun', 'Rumah'], tuju: [[0, 0.05], [0, 0.22], [0.30, 0], [-0.13, 0.12]], akhir: { x: -3.72, y: 1.40, z: -6, s: 0.95 } },
     { nama: 'Pulau Kristal', gerak: ['rdl', 'press'], jenis: 1, tahap: ['Rumput', 'Kristal kecil', 'Kristal besar', 'Cahaya'], tuju: [[0, 0.05], [0, 0.15], [0, 0.30], [0, 0.35]], akhir: { x: 3.72, y: 1.40, z: -6, s: 0.95 } },
     { nama: 'Pulau Mercusuar', gerak: ['lunge', 'curl'], jenis: 2, tahap: ['Rumput', 'Pohon', 'Menara', 'Lampu'], tuju: [[0, 0.05], [-0.2, 0.22], [0.18, 0.30], [0.18, 0.62]], akhir: { x: 0, y: 1.45, z: -6, s: 1.05 } } ];
-  const CERITA = [['C1-1', 'C1-2', 'C1-3', 'C1-5', 'C1-4'], ['C2-1', 'C2-2', 'C2-3', 'C2-4', 'C2-5'], ['C3-1', 'C3-2', 'C3-3', 'C3-4', 'C3-5'], ['C4-1', 'C4-2', 'C4-3'], ['C5-1', 'C5-2', 'C5-3', 'C5-4', 'C5-5'], ['C6-1']];
+  const CERITA = [['C1-1', 'C1-2', 'C1-3', 'C1-5', 'C1-4'], ['C2-1', 'C2-2', 'C2-3', 'C2-4', 'C2-5', 'C2-6'], ['C3-1', 'C3-2', 'C3-3', 'C3-4', 'C3-5', 'C3-6'], ['C4-1', 'C4-2', 'C4-3'], ['C5-1', 'C5-2', 'C5-3', 'C5-4', 'C5-5'], ['C6-1', 'C6-6', 'C6-4', 'C6-5']];
   const M = PL.permainan = { jumlah: q.get('pemain') === '2' ? 2 : 1, tingkat: q.get('tingkat') === 'bugar' ? 'bugar' : 'santai', tanpaKamera: false, main: false, jeda: false, waktu: 0, kerja: null, hasil: [], langit: 0, bagian: '', catatan: [], fps: [] };
   const pembaca = [PL.Pembaca(), PL.Pembaca()], kartu = [0, 1].map(i => { const e = $('.pemain.p' + i); return { e, isi: e.querySelector('i'), garis: e.querySelector('u'), n: e.querySelector('b'), dari: e.querySelector('.dari'), ket: e.querySelector('em'), siapa: e.querySelector('.siapa') }; });
   const tulis = (s, t) => { const e = $(s); if (e.textContent !== t) e.textContent = t; }, aktif = () => M.tanpaKamera ? [] : G.pemain.filter(p => p.ikut);
@@ -65,7 +65,18 @@
   function aturSaluran() { const st = PL.keadaan; st.saluran = st.saluran || [0, 1].map(i => ({ ke: tujuan, warna: WARNA_P[i] })); st.saluran.forEach((s, i) => { s.dari = (M.tanpaKamera ? ASAL_PELATIH : ASAL)[i]; s.kuat = !M.kerja || M.tahan || M.kerja.usai ? 0 : M.tanpaKamera ? 0.35 : G.pemain[i].ikut ? (pembaca[i].bergerak ? 0.6 : 0.16) : 0; }); }
   // yang dikatakan pelatih tentang pulau diperagakan saat itu juga, supaya jelas apa yang dimaksud
   const nanti = (d, f) => { sampai(() => false, d).then(f).catch(() => {}); };
-  const PERAGA = { 'B-SEKAR-2': () => { M.label = 0; M.pulau[0].nyala = 1; }, 'B-DAMAR-2': () => { M.pulauAktif = M.pulau[0]; nanti(2.4, () => { alirkan(0, true); M.pulau[0].naik = 0.05; }); nanti(3.6, () => { alirkan(1, true); M.pulau[0].naik = 0.10; }); nanti(5.5, () => { M.pulauAktif = null; }); } };
+  const PERAGA = { 'B-DAMAR-4': () => { M.label = 0; M.pulau[0].nyala = 1; }, 'B-DAMAR-2': () => { M.pulauAktif = M.pulau[0]; nanti(2.4, () => { alirkan(0, true); M.pulau[0].naik = 0.05; }); nanti(3.6, () => { alirkan(1, true); M.pulau[0].naik = 0.10; }); nanti(5.5, () => { M.pulauAktif = null; }); } };
+
+  // bagian pulau yang sudah tumbuh (0..4). Ucapan yang menyebut isi pulau hanya boleh keluar kalau bagiannya memang sudah ada:
+  // set bisa dilewati atau dihentikan lebih awal (temuan pemilik: pohon disebut padahal baru rumput)
+  const tumbuh = () => floor((M.pulau[M.kini] || { naik: 0 }).naik * 4 + 0.06), PERLU = { 'C1-2': 1, 'C1-3': 1, 'C1-5': 1, 'C3-2': 2, 'C3-3': 2, 'C3-4': 2, 'C3-5': 2, 'C3-6': 2 };
+  const ceritaKini = () => CERITA[M.kini * 2 + M.putaran].filter(id => !(tumbuh() < PERLU[id]));
+
+  // ---------- Mengambil dan menaruh dumbbell: PL.alat = 'tangan' | 'lantai' ----------
+  async function gantiAlat(id) {
+    const jadi = id === 'ambil' ? 'tangan' : 'lantai'; if (PL.alat === jadi) return; if (M.lewati) { PL.alat = jadi; return; }
+    pilih(id); try { await sampai(() => M.lewati, PL.fase(PL.GERAKAN[id], 0).total - 0.03); } finally { PL.alat = jadi; } pilih('rehat');
+  }
 
   // ---------- Satu set ----------
   function pilih(id) { M.batasUlang = Infinity; PL.pilihGerak(id); PL.keadaan.w = 0; const g = PL.GERAKAN[id]; tulis('#nama', g.rehat ? '' : g.nama); tulis('#fokus', g.rehat ? '' : g.fokus); if (PL.tokoh[1].hidup) PL.tokoh[1].hidup.dalam = M.tingkat === 'santai' && ['squat', 'lunge'].includes(id) ? 0.70 : 1; }
@@ -73,19 +84,20 @@
   async function set(id, n, pasang, jeda = GANTI, kataUsai = null) {
     const lagi = M.hasil.some(h => h.id === id); pilih(id); if (jeda) { sampai(() => !S.sekarang, 4).then(() => S.sela(lagi ? pilihAcak(['K-GANTI-1', 'K-GANTI-2']) : 'M-' + id + '-1')).catch(() => {}); await hitungMundur(jeda, id); }
     M.batasUlang = n; PL.keadaan.w = 0; pembaca.forEach(s => { s.pilih(id); s.longgar = M.tingkat === 'santai' && id !== 'rdl' ? 0.78 : 1; }); S.bunyi.mulai();
-    const k = M.kerja = { id, n, pasang, f: 0, ucapan: {}, tDiam: M.waktu, tSaran: M.waktu, separuh: 0, cepat: 0, tempo: [false, false], tHilang: [0, 0], tak: [{}, {}], repLama: 0, ikut: [false, false], mulai: M.waktu }; document.body.classList.add('set'); kartu.forEach(c => { c.garis.style.bottom = 70 * pembaca[0].longgar * (id === 'rdl' ? 0.86 : 1) + '%'; });
+    const k = M.kerja = { id, n, pasang, petunjuk: lagi ? 2 : 1, f: 0, ucapan: {}, tDiam: M.waktu, tSaran: M.waktu, separuh: 0, cepat: 0, tempo: [false, false], tHilang: [0, 0], tak: [{}, {}], repLama: 0, ikut: [false, false], mulai: M.waktu }; document.body.classList.add('set'); kartu.forEach(c => { c.garis.style.bottom = 70 * pembaca[0].longgar * (id === 'rdl' ? 0.86 : 1) + '%'; });
     const g = PL.GERAKAN[id], rep = () => PL.fase(g, PL.keadaan.w).ulangan;
     await sampai(() => { const r = rep(); aba(k, r, n); return r >= n || M.lewati; });
     k.usai = true; await hembus(g); if (!M.lewati) { pilih('rehat'); await sampai(() => aktif().every(p => pembaca[p.i].n >= n || !pembaca[p.i].bergerak && M.waktu - pembaca[p.i].tHitung2 > 1.2) || M.lewati, 4); }
     M.lewati = false; const orang = [0, 1].filter(i => k.ikut[i]).map(i => ({ i, n: min(n, pembaca[i].n), separuh: pembaca[i].separuh, tempo: k.tempo[i], tak: k.tak[i], puncak: pembaca[i].puncakSemua.slice(), lama: pembaca[i].lama.slice() }));
-    M.hasil.push({ id, target: n, orang }); M.catatan.push(`${g.nama}: ` + (orang.map(o => `P${o.i + 1} ${o.n}/${n}+${o.separuh}½${o.tempo ? ' (ikut tempo)' : ''} [${o.puncak.join(' ')}] ${o.lama.join(' ')} dtk${Object.entries(o.tak).filter(x => x[1] > 2).map(([a, b]) => `, ${b.toFixed(0)} dtk "${a}"`).join('')}`).join('; ') || 'tanpa kamera'));
+    M.hasil.push({ id, target: n, orang, maju: k.f }); M.catatan.push(`${g.nama}: ` + (orang.map(o => `P${o.i + 1} ${o.n}/${n}+${o.separuh}½${o.tempo ? ' (ikut tempo)' : ''} [${o.puncak.join(' ')}] ${o.lama.join(' ')} dtk${Object.entries(o.tak).filter(x => x[1] > 2).map(([a, b]) => `, ${b.toFixed(0)} dtk "${a}"`).join('')}`).join('; ') || 'tanpa kamera'));
     M.kerja = null; document.body.classList.remove('set'); pembaca.forEach(s => s.pilih(null)); const kata = kataUsai && kataUsai(); if (kata) S.sela(kata); else if (kata !== false && random() < 0.6) S.sela(pilihAcak(['G-7', 'G-8', 'G-10']));
   }
   // aba-aba menurut ulangan pelatih. Per set hanya satu petunjuk teknik + satu penyemangat, supaya pelatih tidak cerewet.
   function aba(k, r, n) {
     const sekali = (nama, ids) => { if (!k.ucapan[nama] && S.sela(pilihAcak(ids))) k.ucapan[nama] = true; };
     const kapan = k.kapan = k.kapan || pilihAcak(['tengah', 'dua', 'akhir']);
-    if (r === 1) sekali('teknik', [`T-${k.id}-1`, `T-${k.id}-2`]); else if (kapan === 'tengah' && r === floor(n / 2)) sekali('tengah', ['G-1', 'G-2', 'G-11', 'G-12']); else if (kapan === 'dua' && n > 4 && r === n - 2) sekali('dua', ['G-3', 'G-4']); else if (kapan === 'akhir' && r === n - 1) sekali('akhir', ['G-5', 'G-6']);
+    // petunjuk teknik urutannya tetap: set pertama T-…-1, set kedua T-…-2; ditunggu sampai repetisi ketiga kalau masih ada yang bicara
+    if (!k.ucapan.teknik && (r === 1 || r === 2)) sekali('teknik', [`T-${k.id}-${k.petunjuk}`]); else if (kapan === 'tengah' && r === floor(n / 2)) sekali('tengah', ['G-1', 'G-2', 'G-11', 'G-12']); else if (kapan === 'dua' && n > 4 && r === n - 2) sekali('dua', ['G-3', 'G-4']); else if (kapan === 'akhir' && r === n - 1) sekali('akhir', ['G-5', 'G-6']);
   }
   function nilai(dt) {
     const k = M.kerja, g = k && PL.GERAKAN[k.id], fp = k && (k.usai ? k.n : min(k.n, PL.fase(g, PL.keadaan.w).ulangan + PL.fase(g, PL.keadaan.w).maju * 0.25)); let jumlahF = 0, orang = aktif();
@@ -98,7 +110,7 @@
         if (k.separuh >= 2 && M.waktu > k.tSaran && S.sela(pilihAcak(['K-SEPARUH-1', 'K-SEPARUH-2']))) { k.separuh = 0; k.tSaran = M.waktu + 15; }
         if (k.cepat >= 2 && M.waktu > k.tSaran && S.sela(pilihAcak(['K-CEPAT-1', 'K-CEPAT-2']))) { k.cepat = 0; k.tSaran = M.waktu + 15; }
       } else if (s.bergerak) k.tDiam = M.waktu;
-      k.tHilang[p.i] = p.terlihat ? 0 : k.tHilang[p.i] + dt; if (k.tHilang[p.i] > 3 && orang.some(x => x.terlihat) && M.waktu > k.tSaran && S.sela(pilihAcak(['K-HILANG-1', 'K-HILANG-2']))) k.tSaran = M.waktu + 15;
+      k.tHilang[p.i] = p.terlihat && !/belum terlihat|kaki terlihat/i.test(s.pesan) ? 0 : k.tHilang[p.i] + dt; if (k.tHilang[p.i] > 3 && orang.some(x => x.terlihat) && M.waktu > k.tSaran && S.sela(p.terlihat ? 'G-TAK-TERLIHAT-1' : 'G-TAK-TERLIHAT-2')) k.tSaran = M.waktu + 15;
       // gerakan yang tidak terbaca sama sekali: pulau naik mengikuti tempo pelatih, supaya pemain tidak merasa gagal
       if (fp >= 4 && !s.n && !s.separuh) k.tempo[p.i] = true;
       jumlahF += k.tempo[p.i] ? fp / k.n : min(1, (s.n + 0.5 * s.separuh) / k.n);
@@ -120,16 +132,16 @@
   function tampilCari(b) { if (document.body.classList.contains('cari') === b) return; document.body.classList.toggle('cari', b); const c = $('#kam'); c.width = b ? 640 : 320; c.height = b ? 480 : 240; }
   function mulaiTahan(cara, pergi) {
     const st = PL.keadaan;
-    if (!simpan) { const g = PL.GERAKAN[st.gerak]; simpan = { gerak: st.gerak, w: g.rehat || g.bicara || M.hitung ? st.w : st.w - st.w % PL.fase(g, st.w).total, id: pembaca.map(s => s.id), kerja: !!M.kerja }; if (S.sekarang) { M.putus = true; S.diam(); } }
+    if (!simpan) { const g = PL.GERAKAN[st.gerak]; simpan = { gerak: st.gerak, w: g.rehat || g.bicara || g.alat || M.hitung ? st.w : st.w - st.w % PL.fase(g, st.w).total, id: pembaca.map(s => s.id), kerja: !!M.kerja }; if (S.sekarang) { M.putus = true; S.diam(); } }
     lepasTunggu(); st.gerak = 'rehat'; st.w = 0; if (cara === 'hitung' && simpan.kerja) { st.gerak = simpan.gerak; st.w = simpan.w; st.henti = true; } pembaca.forEach(s => { Object.assign(s, { id: null, u: 0, puncak: 0, bergerak: false }); if (cara === 'cari') s.lupakan(); }); kartu.forEach(c => { c.ket.textContent = ''; c.isi.style.height = 0; }); M.tahan = cara; M.hitungTahan = null; tTahan = tSiap = tPergi = 0; tUcap = 12; tampilCari(cara === 'cari');
-    if (pergi) S.ucap(pilihAcak(['K-PERGI-1', 'K-PERGI-2'])); else if (cara === 'hitung') S.sela('K-LANJUT-1');
+    if (pergi) S.ucap('G-JEDA-1'); else if (cara === 'hitung') S.sela('K-LANJUT-1');
   }
   function batalTahan() { M.tahan = M.teksTahan = M.hitungTahan = null; lepasTunggu(); simpan = null; tPergi = 0; tampilCari(false); }
   function majuTahan(dt) {
     tTahan += dt; aktif().forEach(p => pembaca[p.i].maju(p, M.waktu, dt)); const adaOrang = M.tanpaKamera || aktif().some(p => p.terlihat); if (adaOrang) M.abaikanPergi = false;
     if (M.tahan === 'cari') {
       M.teksTahan = [adaOrang ? 'Berdiri tegak, seluruh badan terlihat' : 'Permainan menunggumu', adaOrang ? '' : 'Kembali ke depan kamera untuk melanjutkan', 0]; tSiap = siap(1) ? tSiap + dt : 0;
-      if (adaOrang && tTahan > tUcap && S.sela('P-POSISI-1')) tUcap = tTahan + 20;
+      if (adaOrang && tTahan > tUcap && S.sela('G-TAK-TERLIHAT-1')) tUcap = tTahan + 20;
       if (M.lewati) M.abaikanPergi = true; if (tSiap > 0.6 || M.lewati) { M.lewati = false; aktif().forEach(p => G.kalibrasi(p)); mulaiTahan('hitung'); } return;
     }
     const lama = simpan.kerja ? 5 : 3, s = max(0, ceil(lama - tTahan)); if (s !== M.sTahan) { M.sTahan = s; if (s > 0 && s <= 3) S.bunyi.hitung(); }
@@ -150,29 +162,54 @@
   const jam = () => new Date().getHours(), hari = () => new Date().getDay(), lalu = () => { const x = M.sesiLalu; return x ? (Date.now() - x.tgl) / 864e5 : null; };
   const SYARAT = { pagi: () => jam() >= 4 && jam() < 11, siang: () => jam() >= 11 && jam() < 15, sore: () => jam() >= 15 && jam() < 18, malam: () => jam() >= 18 || jam() < 4, senin: () => hari() === 1, jumat: () => hari() === 5, akhirpekan: () => hari() % 6 === 0,
     berdua: () => aktif().length > 1, sendiri: () => aktif().length === 1, pertama: () => !M.sesiLalu, lagi: () => !!M.sesiLalu, lama: () => lalu() > 10, kemarin: () => lalu() != null && lalu() < 1.6, penuh: () => { const h = M.hasil[M.hasil.length - 1]; return !!h && h.orang.length > 0 && h.orang.every(o => o.n >= h.target); },
+    awal: () => M.kini === 0, kristal: () => tumbuh() > 1, sesi2: () => M.kini === 1, sesi3: () => M.kini === 2,
     pulau1: () => M.kini === 0 && M.putaran === 0, pulau2: () => M.kini === 1 && M.putaran === 0, pulau3: () => M.kini === 2 && M.putaran === 0 };
-  const lamaObrol = ids => ids.reduce((a, id) => a + S.lama(id) + 0.35, 0);
-  function pilihObrol(sisa) {
-    const cerita = CERITA[M.kini * 2 + M.putaran], semua = [...window.NASKAH.obrolan, { id: 'cerita-' + M.kini + '-' + M.putaran, baris: cerita, khusus: true }];
-    const bisa = semua.filter(o => !M.sudahO.has(o.id) && (!o.syarat || o.syarat.split(' ').every(s => SYARAT[s]())) && lamaObrol(o.baris) <= sisa).map(o => ({ o, k: riwayatO.lastIndexOf(o.id) })).sort((a, b) => a.k - b.k); if (!bisa.length) return null;
-    const belum = bisa.filter(x => x.k < 0), muda = belum.length ? belum : bisa.slice(0, max(4, ceil(bisa.length / 3))), khas = muda.filter(x => x.o.syarat || x.o.khusus), dari = khas.length && random() < 0.45 ? khas : muda; return dari[floor(random() * dari.length)].o;   // yang cocok dengan keadaan sekarang lebih sering terpilih
+  // jenis: nyambung = tentang gerakan barusan atau tahap sesi, tanya = mengajak pemain menjawab, bebas = lainnya
+  const JEDA = Object.fromEntries(window.NASKAH.baris.filter(b => b.jeda).map(b => [b.id, b.jeda])), lamaObrol = ids => ids.reduce((a, id) => a + S.lama(id) + 0.35 + (JEDA[id] || 0), 0), jenisObrol = o => /usai-|sesi\d/.test(o.syarat || '') ? 'nyambung' : o.baris.some(id => JEDA[id]) ? 'tanya' : 'bebas';
+  function pilihObrol(sisa, sudahJenis) {
+    const cerita = ceritaKini(), semua = [...window.NASKAH.obrolan, { id: 'cerita-' + M.kini + '-' + M.putaran, baris: cerita, khusus: true }];
+    const bisa = semua.filter(o => !M.sudahO.has(o.id) && (!o.syarat || o.syarat.split(' ').every(s => s.startsWith('usai-') ? M.hasil.slice(-2).some(h => h.id === s.slice(5) && h.maju > 0.3) : SYARAT[s]())) && lamaObrol(o.baris) <= sisa).map(o => ({ o, k: riwayatO.lastIndexOf(o.id) })).sort((a, b) => a.k - b.k); if (!bisa.length) return null;
+    // peluang: 40% nyambung, 25% tanya, sisanya bebas; nyambung dan tanya paling banyak satu per istirahat
+    const grup = j => sudahJenis.has(j) ? [] : bisa.filter(x => jenisObrol(x.o) === j), sebagian = a => a[floor(random() * ceil(a.length / 2))].o, bebas = bisa.filter(x => jenisObrol(x.o) === 'bebas'), nyambung = grup('nyambung'), tanya = grup('tanya'), u = random();
+    if (nyambung.length && u < 0.4) return sebagian(nyambung); if (tanya.length && u > 0.75) return sebagian(tanya); if (!bebas.length) return nyambung.length ? sebagian(nyambung) : tanya.length ? sebagian(tanya) : null;
+    const belum = bebas.filter(x => x.k < 0), muda = belum.length ? belum : bebas.slice(0, max(4, ceil(bebas.length / 3))), khas = muda.filter(x => x.o.syarat || x.o.khusus), dari = khas.length && random() < 0.45 ? khas : muda; return dari[floor(random() * dari.length)].o;   // yang cocok dengan keadaan sekarang lebih sering terpilih
   }
   const catatObrol = id => { M.sudahO.add(id); riwayatO = [...riwayatO.filter(x => x !== id), id]; if (!K.tiruan) try { localStorage.setItem(KUNCI_O, JSON.stringify(riwayatO)); } catch (e) { /* mode privat */ } };
   async function istirahat(dtk, penutup) {
-    await sampai(() => !S.sekarang, 4); const akhir = M.waktu + dtk, sisa = () => akhir - M.waktu, habis = lamaObrol(penutup) + 1.5; M.istirahat = { akhir, dtk }; pilih('bicara'); const pertama = !M.sesiLalu; let diam = 0;
-    const bicara = async ids => { pilih('bicara'); for (const id of ids) { if (M.lewati) return; await ucap(id); } };
-    if (pertama) { catatObrol('cerita-' + M.kini + '-' + M.putaran); await bicara(CERITA[M.kini * 2 + M.putaran]); } else await bicara([pilihAcak(['R-1', 'R-2', 'R-3', 'R-4'])]); if (M.kini === 1 && !M.putaran) await bicara([pilihAcak(['W-1', 'W-2'])]);   // istirahat ini jatuh di sekitar pertengahan sesi
-    while (!M.lewati && sisa() > habis + 5) { diam = 1.4 + random() * 1.8; if (diam > 2) pilih('rehat'); await sampai(() => M.lewati, diam); const o = M.lewati ? null : pilihObrol(sisa() - habis); if (!o) break; catatObrol(o.id); await bicara(o.baris); if (o.ke && o.ke.includes('R') && !M.lewati) { PL.tawa = 1.4; await sampai(() => M.lewati, 1.2); } }
-    if (!M.lewati) { pilih('rehat'); await sampai(() => M.lewati, max(0, sisa() - habis)); } await bicara(penutup); if (!M.lewati && sisa() > 0.3) { pilih('rehat'); await sampai(() => M.lewati, sisa()); }
+    await sampai(() => !S.sekarang, 4); const akhir = M.waktu + dtk; M.istirahat = { akhir, dtk }; await gantiAlat('taruh'); const sisa = () => akhir - M.waktu, habis = lamaObrol(penutup) + 1.5; M.istirahat = { akhir, dtk }; pilih('bicara'); const pertama = !M.sesiLalu; let diam = 0; const sudahJenis = new Set();
+    const bicara = async ids => { pilih('bicara'); for (const id of ids) { if (M.lewati) return; await ucap(id); if (JEDA[id] && !M.lewati) { M.giliranmu = true; try { await sampai(() => M.lewati, JEDA[id]); } finally { M.giliranmu = false; } } } };
+    if (pertama) { catatObrol('cerita-' + M.kini + '-' + M.putaran); await bicara(ceritaKini()); } else await bicara([pilihAcak(['R-1', 'R-2', 'R-3', 'R-4'])]); if (M.kini === 1 && !M.putaran) await bicara([pilihAcak(['W-1', 'W-2'])]);   // istirahat ini jatuh di sekitar pertengahan sesi
+    while (!M.lewati && sisa() > habis + 5) { diam = 1.4 + random() * 1.8; if (diam > 2) pilih('rehat'); await sampai(() => M.lewati, diam); const o = M.lewati ? null : pilihObrol(sisa() - habis, sudahJenis); if (!o) break; sudahJenis.add(jenisObrol(o)); catatObrol(o.id); await bicara(o.baris); if (o.ke && o.ke.includes('R') && !M.lewati) { PL.tawa = 1.4; await sampai(() => M.lewati, 1.2); } }
+    if (!M.lewati) { pilih('rehat'); await sampai(() => M.lewati, max(0, sisa() - habis)); } await bicara(penutup.slice(0, -1)); if (!M.lewati) await Promise.all([ucap(penutup[penutup.length - 1]), gantiAlat('ambil')]); PL.alat = 'tangan'; if (!M.lewati && sisa() > 0.3) { pilih('rehat'); await sampai(() => M.lewati, sisa()); }
     S.diam(); M.lewati = false; M.istirahat = null;
+  }
+  // ---------- Gerbang: kalibrasi awal dipandu Kak Anti. Gambar kamera ada di dalam gerbang; makin pas posisinya, makin terang ----------
+  // Sambutan hanya untuk pemain baru dan diucapkan sambil posisi dibaca, supaya tidak menambah waktu (keputusan pemilik).
+  const gb = $('#gerbang'), anti = p => { $('#anti').className = p; }, judulBesar = () => { const e = $('#judulBesar'); e.classList.remove('tampil'); void e.offsetWidth; e.classList.add('tampil'); };
+  new Image().src = 'gambar/kak-anti.webp';
+  function gerbang(b) {
+    if (gb.hidden !== b) return; gb.hidden = !b; gb.classList.remove('buka'); M.terang = 0; const dua = b && K.jumlah > 1; gb.classList.toggle('dua', dua); document.body.classList.toggle('dua', dua); document.body.classList.toggle('gerbang', b);
+    if (b) { gb.querySelector('.busur').append($('#kam')); gb.append($('#status')); } else $('.kanan').prepend($('#kam'), $('#status'));
+  }
+  async function lewatGerbang() {
+    M.awalCari = true; tampilCari(true); gerbang(true); anti('lambai');
+    // gerbang menunggu sambutan selesai; panduan posisi hanya kalau memang belum pas
+    let t = 0, sambut = M.cerita, ulang = M.waktu + (M.cerita ? 0 : 2.5), nomor = 0; const PANDU = K.jumlah > 1 ? ['A-00-KALIBRASI-DUO', 'A-00-KALIBRASI-1', 'G-TAK-TERLIHAT-1'] : ['A-00-KALIBRASI-1', 'G-TAK-TERLIHAT-1'];
+    if (sambut) ucap('A-00-SAMBUT-1').then(() => { sambut = false; ulang = M.waktu + 0.3; }, () => {});
+    await sampai(() => {
+      const pas = siap(K.jumlah), a = aktif(); t = pas ? t + M.dt : 0; const nilai = p => !p.terlihat ? 0 : !p.utuh ? 0.25 : pembaca[p.i].acuan ? 1 : 0.5 + 0.4 * min(1, pembaca[p.i].tTegak / 1.2);
+      const mau = a.length ? a.reduce((x, p) => x + nilai(p), 0) / max(a.length, K.jumlah) : 0; M.terang += (mau - M.terang) * min(1, M.dt * 5); gb.style.setProperty('--t', M.terang.toFixed(3));
+      if (!pas && !sambut && M.waktu > ulang && S.sela(PANDU[nomor % PANDU.length])) { anti('bicara'); nomor++; ulang = M.waktu + 18; }
+      return t > 0.6 && !sambut || M.lewati;
+    });
+    const dilewati = M.lewati; M.lewati = false; aktif().forEach(p => G.kalibrasi(p)); gb.style.setProperty('--t', 1); anti('jempol');
+    const buka = async () => { if (!dilewati) await sampai(() => M.lewati, 3); gb.classList.add('buka'); judulBesar(); await tunggu(1.25); };
+    await Promise.all([dilewati ? null : ucap('A-00-KALIBRASI-OK'), buka()]); M.lewati = false; M.awalCari = false; gerbang(false); tampilCari(false);
   }
   async function sapaan() {
     bagian('', 0); PL.tanpaAlat = true; pilih('bicara'); S.musik('tenang');
-    if (!M.tanpaKamera) {
-      M.awalCari = true; tampilCari(true); M.teks = ['Mundur sampai seluruh badan terlihat', 'lalu berdiri tegak', 0]; await tunggu(0.8); if (!siap(K.jumlah)) S.ucap('P-POSISI-1'); let t = 0, ulang = M.waktu + 16;
-      await sampai(() => { t = siap(K.jumlah) ? t + M.dt : 0; if (M.waktu > ulang && S.sela('P-POSISI-1')) ulang = M.waktu + 20; return t > 1.2 || M.lewati; }); M.lewati = false; aktif().forEach(p => G.kalibrasi(p)); M.teks = null; M.awalCari = false; tampilCari(false); await ucap('P-SIAP-1');
-    }
-    M.pulau[0].tampil = true; document.body.classList.add('pembuka'); await obrol(M.cerita ? ['B-ANTI-1', 'B-SEKAR-1', 'B-DAMAR-1', 'B-SEKAR-2', 'B-DAMAR-2', 'B-DAMAR-3'] : [pilihAcak(['B-LAGI-1', 'B-LAGI-2', 'B-LAGI-3'])], 1); M.pulauAktif = null; document.body.classList.remove('pembuka');
+    if (M.tanpaKamera) judulBesar(); else await lewatGerbang();
+    M.pulau[0].tampil = true; document.body.classList.add('pembuka'); await obrol(M.cerita ? ['B-SEKAR-1', 'B-DAMAR-1', 'B-SEKAR-3', 'B-DAMAR-4', 'B-SEKAR-2', 'B-DAMAR-2', 'B-DAMAR-3'] : [pilihAcak(['B-LAGI-1', 'B-LAGI-2', 'B-LAGI-3'])], 1); M.pulauAktif = null; document.body.classList.remove('pembuka');
   }
   // kamera mundur dan panel disingkirkan supaya pulau-pulau terlihat utuh
   const pandang = b => { M.pandang = b; document.body.classList.toggle('pandang', b); };
@@ -183,7 +220,7 @@
   };
   async function pemanasan() {
     PL.tanpaAlat = true; bagian('Pemanasan', 0.04); await obrol(['H-MULAI-1'], 1); const L = pilihAcak(['BAHU', 'SQUAT', 'ENGSEL']), kata = x => L === x ? [`H-${x}-1`, `H-${x}-2`] : [`H-${x}-1`];   // satu candaan saja per pemanasan
-    await contoh('putarBahu', 24, kata('BAHU')); await contoh('bukaDada', 25, ['H-DADA-1']); await contoh('squatRingan', 32, kata('SQUAT')); await contoh('engsel', 32, kata('ENGSEL')); bagian(''); await obrol(['H-SELESAI-1'], 9); PL.tanpaAlat = false; await obrol(['I1-BUKA-1', 'I1-BUKA-2'], 1);
+    await contoh('putarBahu', 24, kata('BAHU')); await contoh('bukaDada', 25, ['H-DADA-1']); await contoh('squatRingan', 32, kata('SQUAT')); await contoh('engsel', 32, kata('ENGSEL')); bagian(''); const mulai = M.waktu; await Promise.all([ucap('H-SELESAI-1'), gantiAlat('ambil')]); PL.alat = 'tangan'; await obrol([], max(0, 9 - (M.waktu - mulai))); PL.tanpaAlat = false; await obrol(['I1-BUKA-1', 'I1-BUKA-2'], 1);
   }
   async function pulau(i) {
     const P = PULAU[i], p = pulauDi(i), T = TINGKAT[M.tingkat]; PL.tanpaAlat = false; M.pulauAktif = p; M.kini = M.label = i; p.tampil = true; S.musik('latihan', i); let dasar = 0;
@@ -191,7 +228,7 @@
       bagian(`${P.nama} · putaran ${r + 1} dari 2`, 0.10 + i * 0.24 + r * 0.12);
       M.putaran = r;
       for (const id of P.gerak) { const d0 = dasar, terakhir = r === 1 && id === P.gerak[1]; await set(id, M.n || T.n, f => { p.naik = max(p.naik, d0 + 0.25 * f); }, GANTI, () => { const b = floor(p.naik * 4 + 0.06) - 1; return terakhir ? false : b >= 0 && b > floor(d0 * 4 + 0.06) - 1 ? `J-${i}-${b}` : null; }); dasar = p.naik; }
-      if (r === 1) { if (p.naik < 0.98) { alirkan(0, true); alirkan(1, true); } p.naik = 1; pilih('bicara'); S.sela(`J-${i}-3`); await sampai(() => M.lewati, 4.5); M.lewati = false; p.selesai = true; p.nyala = 1;   // yang belum tumbuh dilengkapi pelatih, jadi pulau selalu selesai
+      if (r === 1) { if (p.naik < 0.98) { alirkan(0, true); alirkan(1, true); } p.naik = 1; S.sela(`J-${i}-3`); const t0 = M.waktu; await gantiAlat('taruh'); pilih('bicara'); await sampai(() => M.lewati, max(0, 4.5 - (M.waktu - t0))); M.lewati = false; p.selesai = true; p.nyala = 1;   // yang belum tumbuh dilengkapi pelatih, jadi pulau selalu selesai
         S.bunyi.pulau(); PL.percik(p, 60); if (M.pulau[i + 1]) sampai(() => false, 5).then(() => { M.pulau[i + 1].tampil = true; M.label = i + 1; }).catch(() => {}); }
       bagian('Istirahat'); await istirahat(T.istirahat - GANTI - (r ? 4 : 0), r === 0 ? [pilihAcak(['R-SIAP-1', 'R-SIAP-2'])] : i < 2 ? [`I${i + 2}-BUKA-1`, `I${i + 2}-BUKA-2`] : ['C6-2', 'C6-3']);
     }
@@ -200,17 +237,17 @@
   async function jembatan() { PL.tanpaAlat = false; M.label = 'jembatan'; bagian('Jembatan cahaya', 0.80); S.musik('latihan'); await set(TINGKAT[M.tingkat].penutup, M.n || 8, f => { M.jembatan = f; }); M.jembatan = 1; M.label = null; S.bunyi.pulau(); M.pulau.forEach(p => { p.nyala = 1; PL.percik(p, 30); }); }
   async function pendinginan() {
     bagian('Pendinginan', 1); S.musik('tenang'); M.terangkat = true; pandang(true); PL.tengadah = true; pilih('bicara'); try { await sampai(() => M.lewati, 2.6); await obrol(['N-JEMBATAN-1'], 6.5); } finally { PL.tengadah = false; } pandang(false);   // pulau naik melewati kepala pelatih, kamera mundur, baru kalimatnya diucapkan
-    await obrol(['N-MULAI-1'], 6); PL.tanpaAlat = true; await contoh('regangSamping', 27.2, ['N-SAMPING-1']); await contoh('regangBahu', 26.4, ['N-BAHU-1']); await contoh('regangKaki', 24.6, ['N-KAKI-1']); await contoh('napasDalam', 26.4, ['N-NAPAS-1']); pandang(true); await obrol(['N-AKHIR-1', 'N-AKHIR-2'], 13); pandang(false);
+    const mulai = M.waktu; await Promise.all([ucap('N-MULAI-1'), gantiAlat('taruh')]); PL.alat = 'lantai'; await obrol([], max(0, 6 - (M.waktu - mulai))); PL.tanpaAlat = true; await contoh('regangSamping', 27.2, ['N-SAMPING-1']); await contoh('regangBahu', 26.4, ['N-BAHU-1']); await contoh('regangKaki', 24.6, ['N-KAKI-1']); await contoh('napasDalam', 26.4, ['N-NAPAS-1']); pandang(true); await obrol(['N-AKHIR-1', 'N-AKHIR-2'], 13); pandang(false);
   }
   const URUT = [['sapaan', sapaan], ['pemanasan', pemanasan], ['1', () => pulau(0)], ['2', () => pulau(1)], ['3', () => pulau(2)], ['jembatan', jembatan], ['pendinginan', pendinginan]];
   // ---------- Kemajuan sesi: rencana lama tiap bagian (dtk) + sudah sampai mana. Bagian yang dilewati dianggap selesai. ----------
   function rencana() {
     const T = TINGKAT[M.tingkat], lamaSet = (id, n) => { const g = PL.GERAKAN[id]; return GANTI + n * PL.fase(g, 0).total + (PL.napasUjung(g).startsWith('tarik') ? 1.8 : 0) + 1; };
-    const bagian = [(M.tanpaKamera ? 0 : 12) + (M.cerita ? 28 : 7), 136, ...PULAU.map(p => 2 * p.gerak.reduce((a, id) => a + lamaSet(id, M.n || T.n), 0) + 2 * (T.istirahat - GANTI) + 1), lamaSet(T.penutup, M.n || 8), 144]; return { bagian, total: bagian.reduce((a, b) => a + b, 0) };
+    const bagian = [(M.tanpaKamera ? 0 : M.cerita ? 12 : 9) + (M.cerita ? 34 : 7), 136, ...PULAU.map(p => 2 * p.gerak.reduce((a, id) => a + lamaSet(id, M.n || T.n), 0) + 2 * (T.istirahat - GANTI) + 1), lamaSet(T.penutup, M.n || 8), 144]; return { bagian, total: bagian.reduce((a, b) => a + b, 0) };
   }
   function majuSesi() { const R = M.rencana, awal = R.bagian.slice(0, M.ke).reduce((a, b) => a + b, 0); return min(R.total, awal + min(R.bagian[M.ke], M.waktu - M.mulaiBagian)); }
   async function jalankan(dari) {
-    const sesi = ++sesiKe, a = max(0, URUT.findIndex(u => u[0] === dari)); siapkanPulau(); M.rencana = rencana(); M.ke = a; M.mulaiBagian = 0; $('#sesi').replaceChildren($('#sesi i'), ...M.rencana.bagian.slice(0, -1).map((_, i) => { const u = document.createElement('u'); u.style.left = M.rencana.bagian.slice(0, i + 1).reduce((x, y) => x + y, 0) / M.rencana.total * 100 + '%'; return u; })); for (let i = 0; i < 3; i++) if (a > i + 2) Object.assign(M.pulau[i], { naik: 1, hidup: 1, tampil: true, selesai: true, ada: 1 }, PULAU[i].akhir);  if (dari === 'pendinginan') M.jembatan = 1;
+    const sesi = ++sesiKe, a = max(0, URUT.findIndex(u => u[0] === dari)); siapkanPulau(); PL.alat = a < 2 ? 'lantai' : 'tangan'; M.rencana = rencana(); M.ke = a; M.mulaiBagian = 0; $('#sesi').replaceChildren($('#sesi i'), ...M.rencana.bagian.slice(0, -1).map((_, i) => { const u = document.createElement('u'); u.style.left = M.rencana.bagian.slice(0, i + 1).reduce((x, y) => x + y, 0) / M.rencana.total * 100 + '%'; return u; })); for (let i = 0; i < 3; i++) if (a > i + 2) Object.assign(M.pulau[i], { naik: 1, hidup: 1, tampil: true, selesai: true, ada: 1 }, PULAU[i].akhir);  if (dari === 'pendinginan') M.jembatan = 1;
     try { for (const [nama, f] of URUT.slice(a, q.has('hanya') ? a + 1 : undefined)) { const t = M.waktu; M.ke = URUT.findIndex(u => u[0] === nama); M.mulaiBagian = t; await f(); M.catatan.push(`— ${nama}: ${(M.waktu - t).toFixed(0)} dtk`); } if (sesi === sesiKe) selesai(true); } catch (e) { if (e !== HENTI) throw e; }
   }
 
@@ -220,10 +257,11 @@
     try { if (!tanpaKamera) { K.tiruan = +(q.get('tiruan') || 0); K.cara = q.get('deteksi') || K.cara; await K.nyalakan(M.jumlah, kabar); } } catch (e) { console.warn(e); K.matikan(); $('#salah').textContent = 'Kamera belum bisa dipakai. ' + K.galat(e) + ' Kamu juga bisa berlatih tanpa kamera.' + (e.message ? '\n' + e.message : ''); return; } finally { M.memuat = false; tombol.textContent = 'Mulai dengan kamera'; }
     try { if (!q.has('otomatis') && document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen(); } catch (e) { /* boleh gagal */ }
     pembaca.forEach(s => { s.pilih(null); s.lupakan(); }); Object.assign(M, { main: true, jeda: false, hasil: [], catatan: [], fps: [], det: [], waktu: 0, kerja: null, teks: null, istirahat: null, lewati: false, langit: 0, pulauAktif: null, awalCari: false, putus: false, abaikanPergi: false, terangkat: false, teksNapas: null, hitung: null, label: null, kini: 0, putaran: 0, sudahO: new Set(), sesiLalu: tamatLalu() }); PL.keadaan.saluran = null; batalTahan(); PL.keadaan.langit = 0; PL.keadaan.jeda = false;
-    $('#awal').hidden = $('#hasil').hidden = true; document.body.classList.add('main'); document.body.classList.toggle('tanpaKamera', tanpaKamera); jalankan(q.get('mulai'));
+    gerbang(false); $('#awal').hidden = $('#hasil').hidden = true; document.body.classList.add('main'); document.body.classList.toggle('tanpaKamera', tanpaKamera); jalankan(q.get('mulai'));
   }
   function setJeda(b, langsung) {
-    if (!M.main || M.jeda === b) return; if (b && S.sekarang) M.putus = true; M.jeda = PL.keadaan.jeda = b; S.jeda(b); $('#jeda').hidden = !b; if (b) { $('#lanjut').focus(); return; }
+    if (!M.main || M.jeda === b) return; if (b && S.sekarang && !S.sekarang.audio) M.putus = true;   // MP3 cukup dijeda lalu diteruskan; suara browser diulang
+    M.jeda = PL.keadaan.jeda = b; S.jeda(b); $('#jeda').hidden = !b; if (b) { $('#lanjut').focus(); return; }
     // pemain menekan Spasi di laptop, jadi ia perlu waktu berjalan kembali; saat istirahat atau mencari posisi awal tidak perlu
     if (!langsung && !M.awalCari && !M.istirahat) mulaiTahan(M.tanpaKamera ? 'hitung' : 'cari');
   }
@@ -235,7 +273,7 @@
   const tamatLalu = () => { let t = 0; try { t = +localStorage.getItem(KUNCI + '-tamat') || 0; } catch (e) { /* mode privat */ } const x = baca().filter(y => y.tamat).pop(); t = max(t, x ? x.tgl : 0); return t ? { tgl: t } : null; };
   function selesai(tamat) {
     if (tamat && !K.tiruan) try { localStorage.setItem(KUNCI + '-tamat', Date.now()); } catch (e) { /* mode privat */ }
-    setJeda(false, true); batalTahan(); M.awalCari = false; pandang(false); sesiKe++; batalkan(); S.diam(); S.musik(tamat ? 'penutup' : null); if (!M.tanpaKamera) K.matikan(); M.main = false; M.kerja = null; M.hitung = null; aturSaluran(); document.body.classList.remove('main', 'set', 'pembuka'); PL.tanpaAlat = true; PL.pilihGerak('rehat');
+    setJeda(false, true); batalTahan(); gerbang(false); M.awalCari = false; pandang(false); sesiKe++; batalkan(); S.diam(); S.musik(tamat ? 'penutup' : null); if (!M.tanpaKamera) K.matikan(); M.main = false; M.kerja = null; M.hitung = null; aturSaluran(); document.body.classList.remove('main', 'set', 'pembuka'); PL.tanpaAlat = true; PL.pilihGerak('rehat');
     const siapa = [0, 1].filter(i => M.hasil.some(h => h.orang.some(o => o.i === i))), total = siapa.map(i => M.hasil.reduce((a, h) => a + (h.orang.find(o => o.i === i) || { n: 0 }).n, 0)), nama = [...new Set(M.hasil.map(h => h.id))];
     $('#judulHasil').textContent = tamat ? 'Langit terangkat' : 'Sampai di sini dulu'; const jadi = M.pulau.filter(p => p.selesai).length, semuaPenuh = tamat && siapa.length && M.hasil.every(h => h.orang.every(o => o.n >= h.target));
     $('#kataHasil').textContent = (jadi === 3 ? 'Ketiga pulau sudah melayang. ' : jadi ? `${jadi} pulau sudah melayang. ` : '') + (semuaPenuh ? 'Semua set penuh!' : tamat ? 'Latihanmu hari ini selesai.' : 'Tidak apa-apa. Datang lagi kapan pun kamu siap.');
@@ -252,7 +290,7 @@
   // ---------- Setiap bingkai (dipanggil roh.js sebelum menggambar) ----------
   let tFps = 0;
   PL.tiapBingkai = (now, nyata) => {
-    if (!M.pulau) { siapkanPulau(); PL.tokoh.forEach((t, i) => { t.x = PL.tokoh_x[i]; }); PL.keadaan.piksel = PIKSEL; PL.keadaan.ayun = 0.35; PL.keadaan.laju = LAJU; PL.keadaan.langit = 0.35; PL.pilihGerak('rehat'); PL.tanpaAlat = true; }
+    if (!M.pulau) { siapkanPulau(); PL.tokoh.forEach((t, i) => { t.x = PL.tokoh_x[i]; }); PL.keadaan.piksel = PIKSEL; PL.keadaan.ayun = 0.35; PL.keadaan.laju = LAJU; PL.keadaan.langit = 0.35; PL.pilihGerak('rehat'); PL.tanpaAlat = true; PL.alat = 'lantai'; }
     const dt = min(0.05, nyata) * LAJU; M.dtLayar = dt; if (!M.main) { if (!M.pulau.some(p => p.selesai)) { M.langit = 0.35; } majuPulau(dt); S.maju(dt); return; }
     if (!M.tanpaKamera) { if (!M.jeda) K.maju(now, dt); K.gambar($('#kam').getContext('2d'), M.awalCari || M.tahan === 'cari'); } if (M.jeda) return;
     if (M.tahan) { majuTahan(dt); aturSaluran(); S.maju(dt); majuPulau(dt); layar(); return; } cekPergi(dt); if (M.tahan) return;
@@ -283,7 +321,7 @@
     st.fokus = !t ? null : u.ke === 'P' ? { x: t.x * 0.62, y: 1.20, zum: 1.36 } : u.ke === 'R' ? { x: t.x * 0.16, y: 1.14, zum: 1.18 } : { x: t.x * 0.22, y: 1.12, zum: 1.08 };
   }
   function layar() {
-    const u = S.sekarang, e = $('#ucap'); e.classList.toggle('sembunyi', !u); if (u && e.dataset.id !== u.id) { e.dataset.id = u.id; e.style.setProperty('--w', { S: '#ff9fb8', D: '#ffb866', A: '#8fdcff' }[u.tokoh]); e.children[0].textContent = window.NASKAH.tokoh[u.tokoh] + (u.ke === 'R' ? ' → ' + window.NASKAH.tokoh[u.tokoh === 'S' ? 'D' : 'S'] : ''); e.children[1].textContent = u.teks; } if (!u) e.dataset.id = '';
+    const u = S.sekarang, e = $('#ucap'); e.classList.toggle('sembunyi', !u && !M.giliranmu); if (!u && M.giliranmu) { e.style.setProperty('--w', '#7ee0a8'); e.children[0].textContent = 'Giliranmu'; e.children[1].textContent = 'Jawab saja, sambil istirahat'; } if (u) e.classList.toggle('anti', u.tokoh === 'A'); else if (M.giliranmu) e.classList.remove('anti'); if (u && e.dataset.id !== u.id) { e.dataset.id = u.id; e.style.setProperty('--w', { S: '#ff9fb8', D: '#ffb866', A: '#8fdcff' }[u.tokoh]); e.children[0].textContent = window.NASKAH.tokoh[u.tokoh] + (u.ke === 'R' ? ' → ' + window.NASKAH.tokoh[u.tokoh === 'S' ? 'D' : 'S'] : ''); e.children[1].textContent = u.teks; } if (!u) e.dataset.id = '';
     if (M.rencana) { const m = majuSesi(); $('#sesi i').style.width = (m / M.rencana.total * 100).toFixed(2) + '%'; tulis('#menit', `Menit ${floor(m / 60)} dari ±${Math.round(M.rencana.total / 60)}`); }
     tulis('#bagian', M.bagian); const g = PL.GERAKAN[PL.keadaan.gerak], f = PL.fase(g, PL.keadaan.w); let t = '', n = '', b = 0, napas = false;
     if (M.teksTahan) [t, n, b] = M.teksTahan; else if (M.teks) [t, n, b] = M.teks; else if (!g.bicara && !g.rehat) { const paksa = PL.napasPaksa, nf = PL.napasFase(g, PL.keadaan.w), arah = paksa != null ? paksa : f.ulangan >= M.batasUlang ? '' : nf.arah; t = paksa != null ? M.teksNapas || 'Posisi awal' : f.tahap[3]; b = paksa != null ? M.napasMaju : nf.maju; napas = true;

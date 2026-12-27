@@ -16,7 +16,7 @@ Prompt untuk alat AI luar (Codex, Dreamina, gambar, Suno, ElevenLabs) judul pert
 
 ## Pekerjaan berikutnya
 1. **Judul kedua "Mengangkat Langit"** (dumbbell): versi uji sudah tayang (27-12-2026) dengan musik dan sampul dari pemilik; suara
-   MP3 belum ada (naskah versi 2, 105 baris). **Pencari posisi dan jeda belum dicoba dengan orang sungguhan.** Urutannya: pemilik mencoba → perbaiki → gerakan diperiksa orang yang paham latihan beban → suara dan musik
+   MP3 belum ada (naskah versi 6, 298 baris; jumlah pastinya di `prompt/daftar-rekam.html`). **Gerbang, pencari posisi dan jeda belum dicoba dengan orang sungguhan.** Urutannya: pemilik mencoba → perbaiki → gerakan diperiksa orang yang paham latihan beban → suara dan musik
    (`judul/dumbbell/prompt/`) → rilis. Klip Dreamina untuk pembuka/penutup diputuskan setelah pemilik mencoba.
 2. Tombol **"Powered by Netlify"** muncul di pojok kanan bawah situs, tepat di area Gelang Jaya (HUD). Pemilik diminta
    mengecek pengaturannya di dasbor Netlify; kalau tidak bisa dimatikan, cari jalan lain.
@@ -34,6 +34,24 @@ Halaman sendiri: `judul/dumbbell/index.html`, dibuka dari galeri lewat `halaman`
   yang sudah rendah), Damar memperagakan versi dangkal, penutup lateral raise. Bugar: 10 ulangan, 45 dtk, penutup thruster.
   Lama sesi keduanya **sengaja sama** ±20 menit (keputusan pemilik 27-12-2026); bedanya kepadatan, dan itu dijelaskan di tombol tingkat.
   Layar hasil memberi anjuran jadwal dan naik tingkat hanya kalau sesi tamat. Pembagian tingkat disusun dari pedoman umum, belum diuji riset.
+- **Kamera adalah gerbang** (keputusan pemilik 27-12-2026): Kak Anti tampil di kalibrasi awal (`lewatGerbang`), di samping gerbang yang
+  berisi gambar kamera dan makin terang kalau posisi makin pas. Cukup berdiri tegak; tidak ada jalan di tempat, dan ia tidak muncul lagi di akhir.
+  **Tidak boleh menambah durasi**: sambutan (hanya pemain baru) diucapkan sambil posisi dibaca, dan panduan hanya kalau belum pas. Tanpa kamera,
+  gerbang dilewati. Suaranya MP3 bersama dari `aset/suara/` (field `rekaman` di naskah), walau pelatih masih suara browser.
+  Dinding gelap = bayangan `.busur`, jadi lubangnya tembus ke panggung. `#kam` dan `#status` dipindah ke gerbang lalu dikembalikan (`gerbang(b)`).
+  **Semua urusan kamera dipegang Kak Anti** (keputusan pemilik): badan tidak utuh, keluar bingkai, dan jeda karena pemain pergi memakai rekaman
+  `G-*` yang sudah ada, dengan potretnya di balon ucapan. Sekar dan Damar hanya melatih (termasuk ajakan menyerong, karena itu soal gerakan).
+- Obrolan istirahat ada tiga jenis (`jenisObrol`): nyambung (gerakan barusan, tahap sesi), tanya (pelatih bertanya lalu diam menunggu jawaban;
+  mikrofon **tidak** dipakai, jadi tanggapannya harus cocok untuk jawaban apa pun dan tidak pura-pura mendengar), dan bebas.
+- **Bahasa lisan** (ulasan pemilik 28-12-2026: naskah lama terdengar seperti terjemahan): seluruh ucapan Sekar dan Damar ditulis ulang menurut
+  `../PEDOMAN-DIALOG.md`. Candaan galon di pembuka (`B-SEKAR-3`, `B-DAMAR-4`) dibalas di istirahat terakhir (`C6-6`, `C6-4`, `C6-5`).
+  Tiap cerita dan obrolan dibuka dan ditutup sendiri, karena sesudahnya bisa muncul topik apa saja (masukan pemilik).
+- **Dumbbell selalu ada di panggung** (`PL.alat` = `tangan` / `lantai`): diambil sesudah pemanasan dan di akhir istirahat, ditaruh di awal istirahat
+  dan sebelum pendinginan, lewat gerakan `ambil`/`taruh` (`gantiAlat`), di dalam waktu yang sudah ada sehingga durasi tidak bertambah. Letaknya
+  tetap di lantai (`PL.LETAK`); tangan dihitung mundur dari situ. Prototipe tanpa `PL.alat` memakai cara lama (dumbbell memudar).
+- Ucapan tentang isi pulau memeriksa yang sudah tumbuh (`tumbuh()`, `PERLU`, syarat `kristal`), karena set bisa dilewati atau dihentikan lebih awal.
+- **Naskah utama sengaja tetap, hanya obrolan istirahat yang dinamis** (keputusan pemilik 27-12-2026, supaya audio yang direkam sedikit).
+  Petunjuk teknik urutannya tetap: set 1 `T-…-1`, set 2 `T-…-2`; gerakan penutup hanya satu set, jadi hanya punya `-1`.
 - Musik latihan ada tiga (`latihan`, `latihan-2`, `latihan-3`): pulau ke-i dibuka lagu ke-i, lalu bergantian (`S.musik('latihan', i)`).
   Menambah lagu = taruh `musik/latihan-4.mp3` dan daftarkan di `musik` pada `naskah.js`.
 - **Yang diucapkan harus terlihat** (masukan pemilik 27-12-2026: pulaunya dulu tak terlihat, sehingga pelatih "seperti berkhayal sendiri").
@@ -51,7 +69,8 @@ Halaman sendiri: `judul/dumbbell/index.html`, dibuka dari galeri lewat `halaman`
   `tahap`, periksa urutannya; menahan posisi yang lama harus diisi tarik lalu buang.
 - **Siapa bicara kepada siapa** (masukan pemilik): `ke` pada tiap baris naskah → `PL.arahBicara`: `P` wajah dan tangan ke kamera, `R` saling
   berhadapan (nama di layar "Damar → Sekar"), `U` menunjuk pulau. Kamera mendekat pelan ke pembicara (`st.fokus`), hanya saat
-  mengobrol, tidak saat latihan. Obrolan ke rekan **harus ditutup jawaban rekannya**, lalu keduanya tertawa kecil (`PL.tawa`).
+  mengobrol, tidak saat latihan. Saat latihan yang bicara cukup menoleh ke kamera (`H.keKamera`), karena badannya sering menyamping dan dulu
+  tampak berbicara ke tempat kosong (masukan pemilik 28-12-2026). Obrolan ke rekan **harus ditutup jawaban rekannya**, lalu keduanya tertawa kecil (`PL.tawa`).
 - **Kemajuan sesi** (ide pemilik): bilah di tepi atas + "Menit 10 dari ±20", dari `rencana()` (perkiraan lama tiap bagian; angka tetap untuk
   pemanasan dan pendinginan, jadi perbarui bila isinya berubah). Jeda tidak dihitung. `W-*` diucapkan di istirahat pertama pulau 2,
   yang jatuh di sekitar pertengahan; kata "setengah jalan" jangan dipakai untuk separuh set.
@@ -94,6 +113,8 @@ Dipakai permainan, `prototipe/roh.html` (panggung polos dengan tombol), dan `pro
 - `roh-lukis.js`: badan bukan mesh, tetapi ruas membulat yang dihitung di shader (tanpa jari, tanpa kerut). Aura = siluet yang
   terseret angin dari bingkai ke bingkai. `roh.js`: merakit sosok, warna, pakaian, kamera, tombol.
 - Napas sengaja terlihat: menarik napas = cahaya masuk ke dada; membuang napas = uap dari bibir, embusan angin, riak lantai.
+  Embusannya harus menguat pelan dan **tidak boleh menggerakkan kamera**: dulu melompat dalam satu bingkai, sehingga semua pelatih tampak
+  berdenyut di setiap gerakan (temuan pemilik 28-12-2026).
 - **Pedoman tetap pemilik: pelatih selalu bergerak natural seperti orang sungguhan**, termasuk saat bicara (mengangguk, bergestur,
   menengok; yang tidak bicara menyimak dan ikut mengangguk). Contohnya gerakan `bicara`. `H.suara` (0–1) kini irama buatan;
   `PL.kuatSuara()` bisa mengisinya dari kekuatan MP3. Ia menggerakkan anggukan, gestur, serta batang suara di visor (pengganti mulut).

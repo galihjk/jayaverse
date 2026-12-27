@@ -38,6 +38,8 @@
   #pulau i { display: block; height: 7px; margin: 3px 0; border-radius: 9px; background: linear-gradient(90deg, #ffb347, #ffe08a) left / var(--isi) 100% no-repeat, rgba(13,7,34,.62); } #pulau .kini { opacity: 1; font-weight: 700; } #pulau .jadi { opacity: 1; color: #b9f5c9; } #pulau .jadi i { background: #7ee0a8; }
   #ucap { position: fixed; left: 50%; top: 20px; transform: translateX(-50%); width: max-content; max-width: 48vw; padding: 12px 24px; border-radius: 16px; background: rgba(18,10,46,.84); font-size: clamp(20px, 2vw, 31px); line-height: 1.3; text-align: center; transition: opacity .25s; }
   #ucap.sembunyi { opacity: 0; } #ucap b { display: block; font-size: .62em; font-weight: 650; color: var(--w); }
+  body:not(.gerbang) #ucap.anti { padding-left: 104px; text-align: left; } body:not(.gerbang) #ucap.anti::before { content: ''; position: absolute; left: 16px; top: 50%; width: 72px; height: 72px; margin-top: -36px; border-radius: 50%; background: url(../../aset/gambar/kak-anti-potret.png) 50% 50% / 108% auto no-repeat; }
+  body.cari:not(.gerbang) #ucap.anti { top: 12px; max-width: 80vw; }
   .bawahKanan { position: fixed; left: 50%; transform: translateX(-50%); bottom: 6px; opacity: 0; transition: opacity .3s; display: flex; gap: 8px; } body.gerakTetikus .bawahKanan, body.pembuka .bawahKanan { opacity: 1; } body.gerakTetikus .tengah { bottom: 48px; }
   button, a.tombol { font: inherit; font-size: 16px; color: #fff; background: rgba(24,14,58,.85); border: 1px solid rgba(255,255,255,.26); border-radius: 12px; padding: 9px 16px; cursor: pointer; text-decoration: none; display: inline-block; }
   button:hover, a.tombol:hover { background: rgba(80,58,160,.9); } button.pilih { border-color: #ffb347; background: rgba(255,150,70,.3); } button:focus-visible, a:focus-visible { outline: 3px solid #8fdcff; outline-offset: 2px; }
@@ -55,12 +57,27 @@
   body.cari .kiri, body.cari .pemain, body.cari #posisi, body.cari #ketJeda { display: none; } body.cari .kanan { right: auto; left: 50%; transform: translateX(-50%); top: 19vh; width: min(50vw, 60vh); } body.cari .tengah { width: 90vw; bottom: 22px; text-align: center; } body.cari #teks { font-size: clamp(24px, 2.4vw, 36px); } body.cari #napas { font-size: clamp(18px, 1.7vw, 25px); font-weight: 400; } body.cari #kam { opacity: 1; box-shadow: 0 10px 50px rgba(13,7,34,.6); }
   body.cari #status { display: flex; justify-content: center; gap: 44px; margin-top: 12px; } #status div { text-align: center; font-size: 18px; max-width: 210px; line-height: 1.25; text-shadow: 0 1px 8px #0d0722; }
   #status i { display: grid; place-items: center; width: 58px; height: 58px; margin: 0 auto 6px; border-radius: 50%; font: 700 21px "Segoe UI", sans-serif; background: radial-gradient(#22124c 62%, transparent 64%), conic-gradient(var(--w) calc(var(--isi) * 1%), rgba(255,255,255,.25) 0); }
+  /* gerbang (kalibrasi awal): dinding gelap = bayangan .busur, jadi lubangnya tembus ke panggung; saat dibuka gambar kamera memudar dan busur membesar */
+  #gerbang { position: fixed; inset: 0; overflow: hidden; z-index: 3; --t: 0; }
+  #gerbang .busur { position: absolute; left: 50%; bottom: 22.5vh; width: 68vh; height: 68vh; margin-left: -34vh; border-radius: 34vh 34vh 12px 12px; box-shadow: 0 0 calc(18px + 90px * var(--t)) calc(24px * var(--t)) rgba(255,211,107,calc(.15 + .6 * var(--t))), 0 0 0 220vmax #150b38; transform-origin: 50% 55%; }
+  #gerbang.dua .busur { width: 92vh; margin-left: -46vh; border-radius: 46vh 46vh 12px 12px / 30vh 30vh 12px 12px; }
+  #gerbang .busur::before { content: ""; position: absolute; inset: -14px; padding: 14px; border-radius: calc(34vh + 14px) calc(34vh + 14px) 24px 24px; background: conic-gradient(from 210deg, #ff8a3d, #ffd36b, #7dffc8, #6fd0ff, #a884ff, #ff7dc0, #ff8a3d); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); filter: brightness(calc(.5 + .65 * var(--t))) saturate(calc(.35 + .8 * var(--t))); }
+  #gerbang.dua .busur::before { border-radius: calc(46vh + 14px) calc(46vh + 14px) 24px 24px / calc(30vh + 14px) calc(30vh + 14px) 24px 24px; }
+  #gerbang #kam { width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; border-radius: inherit; opacity: 1; box-shadow: none; transition: opacity .7s; }
+  #gerbang .lantai { position: absolute; left: 0; right: 0; bottom: 0; height: 20vh; background: radial-gradient(ellipse 40vw 18vh at 50% 0, rgba(255,211,107,calc(.08 + .4 * var(--t))), transparent), linear-gradient(#2a1860, #120a34); transition: opacity .5s; }
+  #anti { position: absolute; left: 7vw; bottom: 8vh; height: 52vh; aspect-ratio: 230/360; background: url(gambar/kak-anti.webp) 0 0 / 300% 100% no-repeat; filter: drop-shadow(0 10px 12px rgba(0,0,0,.5)); transform-origin: 50% 100%; animation: ayunAnti 3.4s ease-in-out infinite; transition: opacity .4s; } #gerbang.dua #anti { left: 3vw; height: 46vh; }
+  #anti.bicara { background-position-x: 50%; } #anti.jempol { background-position-x: 100%; } @keyframes ayunAnti { 50% { transform: scale(1.012, .985) rotate(.7deg); } }
+  #gerbang #status { position: absolute; left: 0; right: 0; bottom: 3vh; margin: 0; } #gerbang #status div { display: flex; align-items: center; gap: 14px; max-width: 420px; text-align: left; font-size: clamp(20px, 1.9vw, 28px); font-weight: 600; } #gerbang #status i { margin: 0; flex: none; }
+  #gerbang.buka .busur { transform: scale(6); transition: transform 1.3s cubic-bezier(.6,0,.75,.4); } #gerbang.buka #kam, #gerbang.buka .lantai, #gerbang.buka #anti, #gerbang.buka #status, #gerbang.buka ~ #ucap { opacity: 0; }
+  body.gerbang #ucap { z-index: 4; left: 2.5vw; top: 10vh; bottom: auto; transform: none; width: 25vw; max-width: none; font-size: clamp(17px, 1.6vw, 25px); text-align: left; padding: 12px 18px; } body.gerbang.dua #ucap { width: 20vw; } body.gerbang .tengah, body.gerbang .kiri { visibility: hidden; } body.gerbang .bawahKanan { z-index: 4; left: auto; right: 16px; transform: none; }
+  #judulBesar { position: fixed; left: 0; right: 0; top: 25vh; text-align: center; font-size: clamp(40px, 5.2vw, 96px); font-weight: 700; line-height: 1.05; text-shadow: 0 4px 30px #2a1050, 0 0 8px #2a1050; opacity: 0; pointer-events: none; z-index: 4; } #judulBesar.tampil { animation: judulBesar 2.7s ease-out; } @keyframes judulBesar { 0% { opacity: 0; transform: scale(.86); } 25%, 70% { opacity: 1; } 100% { opacity: 0; transform: scale(1.05); } }
   @media (max-height: 720px) { .kotak { font-size: 16px; } .kotak li { margin: 2px 0; } .lapis { padding: 12px; } }
 </style>
 </head>
 <body>
 <canvas id="k"></canvas>
 <div class="hud">
+  <div id="gerbang" hidden><div class="busur"></div><div class="lantai"></div><div id="anti"></div></div><div id="judulBesar">Mengangkat<br>Langit</div>
   <div id="sesi"><i></i></div><div id="menit"></div>
   <div class="kiri"><small id="bagian"></small><h1 id="nama"></h1><div id="fokus"></div></div>
   <div class="kanan"><canvas id="kam" width="320" height="240"></canvas><div id="status"></div><div id="posisi"></div><div id="ketJeda">Spasi: jeda</div><div id="kinerja" hidden></div></div>

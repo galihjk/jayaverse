@@ -16,7 +16,7 @@
       w: { kulit: ps('#dc9a70', '#c07858', '#5e2c58'), baju: ps('#22c4c0', '#1490a8', '#0e3a6c'), celana: ps('#26407c', '#1c2c62', '#0e143c'), kepala: ps('#2a2358', '#1c1844', '#0c0a28'), sepatu: ps('#f6f4ff', '#d4dcff', '#5c5cb4'), kain: ps('#ff9a3c', '#ffd070', '#a03a3c'), rok: ps('#1b9fae', '#1fb0b4', '#0e3a6c'), sabuk: ps('#fff8ee', '#e8dcff', '#6a62b4'), sarung: ps('#1c3a7c', '#162c64', '#0c1440') } },
   ];
   const PUTIH = lin('#f3efff'), BINGKAI = ps('#ffffff', '#dcd8ff', '#7468c4'); TOKOH[0].aksen = [0.10, 0.62, 1.0]; TOKOH[1].aksen = [1.0, 0.42, 0.05];
-  const partikel = PL.Partikel(1500), riakan = []; let G, angin = [1.4, 0, -0.6], semburan = 0;
+  const partikel = PL.Partikel(1500), riakan = []; let G, angin = [1.4, 0, -0.6], semburan = 0, dorongan = 0; const SERONG_ALAT = 0.55;   // arah badan saat mengambil dumbbell: menyerong, supaya punggung lurusnya terlihat
 
   function siapkan(t, i) {
     t.K = PL.kerangka(t.p); t.hidup = PL.Hidup(i); t.jejak = [[], []]; t.xk = t.x; t.hk = t.hadap; t.lamaG = null; t.sisa = 0;
@@ -31,7 +31,7 @@
 
   // ---------- Merakit satu sosok ----------
   function rakit(t, i, mata, dt, keluar) {
-    const g = PL.GERAKAN[st.gerak], H = t.hidup, rekan = TOKOH[1 - i]; H.teman = st.siapa === 'dua' ? rekan.hidup : null; H.hadap = t.hk; const f = H.maju(g, st.w, st.waktu, dt), r = PL.selesaikan(t.K, H.x), dq = r.dq, K = t.K, P = t.p;
+    const g = PL.GERAKAN[st.gerak], H = t.hidup, rekan = TOKOH[1 - i]; H.teman = st.siapa === 'dua' ? rekan.hidup : null; H.hadap = t.hk; H.keKamera = (Math.atan2(mata[0] - t.xk, mata[2]) - t.hk) * (i ? -1 : 1); const f = H.maju(g, st.w, st.waktu, dt), r = PL.selesaikan(t.K, H.x), dq = r.dq, K = t.K, P = t.p;
     const c = cos(t.hk), s = sin(t.hk), sk = t.skala, D = p => [(c * p[0] + s * p[2]) * sk + t.xk, p[1] * sk * 1.045, (-s * p[0] + c * p[2]) * sk], ar = v => [c * v[0] + s * v[2], v[1], -s * v[0] + c * v[2]];
     const T = (b, x, y, z) => D(PL.titikTulang(dq, b, [x, y, z])), arah = (b, v) => ar(qp([dq[b * 8], dq[b * 8 + 1], dq[b * 8 + 2], dq[b * 8 + 3]], v));
     const n = H.napas, w = t.w, pusat = T(2, 0, 1.25, 0), sorot = g.sorot, panas = k => sorot.includes(k) ? 1 : 0, api = 0.25 + 0.85 * H.tenaga;
@@ -67,7 +67,9 @@
       // tangan: satu bentuk utuh tanpa jari
       B(BINGKAI, [R(lp(pgl, j.siku, 0.16), pgl, 0.036, 0.031)], { maju: 0.045 }); B(w.sarung, [R(pgl, j.gg, 0.027, 0.036), R(tb(j.gg, kl(j.sumbu, -0.022)), tb(j.gg, kl(j.sumbu, 0.022)), 0.034, 0.034)], { k: 0.02, maju: 0.05 });
       // dumbbell: batang terang, dua kepala segi gelap bertepi cahaya dan berinti nyala
-      if (H.beban < 0.04) return; const bb = H.beban, x = j.sumbu, ti = d => tb(j.gg, kl(x, d * sk * bb)), nyala = 1.2 + 0.6 * H.tenaga, gelap = ps('#4a3aa8', '#2c2478', '#120c3c');
+      if (H.beban < 0.04) return; const bb = H.beban, l = halus(0, 1, H.lantai || 0), sudut = i ? -SERONG_ALAT : SERONG_ALAT, cl = cos(sudut), sl2 = sin(sudut), gx = j.m * PL.LETAK[0], gz = PL.LETAK[2];
+      // tergeletak: tempatnya tetap di lantai, tidak ikut berputar bersama badan pelatih
+      const tLantai = [(cl * gx + sl2 * gz) * sk + t.xk, PL.LETAK[1] * sk * 1.045, (-sl2 * gx + cl * gz) * sk], xl = tk(j.sumbu, [sl2, 0, cl]) < 0 ? [-sl2, 0, -cl] : [sl2, 0, cl], pusatD = lp(j.gg, tLantai, l), x = nm(lp(j.sumbu, xl, l)), ti = d => tb(pusatD, kl(x, d * sk * bb)), nyala = 1.2 + 0.6 * H.tenaga, gelap = ps('#4a3aa8', '#2c2478', '#120c3c');
       B(ps('#ffffff', '#e8e4ff', '#8878c8'), [R(ti(-0.10), ti(0.10), 0.013 * bb, 0.013 * bb)], { maju: 0.02 });
       for (const m of [-1, 1]) {
         B(gelap, [R(ti(m * 0.076), ti(m * 0.106), 0.052 * bb, 0.047 * bb)], { maju: 0.03, tepi: lp(t.aura, [1, 1, 1], 0.25).map(v => v * 1.2), aura: t.aura, kuat: 0.9 });
@@ -132,7 +134,7 @@
       lahir(8 + 30 * H.tenaga, () => { const j = sendi[random() < 0.5 ? 0 : 1], o = panas('paha') || panas('hamstring') ? lp(j.pinggul, j.lutut, random()) : lp(j.bahu, j.siku, random()); partikel.tambah(tb(o, [ac(.07), ac(.07), ac(.07)]), [ac(.1), 0.15, ac(.1)], 1.1 + random(), 0.005 + random() * 0.009, lp([1.0, 0.45, 0.12], t.aura, random() * 0.6), 'bara'); });
       t.ekor.forEach(k => lahir(16, () => { const o = (k.kol * (k.bar - 1) + Math.floor(random() * k.kol)) * 3; partikel.tambah([k.p[o], k.p[o + 1], k.p[o + 2]], kl(angin, 0.12), 0.8 + random() * 0.9, 0.005 + random() * 0.008, lp(w.kain[1], [1, 0.8, 0.6], 0.3), 'bara'); }));
       // pergantian ke fase mendorong: gelombang di lantai dan embusan angin
-      if (H.buang && !t.dorong) { riakan[i + 2 * (t.sisa++ % 3)] = { x: t.xk, z: 0, t: 0 }; if (!i || st.siapa !== 'dua') semburan = g.rehat ? 0.5 : 1; } t.dorong = H.buang;
+      if (H.buang && !t.dorong) { riakan[i + 2 * (t.sisa++ % 3)] = { x: t.xk, z: 0, t: 0 }; if (!i || st.siapa !== 'dua') dorongan = g.rehat ? 0.5 : 1; } t.dorong = H.buang;
     }
     t.inti = inti;
     t.jejak.forEach(e => keluar.pita.push({ titik: e.map((p, k) => { const m = k / (e.length - 1 || 1), a = e[max(0, k - 1)], v = min(1, hypot(...kr(p, a)) * 45); return [...p, 0.030 * m * m, m * m * v * 0.8 * st.efek]; }), warna: t.aura }));
@@ -196,17 +198,18 @@
   const fok = { x: 0, y: 1, zum: 1, gema: 1 };
   function langkah(dt, dt0) {
     st.waktu += dt; if (!st.henti) st.w += dt; const kam = kameraHidup(dt), putar = st.putar + kam.putar;
-    semburan *= exp(-dt * 1.3); const w = st.waktu, kuat = (1.5 + 0.8 * PL.riak(w * 0.7, 1) + 3.6 * semburan) * (0.35 + 0.65 * st.efek);
+    // embusan napas menguat pelan lalu mereda. Dulu melompat dalam satu bingkai dan ikut memajukan kamera, sehingga semua pelatih tampak berdenyut
+    dorongan *= exp(-dt * 1.3); semburan += (dorongan - semburan) * min(1, dt * 2.6); const w = st.waktu, kuat = (1.5 + 0.8 * PL.riak(w * 0.7, 1) + 3.6 * semburan) * (0.35 + 0.65 * st.efek);
     angin = [kuat, 0.35 * PL.riak(w, 5) + 0.7 * semburan, -0.55 * kuat + 0.8 * PL.riak(w * 0.5, 9)];
     const kan = $('#k'), dpr = min(1.5, window.devicePixelRatio || 1, Math.sqrt((st.piksel || 1e9) / (kan.clientWidth * kan.clientHeight || 1))) * st.tajam, W = Math.round(kan.clientWidth * dpr), Hh = Math.round(kan.clientHeight * dpr), as = W / Hh;
     // st.fokus { x, y, zum }: kamera mendekat pelan ke yang sedang berbicara
     const fo = st.fokus || { x: 0, y: 1, zum: 1 }; const geser = abs(fo.x - fok.x) + abs(fo.zum - fok.zum); for (const k of ['x', 'y', 'zum']) fok[k] += (fo[k] - fok[k]) * min(1, dt0 * 1.7);
     const redup = geser > 0.06 ? 0.02 : 1; fok.gema += (redup - fok.gema) * min(1, dt0 * (redup < 1 ? 12 : 1.4));   // jejak diredupkan selama kamera bergeser, supaya tidak menjadi garis-garis ramai
-    const jauh = max(6.0, (st.siapa === 'dua' ? 9.8 : 5.2) / as) / (st.zum * kam.zum * fok.zum) * (1 - 0.012 * semburan), e = st.tinggi + kam.tinggi, tuju = [fok.x, +(q.get('ty') || fok.y), 0], mata = [tuju[0] + sin(putar) * cos(e) * jauh, tuju[1] + sin(e) * jauh, cos(putar) * cos(e) * jauh];
+    const jauh = max(6.0, (st.siapa === 'dua' ? 9.8 : 5.2) / as) / (st.zum * kam.zum * fok.zum), e = st.tinggi + kam.tinggi, tuju = [fok.x, +(q.get('ty') || fok.y), 0], mata = [tuju[0] + sin(putar) * cos(e) * jauh, tuju[1] + sin(e) * jauh, cos(putar) * cos(e) * jauh];
     const keluar = { bagian: [], kain: [], pita: [], kaki: [] }; let f0 = null; const pijak = [], warna = [];
     TOKOH.forEach((t, i) => {
       const ada = st.siapa === 'dua' || st.siapa === t.id; if (!ada) { pijak.push(0, 0, 0, 0); warna.push(0, 0, 0); return; }
-      const dua = st.siapa === 'dua', m = min(1, dt0 * 6); t.xk += ((dua ? t.x : 0) - t.xk) * m; t.hk += ((PL.GERAKAN[st.gerak].serong ? PL.GERAKAN[st.gerak].serong * (i ? -1 : 1) : !dua ? 0.12 : PL.GERAKAN[st.gerak].bicara ? (PL.arahBicara === 'R' ? (i ? -1.12 : 1.06) : PL.arahBicara === 'U' ? (i ? -0.42 : 0.38) : PL.arahBicara && PL.giliran >= 0 ? (PL.giliran === i ? 0.13 : 0.40) * (i ? -1 : 1) : (i ? -0.38 : 0.34)) : t.hadap) - t.hk) * m;
+      const dua = st.siapa === 'dua', m = min(1, dt0 * 6); t.xk += ((dua ? t.x : 0) - t.xk) * m; t.hk += ((PL.GERAKAN[st.gerak].alat ? (i ? -SERONG_ALAT : SERONG_ALAT) : PL.GERAKAN[st.gerak].serong ? PL.GERAKAN[st.gerak].serong * (i ? -1 : 1) : !dua ? 0.12 : PL.GERAKAN[st.gerak].bicara ? (PL.arahBicara === 'R' ? (i ? -1.12 : 1.06) : PL.arahBicara === 'U' ? (i ? -0.42 : 0.38) : PL.arahBicara && PL.giliran >= 0 ? (PL.giliran === i ? 0.13 : 0.40) * (i ? -1 : 1) : (i ? -0.38 : 0.34)) : t.hadap) - t.hk) * m;
       const f = rakit(t, i, mata, dt, keluar); f0 = f0 || f; pijak.push(t.xk, 0, 0.7 + 0.5 * t.hidup.tenaga, 0); warna.push(...t.aura);
     });
     if (dt > 0) { riakan.forEach(r => { r.t += dt; }); if (random() < dt * 26 * st.efek) partikel.tambah([-3 + random() * 5.5, random() * 2.4, -2 + random() * 3], [0.4, 0, 0], 3 + random() * 2, 0.004 + random() * 0.006, [1.0, 0.72, 0.5], 'debu'); }

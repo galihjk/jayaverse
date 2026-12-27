@@ -104,8 +104,21 @@
   const RAK = { v: [0.035, 0.075, 0.165], f: 1, siku: [0.35, -1, 0.25], jempol: [-0.25, 0.1, -1] };
   const ATAS = { v: [-0.035, 0.668, 0.015], f: 0, siku: [1, -0.1, 0.25], jempol: [-1, 0, -0.12] };
 
+  // Mengambil / menaruh dumbbell di lantai: jongkok rendah, punggung lurus, dumbbell di samping kaki. Tangan dihitung mundur dari letak
+  // dumbbell (PL.LETAK, relatif pelatih), supaya genggaman tepat di batangnya walau posenya disetel ulang.
+  PL.LETAK = [0.330, 0.050, 0.070];
+  const poseAmbil = u => {
+    const q = { py: 0.974 - 0.600 * u, pz: -0.250 * u, condong: 0.86 * u, pinggang: -0.04 * u, dada: -0.06 * u, kepala: 0.10 * u }, putar = (v, a) => [v[1] * cos(a) - v[2] * sin(a), v[1] * sin(a) + v[2] * cos(a)];
+    const a1 = q.condong, a2 = a1 + q.pinggang, a3 = a2 + q.dada, r = [putar([0, 0.10, 0], a1), putar([0, 0.14, 0], a2), putar([0, 0.225, -0.012], a3)], by = q.py + r[0][0] + r[1][0] + r[2][0], bz = q.pz + r[0][1] + r[1][1] + r[2][1];
+    const h = halus(0.1, 1, u), L = PL.LETAK, v = [campur(0.085, L[0] - 0.173, h), campur(-0.605, L[1] - by, h), campur(0.03, L[2] - bz, h)];
+    return dasar(Object.assign(q, { kaki: kakiLebar(campur(0.150, 0.190, u), campur(0.20, 0.42, u)), tangan: dua(() => ({ v, f: 0, siku: [0.8, 0, -0.8], jempol: [-0.1, 0, 1] })) }));
+  };
+  const tahapAmbil = [['turun', 1, 1.5, 'Tekuk lutut, punggung lurus', 'tarik napas'], ['pegang', 1, 0.55, '', ''], ['naik', 0, 1.25, 'Berdiri pakai tenaga kaki', 'buang napas']], fokusAmbil = 'Tekuk lutut, punggung lurus. Tenaganya dari kaki.';
+
   // tahap: [nama, ke u, detik, petunjuk, napas]
   PL.GERAKAN = {
+    ambil: { nama: 'Ambil Dumbbell', otot: 'Paha · bokong', sorot: ['paha'], alat: 'ambil', fokus: fokusAmbil, tahap: tahapAmbil, pose: poseAmbil },
+    taruh: { nama: 'Taruh Dumbbell', otot: 'Paha · bokong', sorot: ['paha'], alat: 'taruh', fokus: fokusAmbil, tahap: tahapAmbil, pose: poseAmbil },
     squat: { nama: 'Front Squat', otot: 'Paha depan · bokong · inti', sorot: ['paha'], fokus: 'Dada tegak, lutut searah ujung kaki, tumit menempel lantai.',
       tahap: [['turun', 1, 1.9, 'Turun pelan', 'tarik napas'], ['tahan', 1, 0.45, 'Tahan posisi', ''], ['naik', 0, 1.15, 'Dorong lantai', 'buang napas'], ['siap', 0, 0.5, 'Berdiri tegak', '']],
       pose: u => dasar(Object.assign(jongkok(u), { tangan: dua(() => RAK) })) },

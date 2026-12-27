@@ -1,16 +1,16 @@
 # Aset "Mengangkat Langit" — suara, musik, sampul
 
 Status 27-12-2026: **musik dan sampul sudah jadi dan terpasang.** Suara (bagian 1) **belum
-perlu**: pemilik menilai suara browser sementara sudah cukup. Rekam hanya kalau mau, dari naskah versi 3.
+perlu**: pemilik menilai suara browser sementara sudah cukup. Rekam hanya kalau mau, dari naskah versi 6 (gaya bahasa: `PEDOMAN-DIALOG.md` di root repo).
 
 ## 1. Suara (ElevenLabs)
-Buka `daftar-rekam.html` di folder ini dengan browser: 310 baris (180 di antaranya obrolan istirahat `O-…`, boleh menyusul), dikelompokkan per tokoh, dengan tombol salin dan centang selesai.
+Buka `daftar-rekam.html` di folder ini dengan browser: 298 baris (171 di antaranya obrolan istirahat `O-…`, boleh menyusul), dikelompokkan per tokoh, dengan tombol salin dan centang selesai.
 
 | Kode | Tokoh | Baris | Voice Design |
 |---|---|---|---|
-| S | Sekar | 158 | `An Indonesian woman in her early thirties, calm and grounded like an experienced yoga and strength coach. Warm, low-medium pitch, unhurried, gentle authority, dry subtle humor, clear Indonesian pronunciation, close microphone, no background noise` |
-| D | Damar | 151 | `An Indonesian man in his late twenties, warm and upbeat strength coach, friendly big-brother energy, laughs at himself, deep masculine chest voice, solid and confident, encouraging but never shouting, clear Indonesian pronunciation, close microphone, no background noise` |
-| A | Kak Anti | 1 | Suara Kak Anti yang sudah tersimpan dari Pulau Naga |
+| S | Sekar | 152 | `An Indonesian woman in her early thirties, a caring close friend who happens to be a strength coach. Warm, low-medium pitch, casual everyday Indonesian conversation, relaxed, deadpan teasing humor, not a narrator, clear Indonesian pronunciation, close microphone, no background noise` |
+| D | Damar | 146 | `An Indonesian man in his late twenties, warm and upbeat strength coach, spontaneous, casual everyday Indonesian conversation, playfully overconfident, laughs at himself, deep masculine chest voice, solid and confident, encouraging but never shouting, clear Indonesian pronunciation, close microphone, no background noise` |
+| A | Kak Anti | 0 | Tidak perlu direkam: memakai rekaman `A-00-…` dan `G-…` dari Pulau Naga (`aset/suara/`) |
 
 - Model **Eleven v3**, stability ±45%. Baris yang sangat pendek (`T-…`, `G-…`) boleh memakai Multilingual v2 kalau v3 melantur.
 - Baris `T-…` dan `G-…` diputar saat orang sedang mengangkat beban, jadi ucapkan singkat dan jelas. Baris `C…` adalah obrolan

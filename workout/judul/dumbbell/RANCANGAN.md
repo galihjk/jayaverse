@@ -123,14 +123,14 @@ memuat cerita pendek tentang pulau yang sedang diangkat, dan bisa diganti pada s
 |---|---|---|
 | Usulan nama | **Sekar** | **Damar** |
 | Arti | bunga | pelita |
-| Sifat | tenang, teliti, humornya halus | hangat, semangat, sering bercanda tentang dirinya sendiri |
+| Sifat | lembut, akrab, suka meledek Damar dengan datar | santai, spontan, pura-pura jago (cara bicaranya: `../../../PEDOMAN-DIALOG.md`) |
 | Tugas | tempo, napas, postur | semangat, hitungan, versi ringan gerakan |
 
 - Kedua nama tidak ditemukan di naskah novel. Cadangan: Laras dan Raka, atau Kirana dan Tirta.
 - Yang satu bicara, yang lain menyimak dan mengangguk (pedoman pemilik: selalu bergerak seperti orang sungguhan).
 - Saat set berjalan, bicara dibatasi pada petunjuk pendek. Obrolan hanya saat istirahat.
 - Versi ringan diperagakan salah satu pelatih kalau pemain memilih Santai, misalnya squat setengah.
-- Kak Anti cukup muncul lewat suara di pembuka untuk mengenalkan keduanya (pilihan, bagian 9).
+- Kak Anti memandu kalibrasi kamera di gerbang, lalu menyerahkan pemain ke Sekar dan Damar (keputusan pemilik 27-12-2026).
 
 ## 7. Tampilan dan suara
 - Panggung yang ada sekarang (senja, laut awan, pulau melayang) dipakai terus. Pulau yang sedang diangkat ada di antara kedua pelatih,
@@ -169,7 +169,7 @@ Tahap 3 sengaja sebelum aset: kalau rasanya kurang pas, belum ada suara yang ter
 | 2 | Durasi ±20 menit? | Ya. Versi pendek ±10 menit (dua pulau, satu putaran) bisa menyusul |
 | 3 | Judul "Mengangkat Langit"? | Ya |
 | 4 | Nama pelatih Sekar dan Damar? | Ya |
-| 5 | Kak Anti ikut? | Suara saja di pembuka |
+| 5 | Kak Anti ikut? | Tampil di gerbang saat kalibrasi, dengan rekaman dari Pulau Naga |
 | 6 | Siapa yang bisa memeriksa gerakannya? | Instruktur atau teman yang rutin latihan beban |
 
 ## Sumber

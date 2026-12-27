@@ -26,6 +26,7 @@ lain, **Jayaverse Laga**, sengaja tetap di repo coopgames (`jayaverse-laga/`, ke
 - Setiap selesai mengubah struktur atau keputusan desain sebuah game, **perbarui `CLAUDE.md` game itu**. Isinya hanya
   hal yang tidak terlihat dari kode: peta file, alur, keputusan desain + alasannya, resep uji. Jangan tulis daftar
   fitur atau angka balancing.
+- **Ucapan tokoh di semua game mengikuti `PEDOMAN-DIALOG.md`** (permintaan pemilik 28-12-2026). Baca dulu sebelum menulis atau mengubah naskah.
 - Skrip uji sekali pakai disimpan di folder scratchpad sesi, **bukan di repo**. Pengecualian: **harness uji permanen**
   `workout/uji/` (server lokal, bot penggerak, pengendali Edge headless, uji logika pose, pembuat daftar rekam suara),
   yang sengaja dipelihara bersama kodenya. Cara pakainya di `workout/CLAUDE.md`.
