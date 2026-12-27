@@ -44,6 +44,7 @@
   button.utama { background: #ff8a3d; border-color: #ff8a3d; color: #1d0d2e; font-weight: 700; font-size: 20px; padding: 13px 28px; } button.utama:hover { background: #ffa566; }
   .lapis { position: fixed; inset: 0; background: rgba(13,7,34,.80); display: grid; place-items: center; overflow: auto; padding: 22px; z-index: 5; }
   .kotak { width: min(760px, 100%); font-size: 18px; line-height: 1.5; } .kotak h2 { font-size: clamp(32px, 4.4vw, 54px); margin: 0 0 6px; line-height: 1.08; } .kotak p { margin: 8px 0; } .kotak ul { padding-left: 22px; margin: 8px 0 14px; } .kotak li { margin: 4px 0; }
+  [data-tingkat] { text-align: left; } [data-tingkat] small { display: block; font-size: 14px; opacity: .8; }
   .baris { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0; } .label { min-width: 72px; opacity: .8; } .kecil { font-size: 15px; opacity: .8; } .salah { color: #ffb0a0; white-space: pre-line; }
   table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 17px; font-variant-numeric: tabular-nums; } th, td { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid rgba(255,255,255,.16); } th { opacity: .75; font-weight: 600; } td + td, th + th { text-align: right; }
   #muat { position: fixed; inset: 0; display: grid; place-items: center; background: #0d0722; font-size: 20px; white-space: pre-line; text-align: center; z-index: 9; }
@@ -82,7 +83,7 @@
     <li>Jangan menahan napas. Kalau nyeri atau pusing, berhenti.</li>
   </ul>
   <div class="baris"><span class="label">Pemain</span><button data-pemain="1">1 orang</button><button data-pemain="2">2 orang</button></div>
-  <div class="baris"><span class="label">Tingkat</span><button data-tingkat="santai">Santai · 8 repetisi</button><button data-tingkat="bugar">Bugar · 10 repetisi</button></div>
+  <div class="baris"><span class="label">Tingkat</span><button data-tingkat="santai"><b>Santai</b> · 8 repetisi, istirahat lebih panjang<small>Baru mulai, atau lama tidak berlatih</small></button><button data-tingkat="bugar"><b>Bugar</b> · 10 repetisi, istirahat singkat<small>Sudah terbiasa latihan beban, penutup lebih berat</small></button></div>
   <div class="baris"><span class="label">Suara</span><button id="tSuara"></button><button id="tCerita"></button><span class="kecil" id="ketSuara"></span></div>
   <div class="baris"><button class="utama" id="mulaiKamera">Mulai dengan kamera</button><button id="mulaiTanpa">Tanpa kamera, ikuti pelatih saja</button><a class="tombol" href="../../index.html#dumbbell">Kembali</a></div>
   <div class="kecil">Taruh laptop setinggi meja dan mundur ±2,5 meter. Gambar kamera diolah di laptop ini saja dan tidak dikirim ke mana pun.</div>
@@ -92,7 +93,7 @@
 <div class="lapis" id="jeda" hidden><div class="kotak"><h2>Jeda</h2><p>Atur napas. Pulaunya tetap melayang. Setelah menekan Lanjut, kamu punya waktu untuk kembali ke posisi.</p>
   <div class="baris"><button class="utama" id="lanjut">Lanjut (Spasi)</button><button id="akhiri">Akhiri dan lihat hasil</button><a class="tombol" href="../../index.html#dumbbell">Keluar ke galeri</a></div></div></div>
 
-<div class="lapis" id="hasil" hidden><div class="kotak"><h2 id="judulHasil"></h2><p id="kataHasil"></p><table id="tabelHasil"></table><p id="lalu" class="kecil"></p>
+<div class="lapis" id="hasil" hidden><div class="kotak"><h2 id="judulHasil"></h2><p id="kataHasil"></p><table id="tabelHasil"></table><ul id="saran" hidden></ul><p id="lalu" class="kecil"></p>
   <div class="baris"><button class="utama" id="ulangi">Latihan lagi</button><a class="tombol" href="../../index.html">Pilih judul lain</a></div>
   <details class="kecil"><summary>Catatan teknis untuk pengembang</summary><button id="salin">Salin catatan</button><pre id="catatan" style="white-space:pre-wrap;user-select:all"></pre></details></div></div>
 

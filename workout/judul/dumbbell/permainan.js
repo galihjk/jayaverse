@@ -186,7 +186,7 @@
     await contoh('putarBahu', 24, kata('BAHU')); await contoh('bukaDada', 25, ['H-DADA-1']); await contoh('squatRingan', 32, kata('SQUAT')); await contoh('engsel', 32, kata('ENGSEL')); bagian(''); await obrol(['H-SELESAI-1'], 9); PL.tanpaAlat = false; await obrol(['I1-BUKA-1', 'I1-BUKA-2'], 1);
   }
   async function pulau(i) {
-    const P = PULAU[i], p = pulauDi(i), T = TINGKAT[M.tingkat]; PL.tanpaAlat = false; M.pulauAktif = p; M.kini = M.label = i; p.tampil = true; S.musik('latihan'); let dasar = 0;
+    const P = PULAU[i], p = pulauDi(i), T = TINGKAT[M.tingkat]; PL.tanpaAlat = false; M.pulauAktif = p; M.kini = M.label = i; p.tampil = true; S.musik('latihan', i); let dasar = 0;
     for (let r = 0; r < 2; r++) {
       bagian(`${P.nama} · putaran ${r + 1} dari 2`, 0.10 + i * 0.24 + r * 0.12);
       M.putaran = r;
@@ -238,7 +238,10 @@
     setJeda(false, true); batalTahan(); M.awalCari = false; pandang(false); sesiKe++; batalkan(); S.diam(); S.musik(tamat ? 'penutup' : null); if (!M.tanpaKamera) K.matikan(); M.main = false; M.kerja = null; M.hitung = null; aturSaluran(); document.body.classList.remove('main', 'set', 'pembuka'); PL.tanpaAlat = true; PL.pilihGerak('rehat');
     const siapa = [0, 1].filter(i => M.hasil.some(h => h.orang.some(o => o.i === i))), total = siapa.map(i => M.hasil.reduce((a, h) => a + (h.orang.find(o => o.i === i) || { n: 0 }).n, 0)), nama = [...new Set(M.hasil.map(h => h.id))];
     $('#judulHasil').textContent = tamat ? 'Langit terangkat' : 'Sampai di sini dulu'; const jadi = M.pulau.filter(p => p.selesai).length, semuaPenuh = tamat && siapa.length && M.hasil.every(h => h.orang.every(o => o.n >= h.target));
-    $('#kataHasil').textContent = (jadi === 3 ? 'Ketiga pulau sudah melayang. ' : jadi ? `${jadi} pulau sudah melayang. ` : '') + (semuaPenuh ? 'Semua set penuh. Kalau tadi terasa ringan, coba beban sedikit lebih berat di latihan berikutnya.' : tamat ? 'Beri badanmu istirahat sehari sebelum latihan berikutnya.' : 'Tidak apa-apa. Datang lagi kapan pun kamu siap.');
+    $('#kataHasil').textContent = (jadi === 3 ? 'Ketiga pulau sudah melayang. ' : jadi ? `${jadi} pulau sudah melayang. ` : '') + (semuaPenuh ? 'Semua set penuh!' : tamat ? 'Latihanmu hari ini selesai.' : 'Tidak apa-apa. Datang lagi kapan pun kamu siap.');
+    // anjuran jadwal dan naik tingkat; tidak ditampilkan kalau berhenti awal, supaya tidak terasa menegur
+    const saran = tamat ? ['Latihan 2–3 kali seminggu sudah baik. Beri jeda minimal sehari di antaranya.', M.tingkat === 'bugar' ? 'Kalau semua repetisi terasa ringan dan gerakanmu tetap rapi, naikkan beban sedikit.' : 'Kalau semua repetisi terasa ringan dan gerakanmu tetap rapi, coba tingkat Bugar dengan beban yang sama.'] : [];
+    $('#saran').hidden = !tamat; $('#saran').replaceChildren(...saran.map(t => { const li = document.createElement('li'); li.textContent = t; return li; }));
     const T = $('#tabelHasil'); T.replaceChildren(); T.hidden = !siapa.length; const br = (sel, tag) => { const r = T.insertRow(); sel.forEach(t => { const c = document.createElement(tag); c.textContent = t; r.appendChild(c); }); };
     br(['Gerakan', ...siapa.map(i => 'Pemain ' + (i + 1))], 'th'); nama.forEach(id => { const hs = M.hasil.filter(h => h.id === id); br([PL.GERAKAN[id].nama, ...siapa.map(i => { const o = hs.map(h => h.orang.find(x => x.i === i)).filter(Boolean); const sp = o.reduce((a, x) => a + x.separuh, 0); return o.length && o.every(x => x.tempo && !x.n) ? 'ikut tempo pelatih' : `${o.reduce((a, x) => a + x.n, 0)} dari ${hs.reduce((a, h) => a + h.target, 0)}` + (sp ? `, ${sp} separuh` : ''); })], 'td'); }); br(['Total repetisi penuh', ...total.map(String)], 'td');
     const lalu = baca().filter(x => x.tamat).pop(); $('#lalu').textContent = lalu && siapa.length ? `Latihan lengkap terakhir: ${new Date(lalu.tgl).toLocaleDateString('id-ID', { day: 'numeric', month: 'long' })}, tingkat ${lalu.tingkat === 'bugar' ? 'Bugar' : 'Santai'}, total ${lalu.total.join(' dan ')} repetisi.` : '';

@@ -35,11 +35,14 @@
   S.maju = dt => { const u = S.sekarang; if (u && (u.sisa -= dt) <= 0) tutup(u); majuMusik(dt); };
   S.jeda = b => { if (window.speechSynthesis && S.sekarang && S.sekarang.p && b) S.diam(); if (S.sekarang && S.sekarang.audio) b ? S.sekarang.audio.pause() : S.sekarang.audio.play().catch(() => {}); musik.forEach(m => { if (m.a) b ? m.a.pause() : m.mau && m.a.play().catch(() => {}); }); };
 
-  // musik: musik/<nama>.mp3 berulang, silang-pudar, mengecil saat ada yang bicara
-  const musik = [];
-  S.musik = nama => { if (nama && !(N.musik || []).includes(nama)) nama = (N.musik || []).includes('tenang') ? 'tenang' : null;   // lagu yang belum ada diganti yang tenang
-    musik.forEach(m => { m.mau = m.nama === nama; }); if (!nama || musik.some(m => m.nama === nama)) return; const a = new Audio('musik/' + nama + '.mp3'); a.loop = true; a.volume = 0; a.play().catch(() => {}); musik.push({ nama, a, v: 0, mau: true }); };
-  function majuMusik(dt) { musik.forEach(m => { m.v += ((m.mau && S.nyala ? (S.sekarang ? 0.16 : 0.42) : 0) - m.v) * Math.min(1, dt * 1.5); const t = m.a.currentTime, d = m.a.duration || 1e9; m.a.volume = Math.max(0, Math.min(1, m.v * Math.min(1, 0.05 + t / 1.5, (d - t) / 2.5)));   // sambungan ulang dipudarkan
+  // musik: musik/<nama>.mp3 berulang, silang-pudar, mengecil saat ada yang bicara.
+  // Lagu latihan ada beberapa ("latihan", "latihan-2", ...): pulau ke-i dibuka dengan lagu ke-i, lalu bergantian terus sampai diganti
+  const musik = [], LATIHAN = (N.musik || []).filter(n => /^latihan(-\d+)?$/.test(n)); S.lagu = () => musik.filter(m => m.mau).map(m => ({ nama: m.nama, t: m.a.currentTime, lama: m.a.duration, a: m.a, volume: m.a.volume }))[0];
+  S.musik = (nama, ke) => { if (nama === 'latihan' && LATIHAN.length > 1) { if (ke === undefined && musik.some(m => m.mau && LATIHAN.includes(m.nama))) return; nama = LATIHAN[(ke || 0) % LATIHAN.length]; } mainkan(nama); };
+  function mainkan(nama) { if (nama && !(N.musik || []).includes(nama)) nama = (N.musik || []).includes('tenang') ? 'tenang' : null;   // lagu yang belum ada diganti yang tenang
+    musik.forEach(m => { if (m.nama === nama && !m.mau && m.v < 0.02) m.a.currentTime = 0; m.mau = m.nama === nama; }); if (!nama || musik.some(m => m.nama === nama)) return; const a = new Audio('musik/' + nama + '.mp3'); a.loop = !(LATIHAN.length > 1 && LATIHAN.includes(nama)); a.volume = 0; a.play().catch(() => {}); musik.push({ nama, a, v: 0, mau: true }); }
+  function majuMusik(dt) { const kini = musik.find(m => m.mau && !m.a.loop); if (kini && kini.a.duration - kini.a.currentTime < 2.5) mainkan(LATIHAN[(LATIHAN.indexOf(kini.nama) + 1) % LATIHAN.length]);   // hampir habis: lagu latihan berikutnya masuk
+    musik.forEach(m => { m.v += ((m.mau && S.nyala ? (S.sekarang ? 0.16 : 0.42) : 0) - m.v) * Math.min(1, dt * 1.5); const t = m.a.currentTime, d = m.a.duration || 1e9; m.a.volume = Math.max(0, Math.min(1, m.v * Math.min(1, 0.05 + t / 1.5, (d - t) / 2.5)));   // sambungan ulang dipudarkan
       if (m.mau && m.a.paused) m.a.play().catch(() => {}); else if (!m.mau && m.v < 0.01) m.a.pause(); }); }
 
   function nada(f, lama, kuat, tunda = 0, tipe = 'sine') { if (!ac || !S.nyala) return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + tunda; o.type = tipe; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(kuat, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + lama); o.connect(g).connect(keluar); o.start(t); o.stop(t + lama + 0.05); }

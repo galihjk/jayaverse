@@ -29,7 +29,7 @@ Title: "Laut Awan". Calm ambient a cappella, vocals only, no instruments at all.
 
 ### `latihan.mp3` — selama mengangkat pulau (sudah jadi, 27-12-2026)
 Versi 1 (88 BPM) terlalu mirip pendinginan; prompt versi 2 (120 BPM) terlalu nge-beat. Ini versi tengahnya, dibuat panjang.
-Hasil yang dipakai: 2 menit 57, terukur 100 BPM.
+Hasil yang dipakai: 2 menit 57, terukur 100 BPM. Lagu kedua dan ketiga di bawah.
 Pakai **mode Custom**: susunan di kotak Lyrics itulah yang memanjangkan lagunya. Title: `Mengangkat Langit`. Target 4 menit ke atas.
 
 Style of Music:
@@ -82,6 +82,15 @@ Suku katanya karangan tanpa arti. Versi "oh-oh, hey" ditolak Suno ("lyrics conta
 ditolak, hapus semua baris nyanyian dan sisakan baris dalam kurung siku saja.
 
 Masih pendek? Pakai **Extend** dari beberapa detik sebelum lagunya berakhir, lalu gabungkan (Get Whole Song).
+
+### `latihan-2.mp3` dan `latihan-3.mp3` — bergantian dengan `latihan.mp3` (sudah jadi, 27-12-2026)
+Lyrics sama, Style of Music berbeda. Hasil: 3 menit 58 (102 BPM) dan 2 menit 53 (±104 BPM).
+```
+a cappella, vocals only, no instruments, mid-tempo workout groove, 102 BPM, crisp soft beatbox, finger snaps, bright female-led wordless harmonies, sparkling high vocal echoes, bouncy vocal bass, playful, uplifting, even energy throughout, long extended version
+```
+```
+a cappella, vocals only, no instruments, mid-tempo workout groove, 104 BPM, deep steady beatbox kick, stomps and claps, strong male-led wordless choir, rich low vocal bass, heroic, determined, warm, even energy throughout, long extended version
+```
 
 ### `penutup.mp3` — layar hasil
 ```

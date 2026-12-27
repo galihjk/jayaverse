@@ -1,7 +1,7 @@
 // naskah.js — ucapan judul "Mengangkat Langit" (obrolan istirahat ada di obrolan.js). Satu baris = satu file suara: suara/<id>.mp3.
 // Berkas JS (bukan JSON) supaya halaman tetap jalan saat dibuka langsung sebagai file. `suara` = true setelah semua MP3 ada;
 // `ke` = lawan bicara: tanpa isi = pemain, "R" = rekan pelatih, "U" = pemain sambil menunjuk pulau. `musik` = daftar lagu yang sudah ada di musik/.
-window.NASKAH = {"judul":"Mengangkat Langit", "versi":4, "tokoh":{"S":"Sekar", "D":"Damar", "A":"Kak Anti"}, "suara":false, "musik":["tenang","latihan","penutup"], "baris": [
+window.NASKAH = {"judul":"Mengangkat Langit", "versi":4, "tokoh":{"S":"Sekar", "D":"Damar", "A":"Kak Anti"}, "suara":false, "musik":["tenang","latihan","latihan-2","latihan-3","penutup"], "baris": [
   {"id":"B-ANTI-1","bagian":"buka","tokoh":"A","teks":"Selamat datang kembali di Jayaverse! Hari ini Kak Anti titipkan kalian ke dua pelatih terbaik kami.","rasa":"hangat, bangga"},
   {"id":"B-SEKAR-1","bagian":"buka","tokoh":"S","teks":"Terima kasih, Kak Anti. Halo, aku Sekar.","rasa":"tenang, ramah"},
   {"id":"B-DAMAR-1","bagian":"buka","tokoh":"D","teks":"Aku Damar! Yang badannya kuat, tapi masih kalah sama tutup botol sambal.","rasa":"ceria, menertawakan diri sendiri"},

@@ -32,6 +32,10 @@ Halaman sendiri: `judul/dumbbell/index.html`, dibuka dari galeri lewat `halaman`
   pelatih → pulau mengikuti tempo pelatih, dan hasilnya tertulis "ikut tempo pelatih", bukan 0.
 - Set berakhir mengikuti pelatih (N ulangan) + tenggang ≤4 dtk. Santai: 8 ulangan, istirahat 60 dtk, ambang penuh ×0,78 (kecuali RDL,
   yang sudah rendah), Damar memperagakan versi dangkal, penutup lateral raise. Bugar: 10 ulangan, 45 dtk, penutup thruster.
+  Lama sesi keduanya **sengaja sama** ±20 menit (keputusan pemilik 27-12-2026); bedanya kepadatan, dan itu dijelaskan di tombol tingkat.
+  Layar hasil memberi anjuran jadwal dan naik tingkat hanya kalau sesi tamat. Pembagian tingkat disusun dari pedoman umum, belum diuji riset.
+- Musik latihan ada tiga (`latihan`, `latihan-2`, `latihan-3`): pulau ke-i dibuka lagu ke-i, lalu bergantian (`S.musik('latihan', i)`).
+  Menambah lagu = taruh `musik/latihan-4.mp3` dan daftarkan di `musik` pada `naskah.js`.
 - **Yang diucapkan harus terlihat** (masukan pemilik 27-12-2026: pulaunya dulu tak terlihat, sehingga pelatih "seperti berkhayal sendiri").
   Pulau ada di tengah, pelatih berdiri lebih renggang, siluet pulau di latar dihapus. Satu set = satu bagian pulau (`tahap`: rumput → pohon →
   air terjun → rumah, dst.); yang belum tumbuh tampil sebagai garis cahaya, dan keterangannya ada di bawah pulau. Tiap repetisi mengirim
