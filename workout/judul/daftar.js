@@ -26,9 +26,9 @@ JW.DAFTAR_JUDUL = [
     id: 'dumbbell', nama: 'Mengangkat Langit', halaman: 'judul/dumbbell/index.html',
     jenis: 'Olahraga', genre: ['Latihan dumbbell', 'Kelas dipandu', 'Fantasi'],
     cocok: 'Dewasa', durasi: '±20 menit',
-    ringkas: 'Angkat tiga pulau dari laut awan, satu ulangan demi satu ulangan. Versi uji.',
+    ringkas: 'Angkat tiga pulau dari laut awan dengan latihan dumbbell. Versi uji.',
     deskripsi: 'Tiga pulau tenggelam di laut awan karena lama tidak dikunjungi. Berlatihlah dengan dumbbell bersama ' +
-      'Sekar yang tenang dan Damar yang ceria. Setiap ulangan yang rapi mengangkat pulau sedikit demi sedikit, dari ' +
+      'Sekar yang tenang dan Damar yang ceria. Setiap gerakan mengangkat pulau sedikit demi sedikit, dari ' +
       'sore sampai malam berbintang. Tidak ada adu cepat, dan boleh berhenti kapan saja.',
     rincian: [
       ['Cocok untuk', 'Orang dewasa sehat, sendiri atau berdua'],

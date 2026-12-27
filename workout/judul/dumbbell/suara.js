@@ -32,8 +32,10 @@
 
   // musik: musik/<nama>.mp3 berulang, silang-pudar, mengecil saat ada yang bicara
   const musik = [];
-  S.musik = nama => { musik.forEach(m => { m.mau = m.nama === nama; }); if (!N.musik || !nama || musik.some(m => m.nama === nama)) return; const a = new Audio('musik/' + nama + '.mp3'); a.loop = true; a.volume = 0; a.play().catch(() => {}); musik.push({ nama, a, v: 0, mau: true }); };
-  function majuMusik(dt) { musik.forEach(m => { m.v += ((m.mau && S.nyala ? (S.sekarang ? 0.16 : 0.42) : 0) - m.v) * Math.min(1, dt * 1.5); m.a.volume = Math.max(0, Math.min(1, m.v)); if (m.mau && m.a.paused) m.a.play().catch(() => {}); else if (!m.mau && m.v < 0.01) m.a.pause(); }); }
+  S.musik = nama => { if (nama && !(N.musik || []).includes(nama)) nama = (N.musik || []).includes('tenang') ? 'tenang' : null;   // lagu yang belum ada diganti yang tenang
+    musik.forEach(m => { m.mau = m.nama === nama; }); if (!nama || musik.some(m => m.nama === nama)) return; const a = new Audio('musik/' + nama + '.mp3'); a.loop = true; a.volume = 0; a.play().catch(() => {}); musik.push({ nama, a, v: 0, mau: true }); };
+  function majuMusik(dt) { musik.forEach(m => { m.v += ((m.mau && S.nyala ? (S.sekarang ? 0.16 : 0.42) : 0) - m.v) * Math.min(1, dt * 1.5); const t = m.a.currentTime, d = m.a.duration || 1e9; m.a.volume = Math.max(0, Math.min(1, m.v * Math.min(1, 0.05 + t / 1.5, (d - t) / 2.5)));   // sambungan ulang dipudarkan
+      if (m.mau && m.a.paused) m.a.play().catch(() => {}); else if (!m.mau && m.v < 0.01) m.a.pause(); }); }
 
   function nada(f, lama, kuat, tunda = 0, tipe = 'sine') { if (!ac || !S.nyala) return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + tunda; o.type = tipe; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(kuat, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + lama); o.connect(g).connect(keluar); o.start(t); o.stop(t + lama + 0.05); }
   const TANGGA = [392, 440, 523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5];

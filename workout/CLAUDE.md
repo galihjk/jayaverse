@@ -15,8 +15,8 @@ Prompt untuk alat AI luar (Codex, Dreamina, gambar, Suno, ElevenLabs) judul pert
   orang sungguhan (ambang 2 dtk / 6 dtk), interval lari.
 
 ## Pekerjaan berikutnya
-1. **Judul kedua "Mengangkat Langit"** (dumbbell): versi uji dengan teks sudah tayang (27-12-2026) supaya pemilik bisa
-   mencobanya; **belum dicoba dengan orang sungguhan**. Urutannya: pemilik mencoba → perbaiki → gerakan diperiksa orang yang paham latihan beban → suara dan musik
+1. **Judul kedua "Mengangkat Langit"** (dumbbell): versi uji sudah tayang (27-12-2026) dengan musik dan sampul dari pemilik; suara
+   MP3 belum ada (naskah versi 2, 105 baris). **Pencari posisi dan jeda belum dicoba dengan orang sungguhan.** Urutannya: pemilik mencoba → perbaiki → gerakan diperiksa orang yang paham latihan beban → suara dan musik
    (`judul/dumbbell/prompt/`) → rilis. Klip Dreamina untuk pembuka/penutup diputuskan setelah pemilik mencoba.
 2. Tombol **"Powered by Netlify"** muncul di pojok kanan bawah situs, tepat di area Gelang Jaya (HUD). Pemilik diminta
    mengecek pengaturannya di dasbor Netlify; kalau tidak bisa dimatikan, cari jalan lain.
@@ -33,10 +33,17 @@ Halaman sendiri: `judul/dumbbell/index.html`, dibuka dari galeri lewat `halaman`
 - Set berakhir mengikuti pelatih (N ulangan) + tenggang ≤4 dtk. Santai: 8 ulangan, istirahat 60 dtk, ambang penuh ×0,78 (kecuali RDL,
   yang sudah rendah), Damar memperagakan versi dangkal, penutup lateral raise. Bugar: 10 ulangan, 45 dtk, penutup thruster.
 - Tidak ada isyarat silang tangan untuk jeda (tangan memegang dumbbell): Spasi, Esc, atau tombol; pindah tab = jeda. → = lewati.
+- **Pencari posisi** (permintaan pemilik 27-12-2026, meniru Pulau Naga): panel besar dengan gambar kamera di awal; selama bermain
+  panelnya hanya garis badan. Semua pemain hilang ±4 dtk → permainan menunggu (`M.tahan`: `cari` → `hitung` → lanjut dari awal
+  repetisi yang terpotong; ucapan yang terpotong diulang). Lanjut dari Spasi lewat jalur yang sama, karena pemain harus berjalan
+  kembali dan mengambil dumbbell. Saat istirahat tidak menunggu: pemain boleh pergi minum. Satu dari dua pemain pergi = lanjut sendiri.
+- **Pelatih jangan cerewet** (masukan naskah pemilik): satu petunjuk teknik dan satu penyemangat per set; cerita dan humor di waktu
+  istirahat; ucapan tidak boleh mengaku tahu hal yang tidak dibaca kamera (mis. napas) atau memberi kesan gagal. Kata yang dilihat
+  pemain "repetisi"/"gerakan", bukan "ulangan". Cerita pembuka bawaannya mati setelah pemain pernah tamat.
 - Suara: selama `suara: false` di `naskah.js`, dipakai suara bahasa Indonesia bawaan browser (suara "Online" milik Edge mengirim
   teks naskah, bukan data pemain, ke Microsoft); tanpa itu, teks saja. Setelah MP3 ada, ubah menjadi `true`.
 - Hasil disimpan di `localStorage` `jayaverse-dumbbell` (60 sesi terakhir), hanya di perangkat itu.
-- Uji: `?otomatis&bisu&tiruan=1|2&pemain=2&laju=3&mulai=pemanasan|1|2|3|jembatan|pendinginan&hanya&n=4&tanpa`. `laju` ≤3 bila memakai
+- Uji pemain pergi: `PL.Kamera.kosong = true`. Uji: `?otomatis&bisu&tiruan=1|2&pemain=2&laju=3&mulai=pemanasan|1|2|3|jembatan|pendinginan&hanya&n=4&tanpa`. `laju` ≤3 bila memakai
   pemain tiruan. Selesai = `#hasil` tampil; angkanya di `#catatan`. Pemain tiruan kedua sengaja bergerak 62%.
 
 ## Pelatih dan panggung (`pelatih/`, dipakai bersama)

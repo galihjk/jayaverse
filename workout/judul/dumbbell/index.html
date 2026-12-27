@@ -26,7 +26,7 @@
   .bilah { height: 6px; width: 320px; max-width: 100%; border-radius: 9px; background: rgba(255,255,255,.18); margin: 8px auto 0; overflow: hidden; } .bilah i { display: block; height: 100%; width: 0; border-radius: 9px; background: linear-gradient(90deg, #ff8a3d, #ff5f9e); }
   #ucap { position: fixed; left: 50%; top: 20px; transform: translateX(-50%); width: max-content; max-width: 48vw; padding: 12px 24px; border-radius: 16px; background: rgba(18,10,46,.84); font-size: clamp(20px, 2vw, 31px); line-height: 1.3; text-align: center; transition: opacity .25s; }
   #ucap.sembunyi { opacity: 0; } #ucap b { display: block; font-size: .62em; font-weight: 650; color: var(--w); }
-  .bawahKanan { position: fixed; left: 50%; transform: translateX(-50%); bottom: 6px; opacity: 0; transition: opacity .3s; display: flex; gap: 8px; } body.gerakTetikus .bawahKanan { opacity: 1; } body.gerakTetikus .tengah { bottom: 60px; }
+  .bawahKanan { position: fixed; left: 50%; transform: translateX(-50%); bottom: 6px; opacity: 0; transition: opacity .3s; display: flex; gap: 8px; } body.gerakTetikus .bawahKanan, body.pembuka .bawahKanan { opacity: 1; } body.gerakTetikus .tengah { bottom: 60px; }
   button, a.tombol { font: inherit; font-size: 16px; color: #fff; background: rgba(24,14,58,.85); border: 1px solid rgba(255,255,255,.26); border-radius: 12px; padding: 9px 16px; cursor: pointer; text-decoration: none; display: inline-block; }
   button:hover, a.tombol:hover { background: rgba(80,58,160,.9); } button.pilih { border-color: #ffb347; background: rgba(255,150,70,.3); } button:focus-visible, a:focus-visible { outline: 3px solid #8fdcff; outline-offset: 2px; }
   button.utama { background: #ff8a3d; border-color: #ff8a3d; color: #1d0d2e; font-weight: 700; font-size: 20px; padding: 13px 28px; } button.utama:hover { background: #ffa566; }
@@ -37,6 +37,11 @@
   #muat { position: fixed; inset: 0; display: grid; place-items: center; background: #0d0722; font-size: 20px; white-space: pre-line; text-align: center; z-index: 9; }
   [hidden] { display: none !important; } body:not(.main) .hud { visibility: hidden; } body:not(.set) .pemain { opacity: 0; } body.tanpaKamera .kanan, body.tanpaKamera .pemain { display: none; }
   .kiri, .kanan { transition: opacity .6s; } body.pandang .kiri, body.pandang .kanan, body.pandang .tengah { opacity: 0; } body.pandang #ucap { top: auto; bottom: 34px; }
+  #ketJeda { margin-top: 6px; font-size: 14px; opacity: .75; text-align: right; text-shadow: 0 1px 6px #0d0722; } #status { display: none; }
+  /* mencari posisi: panel kamera besar di tengah dengan gambar kamera, lingkaran tiap pemain terisi saat posisinya benar */
+  body.cari .kiri, body.cari .pemain, body.cari #posisi, body.cari #ketJeda { display: none; } body.cari .kanan { right: auto; left: 50%; transform: translateX(-50%); top: 19vh; width: min(50vw, 60vh); } body.cari .tengah { width: 90vw; bottom: 22px; } body.cari #teks { font-size: clamp(24px, 2.4vw, 36px); } body.cari #kam { opacity: 1; box-shadow: 0 10px 50px rgba(13,7,34,.6); }
+  body.cari #status { display: flex; justify-content: center; gap: 44px; margin-top: 12px; } #status div { text-align: center; font-size: 18px; max-width: 210px; line-height: 1.25; text-shadow: 0 1px 8px #0d0722; }
+  #status i { display: grid; place-items: center; width: 58px; height: 58px; margin: 0 auto 6px; border-radius: 50%; font: 700 21px "Segoe UI", sans-serif; background: radial-gradient(#22124c 62%, transparent 64%), conic-gradient(var(--w) calc(var(--isi) * 1%), rgba(255,255,255,.25) 0); }
   @media (max-height: 720px) { .kotak { font-size: 16px; } .kotak li { margin: 2px 0; } .lapis { padding: 12px; } }
 </style>
 </head>
@@ -44,7 +49,7 @@
 <canvas id="k"></canvas>
 <div class="hud">
   <div class="kiri"><small id="bagian"></small><h1 id="nama"></h1><div id="fokus"></div></div>
-  <div class="kanan"><canvas id="kam" width="320" height="240"></canvas><div id="posisi"></div><div id="kinerja" hidden></div></div>
+  <div class="kanan"><canvas id="kam" width="320" height="240"></canvas><div id="status"></div><div id="posisi"></div><div id="ketJeda">Spasi: jeda</div><div id="kinerja" hidden></div></div>
   <div class="pemain p0" style="--w:#3fd0ff"><div class="ukur"><i></i><u></u></div><div><span class="siapa">Pemain 1</span><b>0</b><span class="dari"></span><em></em></div></div>
   <div class="pemain p1" style="--w:#ff9a4a" hidden><div class="ukur"><i></i><u></u></div><div><span class="siapa">Pemain 2</span><b>0</b><span class="dari"></span><em></em></div></div>
   <div class="tengah"><div id="teks"></div><div id="napas"></div><div class="bilah"><i id="bilah"></i></div></div>
@@ -54,7 +59,7 @@
 
 <div class="lapis" id="awal" hidden><div class="kotak">
   <h2>Mengangkat Langit</h2>
-  <p>Latihan dumbbell ±20 menit bersama Sekar dan Damar. Setiap ulangan mengangkat pulau yang tenggelam di laut awan.</p>
+  <p>Latihan dumbbell ±20 menit bersama Sekar dan Damar. Setiap gerakan mengangkat pulau yang tenggelam di laut awan.</p>
   <ul>
     <li><b>Untuk orang dewasa sehat.</b> Kalau sedang hamil, cedera, atau punya penyakit jantung, tekanan darah tinggi, atau keluhan punggung, tanyakan dulu ke dokter.</li>
     <li>Pilih dumbbell yang sanggup kamu dorong ke atas kepala 10 kali dengan rapi. Kalau ragu, ambil yang lebih ringan.</li>
@@ -62,14 +67,14 @@
     <li>Jangan menahan napas. Kalau nyeri atau pusing, berhenti.</li>
   </ul>
   <div class="baris"><span class="label">Pemain</span><button data-pemain="1">1 orang</button><button data-pemain="2">2 orang</button></div>
-  <div class="baris"><span class="label">Tingkat</span><button data-tingkat="santai">Santai · 8 ulangan</button><button data-tingkat="bugar">Bugar · 10 ulangan</button></div>
-  <div class="baris"><span class="label">Suara</span><button id="tSuara"></button><span class="kecil" id="ketSuara"></span></div>
+  <div class="baris"><span class="label">Tingkat</span><button data-tingkat="santai">Santai · 8 repetisi</button><button data-tingkat="bugar">Bugar · 10 repetisi</button></div>
+  <div class="baris"><span class="label">Suara</span><button id="tSuara"></button><button id="tCerita"></button><span class="kecil" id="ketSuara"></span></div>
   <div class="baris"><button class="utama" id="mulaiKamera">Mulai dengan kamera</button><button id="mulaiTanpa">Tanpa kamera, ikuti pelatih saja</button><a class="tombol" href="../../index.html#dumbbell">Kembali</a></div>
   <div class="kecil">Taruh laptop setinggi meja dan mundur ±2,5 meter. Gambar kamera diolah di laptop ini saja dan tidak dikirim ke mana pun.</div>
   <div class="salah" id="salah" role="alert"></div>
 </div></div>
 
-<div class="lapis" id="jeda" hidden><div class="kotak"><h2>Jeda</h2><p>Atur napas. Pulaunya tetap melayang.</p>
+<div class="lapis" id="jeda" hidden><div class="kotak"><h2>Jeda</h2><p>Atur napas. Pulaunya tetap melayang. Setelah menekan Lanjut, kamu punya waktu untuk kembali ke posisi.</p>
   <div class="baris"><button class="utama" id="lanjut">Lanjut (Spasi)</button><button id="akhiri">Akhiri dan lihat hasil</button><a class="tombol" href="../../index.html#dumbbell">Keluar ke galeri</a></div></div></div>
 
 <div class="lapis" id="hasil" hidden><div class="kotak"><h2 id="judulHasil"></h2><p id="kataHasil"></p><table id="tabelHasil"></table><p id="lalu" class="kecil"></p>
