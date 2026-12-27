@@ -145,7 +145,11 @@
   Object.assign(PL.GERAKAN, {
     putarBahu: { nama: 'Putar Bahu', otot: 'Pemanasan', sorot: ['bahu'], tanpaBeban, fokus: 'Ujung jari di bahu, siku membuat lingkaran besar.',
       tahap: [['putar', 1, 1.5, 'Siku ke depan dan naik', 'tarik napas'], ['putar', 0, 1.5, 'Siku ke belakang dan turun', 'buang napas']],
-      pose: (u, info) => { const a = (info.siklus || 0) * 2 * PI; return dasar({ bahu: 0.05 * sin(a), dada: -0.05 * cos(a - 1.2), tangan: dua(() => ({ v: [0.085, 0.035, 0.075], f: 1, siku: [1.15, 0.75 * sin(a) - 0.15, 0.85 * cos(a)], jempol: [-1, 0, -0.2] })) }); } },
+      // a: bawah → depan → atas → belakang. Kalau titik tangan diam, siku hanya bisa bolak-balik di satu busur (itu bug versi lama),
+      // jadi tangan bergeser sedikit di puncak bahu (jarak 9 cm, sudut tetap 117° dari siku) supaya siku benar-benar berputar. Kedua lengan sengaja tidak persis serempak.
+      pose: (u, info) => { const s = (info.siklus || 0) * 2 * PI - PI / 2, a = s + 0.18 * cos(s); return dasar({ bahu: 0.18 * sin(a), dada: 0.05 * cos(a), kepala: -0.03 * sin(a), putar: 0.05 * sin(s - 0.6), tangan: dua((_, i) => { const b = a - (i ? 0.16 : 0);
+        const e = nm([0.75 - 0.30 * cos(b), 0.10 + 0.65 * sin(b), 0.15 + 0.60 * cos(b)]), n = nm([-0.5, 0.8, 0.5]), h = tb(kl(nm(kr(n, kl(e, tk(n, e)))), 0.080), kl(e, -0.041));
+        return { v: [h[0], h[1] + 0.026 * sin(a), h[2]], f: 1, siku: e, jempol: [-0.3, 0.2, -1] }; }) }); } },
     bukaDada: { nama: 'Buka Dada', otot: 'Pemanasan', sorot: ['punggung'], tanpaBeban, fokus: 'Buka lengan lebar, lalu peluk ke depan.',
       tahap: [['buka', 1, 1.4, 'Buka lebar', 'tarik napas'], ['tutup', 0, 1.4, 'Peluk ke depan', 'buang napas']],
       pose: u => dasar({ dada: campur(0.06, -0.13, u), kepala: -0.03 * u, tangan: dua((_, i) => ({ v: [campur(-0.20, 0.54, u), campur(-0.10, -0.03, u) - 0.05 * i * (1 - u), campur(0.40, -0.06, u)], f: 1, siku: [1, -0.45, campur(0.3, -0.4, u)], jempol: [0, 1, 0.1] })) }) },
