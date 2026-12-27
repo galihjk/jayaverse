@@ -1,0 +1,67 @@
+// obrolan.js — obrolan ringan Sekar (S) dan Damar (D) selama istirahat. permainan.js memilih yang paling lama tidak terdengar, jadi
+// sesi berikutnya berbeda. Menambah obrolan = menambah satu entri di sini; id tidak boleh diganti karena dipakai untuk riwayat.
+// ke = lawan bicara tiap kalimat: P pemain, R rekan, U pemain sambil menunjuk pulau. Obrolan ke rekan harus ditutup jawaban rekannya.
+// syarat (boleh kosong, semua harus terpenuhi): pagi siang sore malam, jumat senin akhirpekan, berdua sendiri, pertama lagi lama kemarin,
+// penuh (set barusan genap), pulau1 pulau2 pulau3 (hanya di pulau itu). Batasan: tanpa sindiran soal bentuk badan, tanpa janji hasil,
+// tanpa mengaku tahu hal yang tidak dibaca kamera.
+(function () {
+  const N = window.NASKAH;
+  N.obrolan = [
+    { id: 'sambal', ke: 'RRRR', isi: [['D', 'Tahu nggak alat olahraga paling berat di rumahku?'], ['S', 'Apa?'], ['D', 'Pintu kulkas. Tiap malam aku buka, padahal nggak lapar.'], ['S', 'Yang lebih berat itu menutupnya lagi.']] },
+    { id: 'tangga', ke: 'RRRR', isi: [['D', 'Kemarin aku pilih naik tangga, bukan lift. Biar sehat.'], ['S', 'Bagus. Sampai lantai berapa?'], ['D', 'Lantai dua. Tujuanku lantai sembilan.'], ['S', 'Masih ada besok, Damar.']] },
+    { id: 'galon', ke: 'PRRRR', isi: [['S', 'Latihan seperti ini terasa gunanya di rumah. Misalnya saat mengangkat galon.'], ['D', 'Betul. Dulu aku panggil tetangga.'], ['S', 'Sekarang?'], ['D', 'Sekarang tetangga yang panggil aku. Capeknya sama.'], ['S', 'Bedanya, sekarang kamu yang dibuatkan kopi.']] },
+    { id: 'belanja', ke: 'PRRR', isi: [['D', 'Orang kuat itu bawa semua kantong belanja sekali jalan.'], ['S', 'Atau jalan dua kali, dan telurnya selamat.'], ['D', 'Itu pengalaman pribadi, ya?'], ['S', 'Pengalaman telurnya.']] },
+    { id: 'kursi', ke: 'PP', isi: [['D', 'Besok kalau duduk pelan-pelan terus bunyi "aduh", itu normal.'], ['S', 'Pegal sedikit sesudah latihan memang biasa. Kalau nyeri tajam, itu baru perlu berhenti.']] },
+    { id: 'grup', ke: 'RRRR', isi: [['D', 'Aku masuk grup olahraga. Anggotanya dua ratus orang.'], ['S', 'Yang olahraga?'], ['D', 'Tiga. Yang kirim ucapan selamat pagi, seratus sembilan puluh tujuh.'], ['S', 'Setidaknya mereka bangun pagi.']] },
+    { id: 'alarm', ke: 'RRRR', isi: [['D', 'Aku pasang lima alarm supaya bangun pagi.'], ['S', 'Berhasil?'], ['D', 'Berhasil. Tetangga sebelah sekarang rajin sekali.'], ['S', 'Sampaikan salamku untuknya.']] },
+    { id: 'kopi', syarat: 'pagi', ke: 'PRR', isi: [['D', 'Pagi-pagi sudah angkat beban. Aku biasanya baru sanggup angkat cangkir kopi.'], ['S', 'Cangkirnya juga diangkat dua kali, lalu ditinggal sampai dingin.'], ['D', 'Kok kamu tahu?']] },
+    { id: 'pagi', syarat: 'pagi', ke: 'PPRR', isi: [['S', 'Enaknya latihan pagi, sisa hari terasa lebih lega.'], ['D', 'Dan seharian bisa bilang, "Tadi pagi aku sudah olahraga."'], ['S', 'Kamu bilang itu ke berapa orang?'], ['D', 'Belum semua.']] },
+    { id: 'siang', syarat: 'siang', ke: 'RRRR', isi: [['D', 'Latihan siang begini lawannya cuma satu.'], ['S', 'Panas?'], ['D', 'Bantal.'], ['S', 'Hari ini bantalnya kalah.']] },
+    { id: 'sore', syarat: 'sore', ke: 'PP', isi: [['S', 'Sore begini enak, ya. Pikiran dari pekerjaan bisa ditaruh dulu di lantai.'], ['D', 'Di sebelah dumbbell. Asal jangan kesandung.']] },
+    { id: 'malam', syarat: 'malam', ke: 'PPRP', isi: [['S', 'Sudah malam, tapi kamu masih sempat untuk dirimu sendiri. Itu bagus.'], ['D', 'Habis ini jangan lanjut gulir layar, ya.'], ['S', 'Kamu bicara ke siapa?'], ['D', 'Ke diriku sendiri. Pinjam telinga kalian sebentar.']] },
+    { id: 'senin', syarat: 'senin', ke: 'PP', isi: [['D', 'Hari Senin dan kamu olahraga? Itu dua beban sekaligus.'], ['S', 'Yang satu bisa diletakkan pelan-pelan. Yang satu lagi tunggu Jumat.']] },
+    { id: 'jumat', syarat: 'jumat', ke: 'PP', isi: [['S', 'Hari Jumat. Semoga harimu penuh berkah.'], ['D', 'Aamiin. Dan semoga nggak ada yang bilang, "Tolong selesaikan hari ini, ya," jam lima sore.']] },
+    { id: 'akhirpekan', syarat: 'akhirpekan', ke: 'PRRR', isi: [['D', 'Akhir pekan begini orang-orang masih selimutan.'], ['S', 'Kamu juga tadi.'], ['D', 'Selimutku berat. Itu pemanasan.'], ['S', 'Pemanasan dua jam.']] },
+    { id: 'berdua1', syarat: 'berdua', ke: 'PRRR', isi: [['D', 'Enak latihan berdua. Kalau malas, ada yang mengajak.'], ['S', 'Kalau dua-duanya malas?'], ['D', 'Ya makan bareng. Tetap kompak.'], ['S', 'Itu baru namanya tim.']] },
+    { id: 'berdua2', syarat: 'berdua', ke: 'PRRP', isi: [['S', 'Coba saling lihat sebentar, lalu bilang, "Keren juga kamu."'], ['D', 'Aku dulu. Sekar, keren juga kamu.'], ['S', 'Terima kasih. Kamu juga, Damar. Lumayan.'], ['D', 'Lumayan itu nilai tertinggi dari dia.']] },
+    { id: 'berdua3', syarat: 'berdua', ke: 'PPPR', isi: [['D', 'Habis ini, siapa yang ambil minum?'], ['S', 'Yang jawab duluan.'], ['D', 'Aku jug... aduh. Kena.'], ['S', 'Terima kasih, Damar. Sekalian untuk semua.']] },
+    { id: 'berdua4', syarat: 'berdua', ke: 'PP', isi: [['S', 'Beban kalian tidak perlu sama. Tenaga kalian tetap masuk ke pulau yang sama.'], ['D', 'Seperti patungan. Bedanya, di sini nggak ada yang pura-pura ke toilet waktu bayar.']] },
+    { id: 'sendiri1', syarat: 'sendiri', ke: 'PP', isi: [['S', 'Latihan sendirian itu tidak gampang. Tidak ada yang menyuruh, tapi kamu tetap mulai.'], ['D', 'Tenang, kamu nggak sendirian banget. Ada kami. Agak tembus pandang, tapi ada.']] },
+    { id: 'sendiri2', syarat: 'sendiri', ke: 'PPP', isi: [['D', 'Kalau sendirian, kamu bebas pasang muka aneh waktu mengangkat beban.'], ['S', 'Tidak ada yang lihat.'], ['D', 'Kami juga nggak. Kami cuma lihat garis badanmu.']] },
+    { id: 'lama', syarat: 'lama', ke: 'PP', isi: [['S', 'Senang kamu datang lagi.'], ['D', 'Lama nggak ketemu! Tenang, kami nggak tanya ke mana saja. Yang penting sekarang di sini.']] },
+    { id: 'kemarin', syarat: 'kemarin', ke: 'PP', isi: [['S', 'Baru saja latihan, sekarang sudah latihan lagi. Semangatmu bagus. Otot juga perlu waktu pulih, jadi besok boleh istirahat.'], ['D', 'Resminya disebut hari istirahat. Aku ahli di bidang itu.']] },
+    { id: 'pertama', syarat: 'pertama', ke: 'PP', isi: [['S', 'Kalau gerakannya masih terasa kaku, tidak apa-apa. Badan sedang berkenalan.'], ['D', 'Pertama kali aku squat, yang turun cuma harga diriku.']] },
+    { id: 'penuh1', syarat: 'penuh', ke: 'PP', isi: [['D', 'Set barusan penuh semua! Aku mau tepuk tangan, tapi tanganku lagi istirahat.'], ['S', 'Aku wakilkan. Bagus sekali.']] },
+    { id: 'penuh2', syarat: 'penuh', ke: 'PRR', isi: [['S', 'Repetisimu genap. Rapi, seperti lemari yang baru dibereskan.'], ['D', 'Lemariku rapi juga. Asal jangan dibuka.'], ['S', 'Aku tahu. Aku pernah membukanya.']] },
+    { id: 'kunci', ke: 'RRRR', isi: [['D', 'Tadi pagi aku cari kunci setengah jam.'], ['S', 'Ketemu di mana?'], ['D', 'Di tangan. Lumayan, setengah jam jalan kaki.'], ['S', 'Yang penting sekarang ketemu.']] },
+    { id: 'timbangan', ke: 'PP', isi: [['S', 'Tidak semua kemajuan kelihatan di timbangan. Naik tangga lebih enteng juga kemajuan.'], ['D', 'Buka toples tanpa minta tolong juga. Aku hampir sampai di sana.']] },
+    { id: 'gorengan', ke: 'RRRR', isi: [['D', 'Pertanyaan serius. Gorengan itu dihitung per potong atau per kejadian?'], ['S', 'Per potong.'], ['D', 'Kalau begitu aku perlu kalkulator.'], ['S', 'Pakai yang layarnya panjang.']] },
+    { id: 'air', ke: 'PRRRR', isi: [['S', 'Sudah minum? Seteguk saja juga boleh.'], ['D', 'Aku bawa botol dua liter. Biar kelihatan serius.'], ['S', 'Isinya?'], ['D', 'Masih segel.'], ['S', 'Dibuka dulu, Damar. Baru diminum.']] },
+    { id: 'parkir', ke: 'RRRR', isi: [['D', 'Aku sengaja parkir jauh supaya banyak jalan kaki.'], ['S', 'Itu kebiasaan yang baik.'], ['D', 'Masalahnya, aku lupa parkir di mana. Jadi jalannya banyak sekali.'], ['S', 'Lain kali difoto dulu tempatnya.']] },
+    { id: 'ponsel', ke: 'PP', isi: [['S', 'Coba tegakkan leher sebentar. Seharian menunduk ke layar, leher juga perlu istirahat.'], ['D', 'Leherku sudah hafal posisi baca pesan. Sampai tidur pun masih menunduk.']] },
+    { id: 'rebahan', ke: 'RRRR', isi: [['D', 'Rebahan itu juga perlu teknik.'], ['S', 'Silakan jelaskan.'], ['D', 'Punggung rata, napas teratur, remote dalam jangkauan. Tahan tiga jam.'], ['S', 'Itu bukan latihan inti, Damar.']] },
+    { id: 'kondangan', ke: 'RRRR', isi: [['D', 'Kemarin ada yang tanya, "Kapan perutnya rata?"'], ['S', 'Kamu jawab apa?'], ['D', 'Aku ambil es krim lagi. Itu juga jawaban.'], ['S', 'Jawaban yang manis.']] },
+    { id: 'tanaman', ke: 'PRRRR', isi: [['S', 'Otot itu mirip tanaman. Disiram sedikit-sedikit, tapi rutin.'], ['D', 'Tanamanku kusiram seminggu sekali, langsung satu ember.'], ['S', 'Lalu?'], ['D', 'Dia pindah ke rumah tetangga.'], ['S', 'Keputusan yang bijak, untuk tanamannya.']] },
+    { id: 'jeda', ke: 'PRR', isi: [['S', 'Istirahat begini bukan membuang waktu. Tenagamu sedang dikumpulkan untuk set berikutnya.'], ['D', 'Aku mau tulis itu di pintu kamarku.'], ['S', 'Tulis, lalu besok tetap latihan.']] },
+    { id: 'mulai', ke: 'PP', isi: [['S', 'Bagian paling berat dari latihan itu memulai. Kamu sudah melewatinya.'], ['D', 'Bagian paling berat kedua itu cari kaus kaki yang sepasang.']] },
+    { id: 'banding', ke: 'PP', isi: [['S', 'Tidak perlu membandingkan diri dengan orang lain. Cukup dengan dirimu minggu lalu.'], ['D', 'Diriku minggu lalu makan bakso dua mangkuk. Aku menang telak.']] },
+    { id: 'suara', ke: 'RRRR', isi: [['D', 'Menurutmu suaraku sudah seperti pelatih sungguhan?'], ['S', 'Sudah. Tinggal latihannya.'], ['D', 'Aduh. Itu lebih sakit dari squat.'], ['S', 'Bercanda. Suaramu bagus.']] },
+    { id: 'nama', ke: 'PPP', isi: [['D', 'Dumbbell-mu sudah dikasih nama belum?'], ['S', 'Damar menamai dumbbell-nya.'], ['D', 'Yang kiri Cicilan, yang kanan Tagihan. Beratnya pas, dan tiap bulan ketemu lagi.']] },
+    { id: 'hujan', ke: 'PRRRR', isi: [['S', 'Kalau di luar hujan, aku suka latihan di rumah. Suaranya menenangkan.'], ['D', 'Kalau hujan, aku ingat jemuran.'], ['S', 'Lalu?'], ['D', 'Ingat saja. Bajunya sudah telanjur basah.'], ['S', 'Lain kali kuingatkan.']] },
+    { id: 'peregangan', ke: 'RRRR', isi: [['D', 'Kucing itu habis tidur selalu meregang dulu. Disiplin sekali.'], ['S', 'Kamu habis tidur?'], ['D', 'Tidur lagi. Aku belum setingkat kucing.'], ['S', 'Pelan-pelan. Kucing juga pernah jadi anak kucing.']] },
+    { id: 'tukang', ke: 'RRRR', isi: [['D', 'Aku kagum sama abang tukang galon. Dua galon, tangga tiga lantai, masih sempat siul.'], ['S', 'Mereka pelatih sesungguhnya.'], ['D', 'Dan sepatunya sandal jepit.'], ['S', 'Tapi sandalnya jangan ditiru.']] },
+    { id: 'cermin', ke: 'RRRR', isi: [['D', 'Baru latihan dua hari, aku sudah cek cermin.'], ['S', 'Ada bedanya?'], ['D', 'Ada. Cerminnya jadi bersih.'], ['S', 'Itu juga hasil latihan.']] },
+    { id: 'sabar', ke: 'PP', isi: [['S', 'Kalau hari ini terasa berat, bukan berarti kamu mundur. Badan memang punya hari yang berbeda-beda.'], ['D', 'Benar. Kemarin aku kalah sama tutup toples. Hari ini kami baikan.']] },
+    { id: 'hitung', ke: 'RRRR', isi: [['D', 'Kenapa ya, waktu istirahat jalannya cepat, waktu set jalannya lambat?'], ['S', 'Jamnya sama, Damar.'], ['D', 'Coba jamnya disuruh squat.'], ['S', 'Nanti dia malah minta istirahat.']] },
+    { id: 'sarapan', syarat: 'pagi', ke: 'RRRR', isi: [['D', 'Habis ini sarapan apa? Aku bubur ayam.'], ['S', 'Diaduk atau tidak?'], ['D', 'Nah, ini obrolan yang bisa memecah belah persahabatan. Lanjut latihan saja.'], ['S', 'Setuju. Demi perdamaian.']] },
+    { id: 'makanmalam', syarat: 'malam', ke: 'RRRR', isi: [['D', 'Tukang nasi goreng lewat depan rumah, selalu pas aku niat hidup sehat.'], ['S', 'Lalu kamu bilang apa?'], ['D', 'Pedas, telurnya dua.'], ['S', 'Semoga besok beliau lewat jalan lain.']] },
+    { id: 'pulau-a', syarat: 'pulau1', ke: 'RRRR', isi: [['D', 'Kalau kamu punya rumah di pulau itu, mau ditaruh sebelah mana?'], ['S', 'Dekat air terjun.'], ['D', 'Aku dekat dapurmu.'], ['S', 'Boleh. Asal ikut cuci piring.']] },
+    { id: 'pulau-b', syarat: 'pulau1', ke: 'UP', isi: [['S', 'Lihat pohon-pohonnya. Tadi belum ada satu pun, lalu tumbuh setiap kamu bergerak.'], ['D', 'Coba di rumah begitu juga. Sekali squat, piring kotor hilang satu.']] },
+    { id: 'pulau-c', syarat: 'pulau2', ke: 'RRRR', isi: [['D', 'Kristalnya cantik. Kalau dijual laku berapa, ya?'], ['S', 'Tidak dijual, Damar.'], ['D', 'Aku cuma tanya. Dua kali.'], ['S', 'Jawabannya juga dua kali tidak.']] },
+    { id: 'pulau-d', syarat: 'pulau2', ke: 'URR', isi: [['S', 'Kristal itu tumbuh satu per satu, bukan sekaligus. Sama seperti kekuatan.'], ['D', 'Sekar kalau bicara begitu, aku langsung ingin duduk tegak.'], ['S', 'Duduk tegak memang baik untukmu.']] },
+    { id: 'pulau-e', syarat: 'pulau3', ke: 'RRRR', isi: [['D', 'Pohonnya merah semua. Musim gugur, ya?'], ['S', 'Mungkin.'], ['D', 'Atau mereka habis latihan juga.'], ['S', 'Kalau begitu, biarkan mereka istirahat.']] },
+    { id: 'pulau-f', syarat: 'pulau3', ke: 'UP', isi: [['S', 'Tinggal menara dan lampunya. Lihat garis tipis di pulau itu? Itu yang sebentar lagi kita bangun.'], ['D', 'Tenang, nggak perlu izin bangunan.']] }
+  ];
+  // tiap kalimat menjadi satu baris naskah: O-<id>-<nomor>
+  N.obrolan.forEach(o => { o.baris = o.isi.map(([tokoh, teks], i) => { const id = `O-${o.id}-${i + 1}`; N.baris.push({ id, bagian: 'obrolan istirahat', tokoh, teks, rasa: o.ke[i] === 'R' ? 'mengobrol dengan rekan' : 'mengobrol dengan pemain', ke: o.ke[i] }); return id; }); });
+})();

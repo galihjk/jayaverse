@@ -27,47 +27,66 @@
     // pita aurora mengikuti angin
     float au=fbm(vec2(p.x*0.8+g-uT*0.05,p.y*0.5+uT*0.02)); float pita=exp(-pow((y-1.0-0.35*au-0.12*sin(p.x*1.6+uT*0.2))/0.16,2.0));
     c+=mix(vec3(0.10,0.55,0.65),vec3(0.55,0.18,0.75),au)*pita*(0.20+0.16*uAngin+0.22*malam)*(1.0-0.7*sore)*(0.6+0.6*dr(vec2(p.x*14.0+uT*0.3,2.0)));
-    // pulau melayang dan lautan awan berlapis
+    // lautan awan berlapis (tanpa siluet pulau: dulu dikira pulau yang sedang dibicarakan pelatih)
     for(int k=0;k<4;k++){ float n=float(k), s=1.0-n*0.22; vec2 a=vec2(p.x+g*(0.5+n*0.25)+n*3.7,0.0);
       float h=0.10-n*0.085+0.15*(1.0-n*0.16)*(fbm(vec2(a.x*(0.9+n*0.35)-uT*0.012*(n+1.0),n*7.0))*2.0-1.0);
       vec3 kb=mix(vec3(0.27,0.10,0.30),vec3(0.040,0.032,0.150),n/3.0); kb=mix(kb,kb*vec3(1.55,1.25,1.05)+vec3(0.10,0.035,0.0)*(1.0-n/3.0),sore); kb*=mix(vec3(1.0),vec3(0.42,0.60,0.85),malam); float d=h-y; float tp=smoothstep(0.0,0.010,d);
       c=mix(c,mix(kb*1.35+vec3(0.13,0.04,0.07),kb,smoothstep(0.0,0.10,d)),tp*0.93); }
-    for(int k=0;k<2;k++){ float s=k==0?-1.0:1.0; vec2 a=p-vec2(s*(1.40+0.1*float(k))-g*0.8,uUfuk+0.44+0.14*float(k)+0.014*sin(uT*0.5+float(k)*2.0)); a/=0.30-0.07*float(k);
-      float at=a.y-0.10*fbm(vec2(a.x*3.0+float(k)*9.0,1.0))*(1.0-a.x*a.x), bw=-a.y-(1.0-a.x*a.x)*(0.62+0.5*fbm(vec2(a.x*4.0,float(k)*5.0+3.0)));
-      float d=max(max(at,bw),abs(a.x)-0.98); c=mix(c,mix(vec3(0.075,0.045,0.20),vec3(0.42,0.15,0.34),smoothstep(-0.10,0.02,at)),1.0-smoothstep(0.0,0.03,d)); }
     o=vec4(c+(ac(gl_FragCoord.xy*0.013)-0.5)*0.008,1.0); }`;
 
   // ---------- Pulau yang diangkat pemain ----------
   // Satu bidang menghadap kamera per pulau; bentuknya dihitung di shader. uJ: 0 air terjun, 1 kristal, 2 mercusuar.
+  // Pulau tumbuh dalam empat bagian (uHidup 0..1 = bagian 0..3 berurutan). Yang belum tumbuh tampil sebagai garis cahaya tipis, supaya
+  // pemain tahu apa yang sedang ia bangun; bagian yang sedang tumbuh menyala setiap kali tenaga tiba (uNyala).
   const VS_PULAU = K + 'uniform mat4 uVP; uniform vec3 uPos,uX,uY; uniform float uS; out vec2 vA; void main(){ vA=(vec2(gl_VertexID&1,gl_VertexID>>1)*2.0-1.0)*vec2(1.25,1.45)+vec2(0.0,-0.05); gl_Position=uVP*vec4(uPos+(uX*vA.x+uY*vA.y)*uS,1.0); }';
   const FS_PULAU = K + DERAU + `in vec2 vA; out vec4 o; uniform float uT,uHidup,uNyala,uKabut,uAda,uLangit,uJ;
   float isi(float d){ float w=fwidth(d)+1e-4; return 1.0-smoothstep(-w,w,d); }
   float puncak(float x){ return (0.13*fbm(vec2(x*2.6+uJ*9.0,1.0+uJ))+0.02)*(1.0-x*x); }
+  float kotak(vec2 q,float l,float t){ return max(abs(q.x)-l,max(-q.y,q.y-t)); }
   void tindih(inout vec4 c,vec3 w,float a){ c.rgb=mix(c.rgb,w,a); c.a=max(c.a,a); }
-  void main(){ vec2 a=vA; float x=a.x, bw=max(1.0-x*x,0.0), malam=smoothstep(0.5,1.0,uLangit), h=uHidup; vec4 c=vec4(0.0);
-    vec3 rumput=uJ<0.5?vec3(0.13,0.50,0.40):uJ<1.5?vec3(0.36,0.26,0.72):vec3(0.62,0.34,0.30), batu=vec3(0.16,0.085,0.30), tepi=vec3(1.0,0.56,0.34);
-    rumput=mix(batu*1.5,rumput,0.25+0.75*h); float gelap=mix(1.0,0.62,malam);
+  float tahap(float b){ return clamp(uHidup*4.0-b,0.0,1.0); }
+  // satu benda di atas pulau: dp = bentuk jadinya, dj = bentuk sekarang, s = seberapa tumbuh, b = bagian keberapa
+  void benda(inout vec4 c,float dp,float dj,vec3 w,float s,float b){ float ak=1.0-step(0.5,abs(b-min(3.0,floor(uHidup*4.0)))), sisa=1.0-smoothstep(0.35,0.95,s), wd=fwidth(dp)+1e-4;
+    float gh=sisa*(0.30+ak*(0.45+0.20*sin(uT*2.2-vA.y*9.0))); tindih(c,vec3(0.50,0.80,1.10),isi(dp)*gh*0.16); tindih(c,vec3(0.62,0.90,1.25),(1.0-smoothstep(0.003,0.003+1.6*wd,abs(dp)))*gh);
+    tindih(c,w+(w*0.7+vec3(0.55,0.36,0.16))*uNyala*ak,isi(dj)*step(0.02,s)); }
+  float tajuk(vec2 k,float r){ return min(length(k)-r,min(length(k-vec2(0.06,-0.035))-r*0.75,length(k+vec2(0.062,0.03))-r*0.72)); }
+  float menara(vec2 q){ return max(abs(q.x)-mix(0.090,0.056,clamp(q.y/0.56,0.0,1.0)),max(-q.y,q.y-0.56)); }
+  float kristal(vec2 q,float t){ return max(abs(q.x)-0.066*(1.0-smoothstep(t*0.62,t,q.y)),max(-q.y,q.y-t)); }
+  void main(){ vec2 a=vA; float x=a.x, bw=max(1.0-x*x,0.0), malam=smoothstep(0.5,1.0,uLangit), h=uHidup, gelap=mix(1.0,0.70,malam); vec4 c=vec4(0.0);
+    float s0=tahap(0.0), s1=tahap(1.0), s2=tahap(2.0), s3=tahap(3.0), ak0=1.0-step(1.0,h*4.0);
+    vec3 rumput=uJ<0.5?vec3(0.16,0.62,0.40):uJ<1.5?vec3(0.46,0.30,0.88):vec3(0.86,0.46,0.30), batu=mix(vec3(0.27,0.22,0.40),vec3(0.24,0.13,0.40),h), tepi=vec3(1.0,0.60,0.36);
     float dasar=-(pow(bw,0.75))*(0.40+0.42*fbm(vec2(x*3.6+uJ*5.0,4.0)))-0.02, atas=puncak(x);
-    // batang tubuh pulau
-    float d=max(max(a.y-atas,dasar-a.y),abs(x)-0.97); float bt=isi(d);
-    float lap=fbm(vec2(x*5.0+uJ*3.0,a.y*3.2)); vec3 wb=mix(batu*0.55,batu*1.75,smoothstep(0.3,0.75,lap))*mix(0.55,1.25,smoothstep(-0.7,0.1,a.y)); wb+=tepi*0.30*smoothstep(0.30,1.0,-x*0.8+0.25)*smoothstep(-0.5,0.05,a.y);
-    tindih(c,wb*gelap,bt); float rp=isi(max(a.y-atas,atas-0.055-0.05*fbm(vec2(x*9.0,uJ+2.0))-a.y)); tindih(c,(rumput+tepi*0.22*smoothstep(0.02,0.0,atas-a.y))*gelap,rp*bt);
-    // pohon tumbuh satu per satu
-    for(int i=0;i<7;i++){ float n=float(i), px=-0.72+n*0.235+0.05*sin(n*7.0+uJ*3.0), tb=smoothstep(n*0.10,n*0.10+0.35,h); if(uJ>0.5&&uJ<1.5) continue; if(uJ>1.5&&abs(px-0.18)<0.16) continue; if(tb<=0.01) continue;
-      float tg=(0.17+0.09*ac(vec2(n,uJ+3.0)))*tb; vec2 q=a-vec2(px+0.012*sin(uT*0.9+n)*step(0.05,a.y-puncak(px)),puncak(px)-0.012); float bg=isi(max(abs(q.x)-0.010,max(-q.y,q.y-tg)));
-      tindih(c,vec3(0.17,0.08,0.20)*gelap,bg); float r=0.075*tb+0.030*tb*ac(vec2(n,9.0)); vec2 k=q-vec2(0.0,tg); float dn=min(length(k)-r,min(length(k-vec2(0.06,-0.035)*tb)-r*0.75,length(k+vec2(0.062,0.03)*tb)-r*0.72));
-      vec3 wd=(uJ<0.5?mix(vec3(0.07,0.36,0.36),vec3(0.36,0.72,0.42),ac(vec2(n,2.0))):mix(vec3(0.80,0.28,0.34),vec3(1.0,0.58,0.26),ac(vec2(n,2.0)))); wd=mix(wd*0.55,wd*1.12,smoothstep(-0.09,0.08,k.y-k.x*0.5)); tindih(c,wd*gelap,isi(dn)); }
-    if(uJ<0.5){ float ax=0.30+0.018*sin(a.y*9.0), l=abs(x-ax)/(0.055+0.030*smoothstep(0.0,-1.1,a.y)), pj=mix(0.05,-1.35,smoothstep(0.25,0.95,h)); float al=(1.0-smoothstep(0.75,1.0,l))*step(a.y,puncak(ax)+0.004)*smoothstep(pj,pj+0.30,a.y)*smoothstep(0.2,0.35,h);
-      float alir=fbm(vec2(x*26.0,a.y*5.0+uT*2.6)); tindih(c,mix(vec3(0.22,0.60,0.86),vec3(0.86,0.97,1.0),smoothstep(0.35,0.7,alir))*mix(1.0,0.8,malam),al*(0.62+0.38*alir)); }
-    if(uJ>0.5&&uJ<1.5) for(int i=0;i<7;i++){ float n=float(i), px=-0.66+n*0.22, tb=smoothstep(n*0.09,n*0.09+0.40,h), tg=(0.16+0.30*ac(vec2(n,5.0)))*tb, mr=(ac(vec2(n,6.0))-0.5)*0.5; if(tb<=0.01) continue; vec2 q=a-vec2(px,puncak(px)-0.02); q.x-=q.y*mr; float lb=0.052*(1.0-smoothstep(tg*0.62,tg,q.y));
-      float dk=max(abs(q.x)-lb,max(-q.y,q.y-tg)); vec3 wk=mix(vec3(0.28,0.42,1.0),vec3(0.95,0.42,0.95),ac(vec2(n,8.0))); wk*=(q.x>0.0?0.75:1.35)*(0.85+0.35*sin(uT*1.4+n*2.0)*h); tindih(c,wk,isi(dk)); }
-    if(uJ>1.5){ float tb=smoothstep(0.10,0.70,h), nl=smoothstep(0.70,1.0,h); vec2 q=a-vec2(0.18,puncak(0.18)-0.02); float tg=0.52*tb, lb=mix(0.078,0.048,clamp(q.y/0.52,0.0,1.0)); float dm=max(abs(q.x)-lb,max(-q.y,q.y-tg)); vec3 wm=mix(vec3(0.95,0.90,0.96),vec3(0.86,0.26,0.32),step(0.5,fract(q.y*5.8+0.1)))*(q.x>0.0?0.62:1.0);
-      tindih(c,wm*gelap,isi(dm)); vec2 k=q-vec2(0.0,tg+0.035); tindih(c,mix(vec3(0.22,0.14,0.36),vec3(1.5,1.05,0.45),nl),isi(max(abs(k.x)-0.036,abs(k.y)-0.035))*step(0.02,tb)); tindih(c,vec3(0.30,0.12,0.36),isi(max(abs(k.x)+k.y*0.9-0.10,0.034-k.y))*step(0.02,tb));
-      float sr=atan(k.y,k.x)-0.30*sin(uT*0.5), sb=exp(-pow(sin(sr)/0.10,2.0))*exp(-length(k)*1.7)*nl*(0.35+0.5*malam); c.rgb+=vec3(1.0,0.72,0.34)*sb*0.8; c.a=max(c.a,sb*0.55); }
-    // kabut: pulau yang belum terangkat masih terbenam di laut awan
-    float kb=smoothstep(uKabut-0.30,uKabut+0.18,a.y+0.16*(fbm(vec2(x*2.2-uT*0.10,a.y*2.0))-0.5)); c.a*=kb;
-    float sinar=exp(-dot(a*vec2(0.95,1.25)+vec2(0.0,0.10),a*vec2(0.95,1.25)+vec2(0.0,0.10))*3.4)*uNyala; vec3 ws=vec3(1.0,0.62,0.28);
-    c.rgb=c.rgb*(1.0+uNyala*0.35)*c.a+ws*sinar*0.42*smoothstep(1.25,0.8,abs(x))*smoothstep(1.4,0.9,abs(a.y)); o=vec4(c.rgb*uAda,c.a*uAda); }`;
+    // batang tubuh pulau, dengan garis tepi terang supaya terpisah dari langit
+    float d=max(max(a.y-atas,dasar-a.y),abs(x)-0.97), bt=isi(d), lap=fbm(vec2(x*5.0+uJ*3.0,a.y*3.2)); vec3 wb=mix(batu*0.60,batu*1.75,smoothstep(0.3,0.75,lap))*mix(0.60,1.25,smoothstep(-0.7,0.1,a.y)); wb+=tepi*(0.16+0.30*h)*smoothstep(0.30,1.0,-x*0.8+0.25)*smoothstep(-0.5,0.05,a.y);
+    // urat cahaya: tenaga yang sudah terkumpul mengalir di dalam batu
+    float ur=1.0-smoothstep(0.0,0.05,abs(fbm(vec2(x*3.2,a.y*2.6-uT*0.10)+uJ*4.0)-0.47)); wb+=vec3(1.0,0.55,0.22)*ur*(0.10+0.55*h+0.9*uNyala)*smoothstep(-0.75,-0.05,a.y)*0.55;
+    tindih(c,wb*gelap,bt); tindih(c,mix(vec3(0.60,0.72,1.0),vec3(1.0,0.78,0.52),h),(1.0-smoothstep(0.004,0.022,abs(d)))*(0.38+0.30*h+0.3*uNyala));
+    // bagian 0: rumput menjalar dari kiri ke kanan, lalu bunga
+    float jalar=smoothstep(0.0,0.10,-1.05+2.15*s0-x+0.10*sin(a.y*40.0)), rp=isi(max(a.y-atas,atas-0.085-0.06*fbm(vec2(x*9.0,uJ+2.0))-a.y))*bt; tindih(c,vec3(0.50,0.80,1.10),rp*(1.0-jalar)*0.22);
+    tindih(c,(rumput*(1.0+0.35*smoothstep(0.05,0.0,atas-a.y))+vec3(0.7,0.5,0.25)*uNyala*ak0*smoothstep(0.30,0.0,abs(x+1.05-2.15*s0)))*gelap,rp*jalar);
+    vec2 bi=vec2(floor(x*17.0),0.0), bf=vec2(fract(x*17.0)-0.5,(a.y-puncak((bi.x+0.5)/17.0)-0.012-0.014*ac(bi+2.0))*17.0); tindih(c,mix(vec3(1.0,0.86,0.45),vec3(1.0,0.55,0.75),step(0.5,ac(bi)))*gelap,(1.0-smoothstep(0.22,0.32,length(bf)))*step(0.35,ac(bi+5.0))*smoothstep(0.6,1.0,s0)*step(abs(x),0.86));
+    // bagian 1: pohon (atau kristal kecil) satu per satu
+    if(uJ<0.5||uJ>1.5) for(int i=0;i<7;i++){ float n=float(i), px=-0.72+n*0.235+0.05*sin(n*7.0+uJ*3.0), s=smoothstep(n*0.115,n*0.115+0.28,s1); if(uJ>1.5&&abs(px-0.18)<0.17) continue;
+      float tg=0.19+0.10*ac(vec2(n,uJ+3.0)), r=0.088+0.034*ac(vec2(n,9.0)), sk=max(s,0.03); vec2 q=a-vec2(px+0.012*sin(uT*0.9+n)*step(0.05,a.y-puncak(px)),puncak(px)-0.012), qs=q/sk;
+      benda(c,kotak(q,0.012,tg),kotak(qs,0.012,tg)*sk,vec3(0.20,0.10,0.22)*gelap,s,1.0); vec2 k=qs-vec2(0.0,tg);
+      vec3 wd=(uJ<0.5?mix(vec3(0.08,0.46,0.40),vec3(0.42,0.86,0.44),ac(vec2(n,2.0))):mix(vec3(0.92,0.32,0.36),vec3(1.0,0.66,0.28),ac(vec2(n,2.0)))); wd=mix(wd*0.55,wd*1.15,smoothstep(-0.09,0.08,k.y-k.x*0.5)); benda(c,tajuk(q-vec2(0.0,tg),r),tajuk(k,r)*sk,wd*gelap,s,1.0); }
+    // pulau kristal: bagian 1 kristal kecil, bagian 2 kristal besar, bagian 3 semuanya bersinar ke langit
+    if(uJ>0.5&&uJ<1.5) for(int i=0;i<7;i++){ float n=float(i), bs=mod(n,2.0), m=floor(n*0.5), px=-0.69+n*0.23, s=bs<0.5?smoothstep(m*0.20,m*0.20+0.38,s1):smoothstep(m*0.28,m*0.28+0.42,s2), tg=bs<0.5?0.19+0.07*ac(vec2(n,5.0)):0.46+0.14*ac(vec2(n,5.0)), sk=max(s,0.03); vec2 q=a-vec2(px,puncak(px)-0.02); q.x-=q.y*(ac(vec2(n,6.0))-0.5)*0.5; vec2 qs=q/sk;
+      vec3 wk=mix(vec3(0.32,0.52,1.10),vec3(1.05,0.46,1.0),ac(vec2(n,8.0)))*(q.x>0.0?0.72:1.35)*(0.90+(0.15+0.45*s3)*(0.5+0.5*sin(uT*1.4+n*2.0))); benda(c,kristal(q,tg),kristal(qs,tg)*sk,wk,s,1.0+bs);
+      float sr=exp(-abs(q.x)*16.0)*smoothstep(0.0,0.15,q.y)*(1.0-smoothstep(0.45,1.25,q.y))*smoothstep(n*0.10,n*0.10+0.35,s3)*(0.75+0.25*sin(uT*2.0+n)); c.rgb+=vec3(0.62,0.50,1.15)*sr*0.55; c.a=max(c.a,sr*0.40); }
+    // pulau rimbun: bagian 2 air terjun, bagian 3 rumah berlampu
+    if(uJ<0.5){ float ax=0.30+0.018*sin(a.y*9.0), l=abs(x-ax)-(0.062+0.034*smoothstep(0.0,-1.1,a.y)), pj=mix(0.06,-0.90,s2), at=a.y-puncak(ax)-0.004, alir=fbm(vec2(x*26.0,a.y*5.0+uT*2.6));
+      benda(c,max(l,max(at,-0.88-a.y)),max(l,max(at,pj-a.y)),mix(vec3(0.24,0.66,0.95),vec3(0.92,1.0,1.05),smoothstep(0.35,0.7,alir))*mix(1.0,0.85,malam),s2*0.999,2.0); float bu=exp(-dot(a-vec2(ax,pj),a-vec2(ax,pj))*70.0)*step(0.03,s2); c.rgb+=vec3(0.7,0.85,1.0)*bu*0.6; c.a=max(c.a,bu*0.6);
+      for(int i=0;i<3;i++){ float n=float(i), px=n<0.5?-0.60:n<1.5?-0.13:0.60, s=smoothstep(n*0.28,n*0.28+0.40,s3), sk=max(s,0.03); vec2 q=a-vec2(px,puncak(px)-0.065), qs=q/sk; vec2 aq=qs-vec2(0.0,0.115), ap=q-vec2(0.0,0.115);
+        benda(c,kotak(q,0.075,0.115),kotak(qs,0.075,0.115)*sk,vec3(0.98,0.88,0.80)*(q.x>0.02?0.72:1.0)*gelap,s,3.0); benda(c,max(abs(ap.x)*0.75+ap.y-0.082,-ap.y),max(abs(aq.x)*0.75+aq.y-0.082,-aq.y)*sk,vec3(0.86,0.30,0.30)*gelap,s,3.0);
+        float jd=isi(max(abs(abs(qs.x)-0.034)-0.017,abs(qs.y-0.062)-0.022)*sk)*smoothstep(0.6,1.0,s); tindih(c,vec3(1.75,1.20,0.45),jd); } }
+    // pulau mercusuar: bagian 2 menara, bagian 3 lampunya
+    if(uJ>1.5){ float s=s2, sk=max(s,0.03); vec2 q=a-vec2(0.18,puncak(0.18)-0.02), qs=q/sk; vec3 wm=mix(vec3(1.0,0.95,1.0),vec3(0.95,0.27,0.32),step(0.5,fract(qs.y*5.4+0.1)))*(q.x>0.0?0.66:1.0); benda(c,menara(q),menara(qs)*sk,wm*gelap,s,2.0);
+      vec2 k=q-vec2(0.0,0.60), ks=qs-vec2(0.0,0.60); benda(c,max(abs(k.x)-0.044,abs(k.y)-0.042),max(abs(ks.x)-0.044,abs(ks.y)-0.042)*sk,mix(vec3(0.24,0.17,0.40),vec3(1.9,1.35,0.55),s3),s,s3>0.0?3.0:2.0); benda(c,max(abs(k.x)+k.y*0.9-0.118,0.042-k.y),max(abs(ks.x)+ks.y*0.9-0.118,0.042-ks.y)*sk,vec3(0.40,0.15,0.42),s,2.0);
+      float sr=atan(k.y,k.x)-0.30*sin(uT*0.5), sb=exp(-pow(sin(sr)/0.12,2.0))*exp(-length(k)*1.5)*s3*(0.55+0.45*malam)+exp(-dot(k,k)*60.0)*s3*0.8; c.rgb+=vec3(1.0,0.74,0.36)*sb*0.9; c.a=max(c.a,sb*0.6); }
+    // kabut tipis di ujung bawah: pulau yang belum terangkat masih menyentuh laut awan
+    float kb=smoothstep(uKabut-0.30,uKabut+0.18,a.y+0.16*(fbm(vec2(x*2.2-uT*0.10,a.y*2.0))-0.5)); c.a*=kb; c.rgb*=c.a;
+    vec2 e=a*vec2(0.95,1.25)+vec2(0.0,0.10); float sinar=exp(-dot(e,e)*3.2)*(uNyala*0.85+0.16*h)*(1.0-c.a*0.75); c.rgb+=vec3(1.0,0.66,0.32)*sinar*0.55*smoothstep(1.25,0.8,abs(x))*smoothstep(1.4,0.9,abs(a.y)); o=vec4(c.rgb*uAda,c.a*uAda); }`;
 
   // ---------- Lantai: kabut mengilap dengan riak cahaya ----------
   const VS_LANTAI = K + 'layout(location=0) in vec2 aP; uniform mat4 uVP; out vec3 vP; void main(){ vP=vec3(aP.x,0.0,aP.y)*14.0; gl_Position=uVP*vec4(vP,1.0); }';

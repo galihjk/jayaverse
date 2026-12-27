@@ -125,7 +125,7 @@
       const lahir = (laju, f) => { let m = laju * e * dt; m = Math.floor(m) + (random() < m % 1 ? 1 : 0); while (m-- > 0) f(); };
       kec.forEach((v, k) => lahir(min(90, hypot(...v) * 65), () => partikel.tambah(tb(sendi[k].gg, [ac(.07), ac(.05), ac(.07)]), kl(v, 0.35), 0.6 + random() * 0.9, 0.007 + random() * 0.011, t.aura, 'bara')));
       // tarik napas: cahaya dari sekeliling mengalir ke dada
-      if (f.tahap[4].startsWith('tarik')) lahir(46, () => { const o = random() * 6.28, y = ac(1); partikel.tambah(tb(inti, [cos(o) * 0.62, y * 0.45, sin(o) * 0.62]), [sin(o) * 0.5, 0, -cos(o) * 0.5], 1.1, 0.008 + random() * 0.007, lp(t.aura, [0.8, 0.9, 1], 0.45), 'napas', () => t.inti); });
+      if (H.arahNapas.startsWith('tarik')) lahir(46, () => { const o = random() * 6.28, y = ac(1); partikel.tambah(tb(inti, [cos(o) * 0.62, y * 0.45, sin(o) * 0.62]), [sin(o) * 0.5, 0, -cos(o) * 0.5], 1.1, 0.008 + random() * 0.007, lp(t.aura, [0.8, 0.9, 1], 0.45), 'napas', () => t.inti); });
       // buang napas: semburan lembut dari bibir
       if (H.buang && f.maju < 0.85) lahir(58, () => partikel.tambah(tb(mulut, [ac(.012), ac(.01), ac(.012)]), tb(kl(mz, 0.95 + random() * 0.5), [ac(.16), ac(.12) - 0.05, ac(.16)]), 0.9 + random() * 0.8, 0.022 + random() * 0.030, [0.20, 0.30, 0.42], 'napas'));
       // bara halus dari badan yang sedang bekerja dan dari ujung kain
@@ -161,6 +161,19 @@
       for (let g = 0; g < 3; g++) { const t = []; for (let i = 0; i < 40; i++) { const m = i / 39 * j, y0 = campur(a.y, b.y, m) + 0.06 * a.s; t.push([campur(a.x + a.s * 0.62, b.x - b.s * 0.62, m), y0 + sin(m * PI) * (0.20 + 0.035 * g) + 0.012 * sin(w * 2 + m * 14 + g), campur(a.z, b.z, m) + 0.05, 0.020 - 0.005 * g, 0.75 * (0.8 + 0.2 * sin(w * 3 - m * 20 + g))]); }
         keluar.pita.push({ titik: t, warna: [[1.2, 0.62, 0.18], [1.15, 0.42, 0.38], [0.5, 0.75, 1.1]][g] }); } }
   }
+  // ---------- Arus tenaga: dari pemain (atau pelatih) ke bagian pulau yang sedang tumbuh ----------
+  // PL.alir({ dari: [x,y,z], ke: () => [x,y,z], warna, lama, tiba }): satu gelombang terang; tiba() dipanggil saat sampai.
+  // st.saluran = [{ dari, ke, warna, kuat }]: aliran tipis yang terus ada selama set.
+  const arus = []; PL.alir = o => { if (arus.length < 8) arus.push(Object.assign({ t: 0, lama: 0.95, benih: random() * 6 }, o)); else if (o.tiba) o.tiba(); };
+  const jalurArus = (a, b, m) => { const n = 1 - m, c = [a[0] * 0.42, a[1] + 0.10, a[2] * 0.35 - 0.2], d = [b[0] * 0.8 + a[0] * 0.10, b[1] - 0.55, b[2] + 0.9]; return [0, 1, 2].map(k => n * n * n * a[k] + 3 * n * n * m * c[k] + 3 * n * m * m * d[k] + m * m * m * b[k]); };
+  function gambarArus(keluar, w, dt) {
+    for (const s of st.saluran || []) { const b = s.ke(), t = []; s.k = (s.k || 0) + (s.kuat - (s.k || 0)) * min(1, dt * 3); if (s.k < 0.02) continue; for (let i = 0; i < 34; i++) { const m = i / 33, p = jalurArus(s.dari, b, m); t.push([p[0] + 0.03 * sin(m * 9 - w * 2.4), p[1] + 0.02 * sin(m * 12 - w * 3), p[2], 0.034 + 0.020 * sin(m * PI), 1.25 * s.k * sin(m * PI) * (0.35 + 0.65 * Math.pow(0.5 + 0.5 * sin(m * 16 - w * 6), 3))]); } keluar.pita.push({ titik: t, warna: s.warna }); }
+    for (let n = arus.length - 1; n >= 0; n--) { const s = arus[n], b = s.ke(); s.t += dt; const h = halus(0, 1, s.t / s.lama), ekor = halus(0, 1, (s.t - 0.42) / s.lama), pudar = 1 - jepit((s.t - s.lama) / 0.42, 0, 1);
+      if (s.t >= s.lama && !s.sampai) { s.sampai = true; if (s.tiba) s.tiba(); } if (ekor >= 1) { arus.splice(n, 1); continue; }
+      for (let g = 0; g < 3; g++) { const t = []; for (let i = 0; i < 26; i++) { const u = i / 25, m = campur(ekor, h, u), p = jalurArus(s.dari, b, m), r = (0.03 + 0.055 * sin(m * PI)), o = m * 15 + g * 2.094 - w * 5 + s.benih; t.push([p[0] + r * cos(o), p[1] + r * sin(o), p[2], (g ? 0.030 : 0.085) * (0.25 + 0.75 * u), (g ? 1.5 : 0.95) * u * pudar]); } keluar.pita.push({ titik: t, warna: g === 1 ? lp(s.warna, [1.2, 1.1, 0.9], 0.6) : s.warna }); }
+      if (dt > 0 && h < 1) for (let i = 0; i < 2; i++) { const p = jalurArus(s.dari, b, max(0, h - random() * 0.12)); partikel.tambah(p.map(v => v + (random() - 0.5) * 0.10), [0, 0.12, -0.2], 0.5 + random() * 0.6, 0.016 + random() * 0.022, lp(s.warna, [1.1, 0.8, 0.4], random() * 0.6), 'bara'); }
+    }
+  }
   // percikan cahaya di sekitar pulau saat satu ulangan berhasil
   PL.percik = (p, n = 26) => { for (let i = 0; i < n; i++) { const o = random() * 6.28, r = p.s * (0.3 + 0.5 * random()); partikel.tambah([p.x + cos(o) * r, p.y - 0.15 * p.s + (random() - 0.5) * 0.3 * p.s, p.z + 0.1], [cos(o) * 0.25, 0.5 + random() * 0.5, 0], 1.0 + random(), 0.012 + random() * 0.018, [1.0, 0.72, 0.34], 'bara'); } };
   PL.riakPanggung = i => { const t = TOKOH[i]; riakan[i + 2 * (t.sisa++ % 3)] = { x: t.xk, z: 0, t: 0 }; };
@@ -178,25 +191,29 @@
     if (!st.kamera) { kmr.lama = 0; kmr.tunggu = 6; return { putar: 0, zum: 1, tinggi: 0 }; }
     if (!kmr.lama) { kmr.tunggu -= dt; if (kmr.tunggu > 0) return { putar: 0, zum: 1, tinggi: 0 }; kmr.t = 0; kmr.lama = 13 + random() * 5; kmr.besar = (0.30 + random() * 0.18) * (random() < 0.5 ? -1 : 1); }
     kmr.t += dt; const m = kmr.t / kmr.lama; if (m >= 1) { kmr.lama = 0; kmr.tunggu = 12 + random() * 12; return { putar: 0, zum: 1, tinggi: 0 }; }
-    const s = halus(0, 0.22, m) * halus(1, 0.78, m); return { putar: kmr.besar * s * sin(2 * PI * m), zum: 1 + 0.07 * s * sin(PI * m), tinggi: 0.045 * s * sin(PI * m) };
+    const s = halus(0, 0.22, m) * halus(1, 0.78, m); return { putar: kmr.besar * (st.ayun == null ? 1 : st.ayun) * s * sin(2 * PI * m), zum: 1 + 0.07 * s * sin(PI * m), tinggi: 0.045 * s * sin(PI * m) };
   }
+  const fok = { x: 0, y: 1, zum: 1, gema: 1 };
   function langkah(dt, dt0) {
-    st.waktu += dt; st.w += dt; const kam = kameraHidup(dt), putar = st.putar + kam.putar;
+    st.waktu += dt; if (!st.henti) st.w += dt; const kam = kameraHidup(dt), putar = st.putar + kam.putar;
     semburan *= exp(-dt * 1.3); const w = st.waktu, kuat = (1.5 + 0.8 * PL.riak(w * 0.7, 1) + 3.6 * semburan) * (0.35 + 0.65 * st.efek);
     angin = [kuat, 0.35 * PL.riak(w, 5) + 0.7 * semburan, -0.55 * kuat + 0.8 * PL.riak(w * 0.5, 9)];
     const kan = $('#k'), dpr = min(1.5, window.devicePixelRatio || 1, Math.sqrt((st.piksel || 1e9) / (kan.clientWidth * kan.clientHeight || 1))) * st.tajam, W = Math.round(kan.clientWidth * dpr), Hh = Math.round(kan.clientHeight * dpr), as = W / Hh;
-    const jauh = max(6.0, (st.siapa === 'dua' ? 9.8 : 5.2) / as) / (st.zum * kam.zum) * (1 - 0.012 * semburan), e = st.tinggi + kam.tinggi, tuju = [0, +(q.get('ty') || 1.0), 0], mata = [sin(putar) * cos(e) * jauh, tuju[1] + sin(e) * jauh, cos(putar) * cos(e) * jauh];
+    // st.fokus { x, y, zum }: kamera mendekat pelan ke yang sedang berbicara
+    const fo = st.fokus || { x: 0, y: 1, zum: 1 }; const geser = abs(fo.x - fok.x) + abs(fo.zum - fok.zum); for (const k of ['x', 'y', 'zum']) fok[k] += (fo[k] - fok[k]) * min(1, dt0 * 1.7);
+    const redup = geser > 0.06 ? 0.02 : 1; fok.gema += (redup - fok.gema) * min(1, dt0 * (redup < 1 ? 12 : 1.4));   // jejak diredupkan selama kamera bergeser, supaya tidak menjadi garis-garis ramai
+    const jauh = max(6.0, (st.siapa === 'dua' ? 9.8 : 5.2) / as) / (st.zum * kam.zum * fok.zum) * (1 - 0.012 * semburan), e = st.tinggi + kam.tinggi, tuju = [fok.x, +(q.get('ty') || fok.y), 0], mata = [tuju[0] + sin(putar) * cos(e) * jauh, tuju[1] + sin(e) * jauh, cos(putar) * cos(e) * jauh];
     const keluar = { bagian: [], kain: [], pita: [], kaki: [] }; let f0 = null; const pijak = [], warna = [];
     TOKOH.forEach((t, i) => {
       const ada = st.siapa === 'dua' || st.siapa === t.id; if (!ada) { pijak.push(0, 0, 0, 0); warna.push(0, 0, 0); return; }
-      const dua = st.siapa === 'dua', m = min(1, dt0 * 6); t.xk += ((dua ? t.x : 0) - t.xk) * m; t.hk += ((PL.GERAKAN[st.gerak].serong ? PL.GERAKAN[st.gerak].serong * (i ? -1 : 1) : !dua ? 0.12 : PL.GERAKAN[st.gerak].bicara ? (i ? -0.38 : 0.34) : t.hadap) - t.hk) * m;
+      const dua = st.siapa === 'dua', m = min(1, dt0 * 6); t.xk += ((dua ? t.x : 0) - t.xk) * m; t.hk += ((PL.GERAKAN[st.gerak].serong ? PL.GERAKAN[st.gerak].serong * (i ? -1 : 1) : !dua ? 0.12 : PL.GERAKAN[st.gerak].bicara ? (PL.arahBicara === 'R' ? (i ? -1.12 : 1.06) : PL.arahBicara === 'U' ? (i ? -0.42 : 0.38) : PL.arahBicara && PL.giliran >= 0 ? (PL.giliran === i ? 0.13 : 0.40) * (i ? -1 : 1) : (i ? -0.38 : 0.34)) : t.hadap) - t.hk) * m;
       const f = rakit(t, i, mata, dt, keluar); f0 = f0 || f; pijak.push(t.xk, 0, 0.7 + 0.5 * t.hidup.tenaga, 0); warna.push(...t.aura);
     });
     if (dt > 0) { riakan.forEach(r => { r.t += dt; }); if (random() < dt * 26 * st.efek) partikel.tambah([-3 + random() * 5.5, random() * 2.4, -2 + random() * 3], [0.4, 0, 0], 3 + random() * 2, 0.004 + random() * 0.006, [1.0, 0.72, 0.5], 'debu'); }
-    gambarJembatan(keluar, w); partikel.maju(angin, w, dt); gambarAngin(dt, keluar);
+    gambarJembatan(keluar, w); gambarArus(keluar, w, dt); partikel.maju(angin, w, dt); gambarAngin(dt, keluar);
     const rk = new Float32Array(24); riakan.forEach((r, k) => { const a = r.t / 1.5; if (a < 1) rk.set([r.x, r.z, 0.15 + 1.5 * (1 - (1 - a) * (1 - a)), (1 - a) * (1 - a) * 0.9 * st.efek], k * 4); });
     while (keluar.kaki.length < 16) keluar.kaki.push(0, 0, 0, 0);
-    G.gambar({ mata, tuju, fov: 0.44, waktu: w, dt, putar, langit: st.langit, pulau: st.pulau, napas: TOKOH[0].hidup.napas, angin, bagian: keluar.bagian, kain: keluar.kain, pita: keluar.pita, partikel, aura: st.gema ? 0.13 : st.efek * 0.6, gema: st.gema, lantai: { pijak, warna, riak: rk, kaki: keluar.kaki } }, W, Hh);
+    G.gambar({ mata, tuju, fov: 0.44, waktu: w, dt, putar, langit: st.langit, pulau: st.pulau, napas: TOKOH[0].hidup.napas, angin, bagian: keluar.bagian, kain: keluar.kain, pita: keluar.pita, partikel, aura: st.gema ? 0.13 : st.efek * 0.6, gema: st.gema * fok.gema, lantai: { pijak, warna, riak: rk, kaki: keluar.kaki } }, W, Hh);
     if (f0) hud(f0); st.siap = true;
   }
 

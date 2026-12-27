@@ -107,10 +107,10 @@
   // tahap: [nama, ke u, detik, petunjuk, napas]
   PL.GERAKAN = {
     squat: { nama: 'Front Squat', otot: 'Paha depan · bokong · inti', sorot: ['paha'], fokus: 'Dada tegak, lutut searah ujung kaki, tumit menempel lantai.',
-      tahap: [['turun', 1, 1.9, 'Turun pelan', 'tarik napas'], ['tahan', 1, 0.45, 'Tahan', ''], ['naik', 0, 1.15, 'Dorong lantai', 'buang napas'], ['siap', 0, 0.5, 'Berdiri tegak', '']],
+      tahap: [['turun', 1, 1.9, 'Turun pelan', 'tarik napas'], ['tahan', 1, 0.45, 'Tahan posisi', ''], ['naik', 0, 1.15, 'Dorong lantai', 'buang napas'], ['siap', 0, 0.5, 'Berdiri tegak', '']],
       pose: u => dasar(Object.assign(jongkok(u), { tangan: dua(() => RAK) })) },
     press: { nama: 'Shoulder Press', otot: 'Bahu · lengan belakang', sorot: ['bahu', 'trisep'], fokus: 'Perut kencang, jangan melengkungkan pinggang.',
-      tahap: [['naik', 1, 1.2, 'Dorong ke atas', 'buang napas'], ['tahan', 1, 0.45, 'Tahan', ''], ['turun', 0, 1.8, 'Turunkan pelan', 'tarik napas'], ['siap', 0, 0.35, 'Setinggi telinga', '']],
+      tahap: [['naik', 1, 1.2, 'Dorong ke atas', 'buang napas'], ['tahan', 1, 0.45, 'Tahan posisi', ''], ['turun', 0, 1.8, 'Turunkan pelan', 'tarik napas'], ['siap', 0, 0.35, 'Setinggi telinga', '']],
       pose: u => dasar({ dada: -0.05, kepala: -0.03 * u, tangan: dua(() => ({ v: [campur(0.165, -0.035, u) + 0.05 * sin(PI * u), campur(0.115, 0.668, u), campur(0.075, 0.015, u)], f: 0,
         siku: lp([0.75, -1, 0.35], ATAS.siku, u), jempol: [-1, 0, -0.12] })) }) },
     curl: { nama: 'Biceps Curl', otot: 'Lengan depan', sorot: ['bisep'], fokus: 'Siku diam di samping badan. Hanya lengan bawah yang bergerak.',
@@ -130,7 +130,7 @@
       pose: u => { const a = campur(0.17, 1.52, u); return dasar({ condong: 0.05, tangan: dua(() => ({ v: [sin(a) * 0.605, -cos(a) * 0.605, campur(0.04, 0.13, u)], f: 0,
         siku: lp([0.25, 0, -1], [0, -0.35, -1], u), jempol: [0, 0.10 * u, 1] })) }); } },
     lunge: { nama: 'Reverse Lunge', otot: 'Paha · bokong · keseimbangan', sorot: ['paha'], bergantian: true, fokus: 'Langkah ke belakang, badan tetap tegak, lutut belakang mendekati lantai.',
-      tahap: [['turun', 1, 1.7, 'Langkah ke belakang', 'tarik napas'], ['tahan', 1, 0.3, 'Tahan', ''], ['naik', 0, 1.35, 'Dorong tumit depan', 'buang napas'], ['siap', 0, 0.45, 'Ganti kaki', '']],
+      tahap: [['turun', 1, 1.7, 'Langkah ke belakang', 'tarik napas'], ['tahan', 1, 0.3, 'Tahan posisi', ''], ['naik', 0, 1.35, 'Dorong tumit depan', 'buang napas'], ['siap', 0, 0.45, 'Ganti kaki', '']],
       pose: (u, info) => { const j = halus(0, 0.62, u), b = halus(0.18, 1, u), t = info.ganjil ? 1 : 0, s = t ? -1 : 1;
         return dasar({ py: 0.965 - 0.375 * b, pz: -0.30 * j, px: -0.035 * s * sin(PI * min(1, u * 1.2)), condong: 0.10 * b, kepala: 0.02,
           kaki: dua((_, i) => i === t ? { x: 0.115, y: 0.075 * sin(PI * j), z: -0.76 * j, putar: 0.12 * (1 - j), jinjit: 0.92 * halus(0.05, 0.8, u), lutut: 0.03 } : { x: 0.125, y: 0, z: 0, putar: 0.08, jinjit: 0, lutut: 0.05 }),
@@ -156,14 +156,14 @@
       tahap: [['turun', 1, 1.8, 'Pinggul ke belakang', 'tarik napas'], ['naik', 0, 1.4, 'Pinggul ke depan', 'buang napas'], ['siap', 0, 0.3, 'Berdiri tegak', '']],
       pose: u => dasar(Object.assign(engsel(0.92 * u, 0.05 * u), { kaki: kakiLebar(0.14, 0.12), tangan: dua(() => PINGGANG) })) },
     regangSamping: { nama: 'Regang Samping', otot: 'Pendinginan', sorot: ['pinggang'], tanpaBeban, bergantian: true, fokus: 'Satu tangan ke atas, condong ke samping. Jangan dipaksa.',
-      tahap: [['condong', 1, 2.0, 'Condong ke samping', 'buang napas'], ['tahan', 1, 3.2, 'Tahan', 'tarik napas'], ['kembali', 0, 1.6, 'Kembali ke tengah', '']],
+      tahap: [['condong', 1, 2.0, 'Condong ke samping', 'buang napas'], ['tahan', 1, 1.6, 'Tahan posisi', 'tarik napas'], ['tahan', 1, 1.6, 'Tahan posisi', 'buang napas'], ['kembali', 0, 1.6, 'Kembali ke tengah', 'tarik napas']],
       pose: (u, info) => { const t = info.ganjil ? 1 : 0, s = t ? 1 : -1; return dasar({ px: -0.05 * s * u, miring: 0.36 * s * -1 * u, kepala: 0.02, kaki: kakiLebar(0.20, 0.2),
         tangan: dua((_, i) => i === t ? { v: [campur(0.085, -0.13, u) + 0.42 * sin(PI * u), campur(-0.60, 0.585, u), 0.04], f: 1, siku: [1, 0.2, -0.2], jempol: [-0.6, 0, 0.8] } : Object.assign({}, PINGGANG)) }); } },
     regangBahu: { nama: 'Regang Bahu', otot: 'Pendinginan', sorot: ['bahu'], tanpaBeban, bergantian: true, fokus: 'Tarik satu lengan ke seberang dada. Bahu tetap turun.',
-      tahap: [['tarik', 1, 1.8, 'Lengan ke seberang dada', 'buang napas'], ['tahan', 1, 3.4, 'Tahan', 'tarik napas'], ['lepas', 0, 1.4, 'Lepaskan', '']],
+      tahap: [['tarik', 1, 1.8, 'Lengan ke seberang dada', 'buang napas'], ['tahan', 1, 1.7, 'Tahan posisi', 'tarik napas'], ['tahan', 1, 1.7, 'Tahan posisi', 'buang napas'], ['lepas', 0, 1.4, 'Lepaskan', 'tarik napas']],
       pose: (u, info) => { const t = info.ganjil ? 1 : 0; return dasar({ putar: (t ? 0.10 : -0.10) * u, bahu: -0.03 * u, tangan: dua((_, i) => i === t ? { v: [campur(0.085, -0.44, u), campur(-0.60, -0.07, u), campur(0.03, 0.33, u)], f: 1, siku: [0.6, -0.5, 0.6], jempol: [0, 1, 0] } : { v: [campur(0.085, -0.19, u), campur(-0.60, -0.17, u), campur(0.03, 0.34, u)], f: 1, siku: [0.8, -1, 0.1], jempol: [-0.3, 1, 0] }) }); } },
     regangKaki: { nama: 'Regang Paha Belakang', otot: 'Pendinginan', sorot: ['hamstring'], tanpaBeban, serong: 0.95, fokus: 'Condong pelan, tangan meluncur ke paha. Lutut boleh sedikit menekuk.',
-      tahap: [['turun', 1, 2.4, 'Condong pelan', 'buang napas'], ['tahan', 1, 3.6, 'Tahan', 'tarik napas'], ['naik', 0, 2.2, 'Naik perlahan', '']],
+      tahap: [['turun', 1, 2.4, 'Condong pelan', 'buang napas'], ['tahan', 1, 1.8, 'Tahan posisi', 'tarik napas'], ['tahan', 1, 1.8, 'Tahan posisi', 'buang napas'], ['naik', 0, 2.2, 'Naik perlahan', 'tarik napas']],
       pose: u => dasar(Object.assign(engsel(1.08 * u, 0.055 * u), { kaki: kakiLebar(0.13, 0.12), tangan: dua(() => ({ v: [campur(0.08, -0.02, u), -0.575, campur(0.05, 0.03, u)], f: 0, siku: [0.6, 0.1, -1], jempol: [-1, 0, 0.1] })) })) },
     napasDalam: { nama: 'Napas Dalam', otot: 'Pendinginan', sorot: [], tanpaBeban, fokus: 'Tarik napas dari hidung, buang perlahan dari mulut.',
       tahap: [['naik', 1, 3.6, 'Tarik napas', 'tarik napas'], ['tahan', 1, 0.6, 'Tahan sebentar', ''], ['turun', 0, 4.6, 'Buang perlahan', 'buang napas']],
@@ -190,5 +190,13 @@
     }
     return { u: u0, tahap: T[0], maju: 0, sisa: 0, ulangan: ke, ganjil: ke % 2 === 1, total };
   };
+  // Napas pada waktu w: tahap berurutan yang searah digabung (juga melewati batas ulangan, mis. thruster), supaya di layar selalu bergantian
+  // tarik → buang. maju/sisa dihitung untuk satu tarikan utuh. PL.napasUjung: arah napas terakhir dalam satu ulangan.
+  PL.napasFase = function (g, w) {
+    const T = g.tahap, n = T.length, f = PL.fase(g, w); let k = T.indexOf(f.tahap), lewat = f.maju * f.tahap[2], sisa = f.sisa; const arah = f.tahap[4]; if (!arah) return { arah: '', maju: f.maju, sisa };
+    for (let i = 1; i < n && T[(k - i + n) % n][4] === arah; i++) if (f.ulangan || k - i >= 0) lewat += T[(k - i + n) % n][2]; for (let i = 1; i < n && T[(k + i) % n][4] === arah; i++) sisa += T[(k + i) % n][2];
+    return { arah, maju: lewat / (lewat + sisa), sisa };
+  };
+  PL.napasUjung = g => (g.tahap.filter(x => x[4]).pop() || [])[4] || '';
   PL.vek = { tb, kr, kl, tk, sl, nm, qp };
 })();

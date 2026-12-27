@@ -26,12 +26,35 @@ Prompt untuk alat AI luar (Codex, Dreamina, gambar, Suno, ElevenLabs) judul pert
 Halaman sendiri: `judul/dumbbell/index.html`, dibuka dari galeri lewat `halaman` di `daftar.js`. **Tidak memakai mesin `js/`** kecuali
 `js/gerak.js`, karena panggungnya WebGL (bukan video) dan pelatihlah yang menentukan tempo. Bisa dibuka langsung sebagai file.
 - `permainan.js`: alur (`URUT`), set, pulau, tulisan layar, hasil. `naskah.js`: ucapan (JS, bukan JSON, supaya jalan lewat `file://`).
-  `suara.js`: ucapan, bunyi, musik. `RANCANGAN.md`: analisis gameplay, susunan, keselamatan. `prompt/`: aset yang perlu dibuat.
+  `obrolan.js`: obrolan istirahat. `suara.js`: ucapan, bunyi, musik. `RANCANGAN.md`: analisis gameplay, susunan, keselamatan. `prompt/`: aset yang perlu dibuat.
 - **Tanpa hukuman** (keputusan rancangan): pemain memegang beban, jadi tidak ada kecepatan, nyawa, atau kombo. Ulangan separuh tetap
   mengangkat pulau setengahnya; berhenti awal = pulau tetap melayang. Gerakan yang sama sekali tidak terbaca kamera setelah 4 ulangan
   pelatih → pulau mengikuti tempo pelatih, dan hasilnya tertulis "ikut tempo pelatih", bukan 0.
 - Set berakhir mengikuti pelatih (N ulangan) + tenggang ≤4 dtk. Santai: 8 ulangan, istirahat 60 dtk, ambang penuh ×0,78 (kecuali RDL,
   yang sudah rendah), Damar memperagakan versi dangkal, penutup lateral raise. Bugar: 10 ulangan, 45 dtk, penutup thruster.
+- **Yang diucapkan harus terlihat** (masukan pemilik 27-12-2026: pulaunya dulu tak terlihat, sehingga pelatih "seperti berkhayal sendiri").
+  Pulau ada di tengah, pelatih berdiri lebih renggang, siluet pulau di latar dihapus. Satu set = satu bagian pulau (`tahap`: rumput → pohon →
+  air terjun → rumah, dst.); yang belum tumbuh tampil sebagai garis cahaya, dan keterangannya ada di bawah pulau. Tiap repetisi mengirim
+  arus tenaga dari angka pemain (`PL.alir`) ke bagian yang sedang tumbuh. Ucapan `J-<pulau>-<bagian>` hanya keluar kalau bagian itu benar-benar
+  jadi; `PERAGA` memperagakan kalimat pembuka. Jangan menulis cerita tentang hal yang tidak ada di layar. Bagian yang kurang dilengkapi
+  pelatih di akhir pulau, jadi pulau selalu jadi.
+- **Hitung mundur** (`hitungMundur`): angka besar di tengah atas; contoh pelatih selalu berjumlah utuh lalu ia berhenti di posisi awal
+  (`PL.keadaan.henti`) ±3 dtk sebelum 0. Gerakan yang dimulai dengan membuang napas didahului tarik napas, sebelum contoh maupun sebelum
+  set (`PL.napasPaksa` mengatur napas pelatih saat menunggu). Gambar paru-paru di tengah bawah mengikuti napas yang sama. Jangan menulis
+  "tahan" di baris napas: "Tahan" pada gerakan berarti menahan posisi, bukan napas.
+- **Napas selalu bergantian tarik → buang** (masukan pemilik), diawali tarik dan ditutup buang di setiap set, pemanasan, dan peregangan:
+  `PL.napasFase` menggabung tahap searah yang berurutan, `hembus()` menutup gerakan yang berakhir dengan tarik napas. Setelah mengubah
+  `tahap`, periksa urutannya; menahan posisi yang lama harus diisi tarik lalu buang.
+- **Siapa bicara kepada siapa** (masukan pemilik): `ke` pada tiap baris naskah → `PL.arahBicara`: `P` wajah dan tangan ke kamera, `R` saling
+  berhadapan (nama di layar "Damar → Sekar"), `U` menunjuk pulau. Kamera mendekat pelan ke pembicara (`st.fokus`), hanya saat
+  mengobrol, tidak saat latihan. Obrolan ke rekan **harus ditutup jawaban rekannya**, lalu keduanya tertawa kecil (`PL.tawa`).
+- **Kemajuan sesi** (ide pemilik): bilah di tepi atas + "Menit 10 dari ±20", dari `rencana()` (perkiraan lama tiap bagian; angka tetap untuk
+  pemanasan dan pendinginan, jadi perbarui bila isinya berubah). Jeda tidak dihitung. `W-*` diucapkan di istirahat pertama pulau 2,
+  yang jatuh di sekitar pertengahan; kata "setengah jalan" jangan dipakai untuk separuh set.
+- **Cerita dan rincian hanya di waktu istirahat** (masukan pemilik); di pembuka, pemanasan, dan sesudah set cukup kalimat pendek.
+- Di akhir, pulau naik melewati kepala pelatih dan kamera mundur (`M.terangkat`, `pandang`) sebelum "Lihat ke atas" diucapkan.
+- **Obrolan istirahat** (`istirahat()`, `obrolan.js`): waktu istirahat diisi obrolan pendek yang dipilih dari yang paling lama tidak terdengar
+  (riwayat `jayaverse-dumbbell-obrolan`), menurut syarat (jam, hari, berdua, pulau, dst.). Sesi pertama memakai cerita `CERITA`.
 - Tidak ada isyarat silang tangan untuk jeda (tangan memegang dumbbell): Spasi, Esc, atau tombol; pindah tab = jeda. → = lewati.
 - **Pencari posisi** (permintaan pemilik 27-12-2026, meniru Pulau Naga): panel besar dengan gambar kamera di awal; selama bermain
   panelnya hanya garis badan. Semua pemain hilang ±4 dtk → permainan menunggu (`M.tahan`: `cari` → `hitung` → lanjut dari awal
@@ -42,6 +65,10 @@ Halaman sendiri: `judul/dumbbell/index.html`, dibuka dari galeri lewat `halaman`
   pemain "repetisi"/"gerakan", bukan "ulangan". Cerita pembuka bawaannya mati setelah pemain pernah tamat.
 - Suara: selama `suara: false` di `naskah.js`, dipakai suara bahasa Indonesia bawaan browser (suara "Online" milik Edge mengirim
   teks naskah, bukan data pemain, ke Microsoft); tanpa itu, teks saja. Setelah MP3 ada, ubah menjadi `true`.
+- Damar memakai suara laki-laki Edge (Ardi) yang direndahkan (`NADA`; coba nilai lain dengan `?nada=0.7`); Chrome tidak punya suara laki-laki.
+- Deteksi di sesi berdua pemilik (27-12-2026) hanya 3/dtk, 401 ms; di pengujian ±100 ms berdua dan sebabnya belum ditemukan. Menurunkan
+  piksel atau gambar/dtk **tidak** mempercepatnya (sudah diukur). `#catatan` kini mencatat lama deteksi per seperempat sesi, baterai, dan
+  berapa detik tiap pemain tidak terbaca beserta alasannya. Penghitung tetap 8/8 pada 2,4 deteksi/dtk selama titik badannya benar.
 - Hasil disimpan di `localStorage` `jayaverse-dumbbell` (60 sesi terakhir), hanya di perangkat itu.
 - Uji pemain pergi: `PL.Kamera.kosong = true`. Uji: `?otomatis&bisu&tiruan=1|2&pemain=2&laju=3&mulai=pemanasan|1|2|3|jembatan|pendinginan&hanya&n=4&tanpa`. `laju` ≤3 bila memakai
   pemain tiruan. Selesai = `#hasil` tampil; angkanya di `#catatan`. Pemain tiruan kedua sengaja bergerak 62%.

@@ -64,10 +64,11 @@
       H.jam += dt * (benih ? 0.80 : 1.0) * (1 + 0.22 * riak(t * 0.23, benih * 4 + 2)); aturTugas(g, dt);
       const f = PL.fase(g, santai && benih ? w * 0.84 + 2.3 : max(0, w + 0.11 - telat));
       if (f.ulangan !== ulangLama) { ulangLama = f.ulangan; dalam = 0.965 + 0.05 * random(); }
-      const naik = f.tahap[4].startsWith('buang'), u = f.u * (f.u > 0 && !g.rehat ? dalam * (H.dalam || 1) : 1);   // H.dalam < 1: memperagakan versi ringan
+      const arah = H.arahNapas = PL.napasPaksa != null && !g.rehat ? PL.napasPaksa : f.tahap[4];   // permainan bisa mengatur napas saat pelatih menunggu di posisi awal
+      const naik = arah.startsWith('buang'), u = f.u * (f.u > 0 && !g.rehat ? dalam * (H.dalam || 1) : 1);   // H.dalam < 1: memperagakan versi ringan
       const p = structuredClone(g.pose(u, { ganjil: f.ganjil, siklus: f.siklus, waktu: g.rehat ? H.jam : waktu }));   // salinan: pose memuat larik bersama yang tidak boleh berubah
       // napas: pegas pelan menuju penuh saat menarik, kosong saat membuang
-      const sasar = f.tahap[4].startsWith('tarik') ? 1 : naik ? 0 : H.napas;
+      const sasar = arah.startsWith('tarik') ? 1 : naik ? 0 : H.napas;
       H.vNapas += (18 * (sasar - H.napas) - 7 * H.vNapas) * dt; H.napas += H.vNapas * dt;
       const n = H.napas - 0.4;
       p.dada -= 0.085 * n; p.pinggang += 0.020 * n; p.bahu += 0.060 * n; p.kepala -= 0.05 * n; p.py += 0.007 * n;
@@ -84,6 +85,10 @@
       // --- berbicara dan menyimak
       // PL.giliran diisi permainan: 0/1 = pelatih yang sedang berbicara, -1 = tidak ada, null/undefined = contoh bergantian di prototipe
       const naskah = PL.giliran != null, giliran = naskah ? PL.giliran : g.bicara ? (f.tahap[0] === 'p' ? 0 : 1) : -1, bicara = g.bicara && giliran === benih, menyimak = g.bicara && giliran >= 0 && !bicara, maju = naskah ? 0.4 : f.maju;
+      // arah bicara (PL.arahBicara): 'P' ke pemain = badan dan wajah ke kamera, sesekali tangan terulur ke pemain; 'R' ke rekan = saling berhadapan; 'U' = menunjuk pulau
+      const ke = naskah && g.bicara ? PL.arahBicara || 'P' : ''; if (naskah && PL.nomorUcap !== H.nomor) { H.nomor = PL.nomorUcap; H.tunjuk = bicara && (ke === 'U' ? 2.6 : ke === 'P' && random() < 0.75 ? 1.5 : 0) || 0; H.tGs = 0; } H.tunjuk = max(0, (H.tunjuk || 0) - dt);
+      const tawa = PL.tawa > 0 && g.bicara ? min(1, PL.tawa * 2) * (0.6 + 0.4 * sin(t * 1.3 + benih * 2)) : 0; H.tawa = (H.tawa || 0) + (tawa - (H.tawa || 0)) * min(1, dt * 6); p.bahu += 0.05 * H.tawa * (0.5 + 0.5 * sin(t * 19 + benih)); p.kepala -= 0.10 * H.tawa; p.dada -= 0.04 * H.tawa;
+      H.atas = (H.atas || 0) + ((PL.tengadah ? 1 : 0) - (H.atas || 0)) * min(1, dt * 1.6); p.kepala -= 0.42 * H.atas; p.dada -= 0.10 * H.atas;   // menengadah melihat pulau
       H.beban += ((PL.tanpaAlat || g.bicara || g.tanpaBeban ? 0 : 1) - H.beban) * min(1, dt * 5);
       // irama suara: suku kata cepat, dipotong jeda antarfrasa; nanti bisa diganti kekuatan suara MP3
       const lafal = giliran === benih && PL.kuatSuara ? PL.kuatSuara() : giliran === benih && maju > 0.04 && maju < 0.80 ? (0.45 + 0.55 * Math.abs(sin(t * 11 + sin(t * 3.1) * 2))) * halus(-0.75, -0.35, sin(t * 2.3 + sin(t * 0.9))) : 0;
@@ -96,7 +101,8 @@
       if (g.bicara) {
         p.dada -= 0.03 * sin(maju * PI) * (bicara ? 1 : 0); p.condong += bicara ? 0.03 + 0.03 * H.tekan : 0.015;
         H.tGs -= dt; if (H.tGs <= 0) { H.tGs = 0.8 + random() * 1.1; const n = GESTUR.length - 1; H.gs = random() < 0.45 ? [floor(random() * n), 5] : random() < 0.5 ? [5, floor(random() * n)] : [0, 1].map(() => floor(random() * 3)); }
-        p.tangan.forEach((h, i) => { const s = bicara && maju < 0.86 ? GESTUR[H.gs[i]] : null; if (s) Object.assign(h, { v: [s.v[0], s.v[1] - 0.055 * H.tekan + 0.012 * sin(t * 5 + i), s.v[2] + 0.02 * H.tekan], jempol: s.j.slice(), siku: [0.55, -0.5, -0.8] });
+        p.tangan.forEach((h, i) => { if (H.tunjuk > 0 && i === (ke === 'U' ? benih : 1 - benih)) { Object.assign(h, ke === 'U' ? { v: [0.50, 0.06 + 0.02 * sin(t * 3), -0.04], jempol: [0, 1, 0.3], siku: [0.3, -1, -0.2] } : { v: [0.02, -0.03 - 0.03 * H.tekan, 0.54], jempol: [0.5, 0.8, 0], siku: [0.5, -1, -0.2] }); return; }
+          const s = bicara && maju < 0.86 ? GESTUR[H.gs[i]] : null; if (s) Object.assign(h, { v: [s.v[0], s.v[1] - 0.055 * H.tekan + 0.012 * sin(t * 5 + i), s.v[2] + 0.02 * H.tekan], jempol: s.j.slice(), siku: [0.55, -0.5, -0.8] });
           else if (menyimak) Object.assign(h, { v: [-0.105, -0.40, 0.20 + i * 0.02], jempol: [-0.2, 0.9, 0.3], siku: [0.8, -0.2, -0.7] }); });
       }
       // pengingat kecil: pelatih mengangguk memberi semangat setelah satu ulangan selesai; tidak selalu, dan jarang berbarengan
@@ -116,9 +122,9 @@
       }
       H.x.kaki.forEach(k => { k.y = max(0, k.y); });
       // arah pandang: ke pemain, sesekali ke rekan; pendengar lebih sering menatap yang bicara. Leher selalu lebih lembut dari mata
-      const keRekan = menyimak ? 0.62 + 0.10 * sin(t * 0.7) : bicara ? 0.55 * halus(0.55, 0.8, sin(t * 0.8 + 1)) : tg && tg.id === 'lirik' ? et * jepit(1.45 - Math.abs(H.hadap), 0.3, 0.95) * (santai ? 1 : 0.75) : tg && tg.id === 'beban' ? 0.22 * et * (tg.sisi === benih ? 1 : -1) : 0;
+      const keRekan = ke === 'P' ? (bicara ? 0.06 : giliran >= 0 ? 0.50 * halus(-0.5, 0.1, sin(t * 0.55 + 1)) : 0.05) : ke === 'R' ? 0.55 : ke === 'U' ? (bicara && H.tunjuk > 0.9 ? 0.75 : bicara ? 0.06 : 0.55) : menyimak ? 0.62 + 0.10 * sin(t * 0.7) : bicara ? 0.55 * halus(0.55, 0.8, sin(t * 0.8 + 1)) : tg && tg.id === 'lirik' ? et * jepit(1.45 - Math.abs(H.hadap), 0.3, 0.95) * (santai ? 1 : 0.75) : tg && tg.id === 'beban' ? 0.22 * et * (tg.sisi === benih ? 1 : -1) : 0;
       H.tengok += ((0.10 * riak(t * 0.5, benih + 7) + keRekan) - H.tengok) * min(1, dt * 4.5);
-      H.leng += ((menyimak ? 0.13 * sin(t * 0.45 + 1) : bicara ? 0.12 * riak(t * 1.6, 3) : lengTugas + 0.04 * riak(t * 0.7, benih)) - H.leng) * min(1, dt * 4);
+      H.leng += ((ke === 'P' && bicara ? 0.05 * riak(t * 1.2, 3) : menyimak ? 0.13 * sin(t * 0.45 + 1) : bicara ? 0.12 * riak(t * 1.6, 3) : lengTugas + 0.04 * riak(t * 0.7, benih)) - H.leng) * min(1, dt * 4);
       H.tenaga += ((g.rehat ? 0 : naik ? 1 : 0.35 + 0.4 * Math.abs(u)) - H.tenaga) * min(1, dt * 6);
       H.u = u; H.buang = naik; H.fase = f; return f;
     };

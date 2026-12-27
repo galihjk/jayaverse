@@ -12,7 +12,8 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 const folderSuara = f => { const p = path.resolve(f).replace(/\\/g, '/'); const m = p.match(/judul\/([^/]+)\/naskah\.js(?:on)?$/); return m ? `judul/${m[1]}/suara/` : 'aset/suara/'; };
 const tokoh = {}, baris = [], judul = [];
 for (const f of sumber) {
-  const isi = fs.readFileSync(f, 'utf8'), n = JSON.parse(f.endsWith('.js') ? isi.slice(isi.indexOf('window.NASKAH = ') + 16).replace(/;\s*$/, '') : isi);
+  // naskah.js dijalankan bersama obrolan.js di folder yang sama (kalau ada), karena obrolan menambah barisnya sendiri
+  const isi = fs.readFileSync(f, 'utf8'), n = f.endsWith('.js') ? (() => { const w = { window: {} }, o = path.join(path.dirname(f), 'obrolan.js'); require('vm').runInNewContext(isi + '\n' + (fs.existsSync(o) ? fs.readFileSync(o, 'utf8') : ''), w); return w.window.NASKAH; })() : JSON.parse(isi);
   Object.assign(tokoh, n.tokoh); judul.push(n.judul);
   for (const b of n.baris) baris.push({ ...b, folder: folderSuara(f) });
 }

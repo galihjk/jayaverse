@@ -1,14 +1,15 @@
 # Aset "Mengangkat Langit" — suara, musik, sampul
 
-Status 27-12-2026: **musik dan sampul sudah jadi dan terpasang.** Yang belum: suara (bagian 1), dari naskah versi 2 hasil revisi pemilik.
+Status 27-12-2026: **musik dan sampul sudah jadi dan terpasang.** Suara (bagian 1) **belum
+perlu**: pemilik menilai suara browser sementara sudah cukup. Rekam hanya kalau mau, dari naskah versi 3.
 
 ## 1. Suara (ElevenLabs)
-Buka `daftar-rekam.html` di folder ini dengan browser: 105 baris, dikelompokkan per tokoh, dengan tombol salin dan centang selesai.
+Buka `daftar-rekam.html` di folder ini dengan browser: 310 baris (180 di antaranya obrolan istirahat `O-…`, boleh menyusul), dikelompokkan per tokoh, dengan tombol salin dan centang selesai.
 
 | Kode | Tokoh | Baris | Voice Design |
 |---|---|---|---|
-| S | Sekar | 55 | `An Indonesian woman in her early thirties, calm and grounded like an experienced yoga and strength coach. Warm, low-medium pitch, unhurried, gentle authority, dry subtle humor, clear Indonesian pronunciation, close microphone, no background noise` |
-| D | Damar | 49 | `An Indonesian man in his late twenties, warm and upbeat strength coach, friendly big-brother energy, laughs at himself, medium-deep voice, encouraging but never shouting, clear Indonesian pronunciation, close microphone, no background noise` |
+| S | Sekar | 158 | `An Indonesian woman in her early thirties, calm and grounded like an experienced yoga and strength coach. Warm, low-medium pitch, unhurried, gentle authority, dry subtle humor, clear Indonesian pronunciation, close microphone, no background noise` |
+| D | Damar | 151 | `An Indonesian man in his late twenties, warm and upbeat strength coach, friendly big-brother energy, laughs at himself, deep masculine chest voice, solid and confident, encouraging but never shouting, clear Indonesian pronunciation, close microphone, no background noise` |
 | A | Kak Anti | 1 | Suara Kak Anti yang sudah tersimpan dari Pulau Naga |
 
 - Model **Eleven v3**, stability ±45%. Baris yang sangat pendek (`T-…`, `G-…`) boleh memakai Multilingual v2 kalau v3 melantur.
@@ -26,10 +27,61 @@ Semua a cappella, sama seperti Pulau Naga. Buat 2–4 versi, pilih yang benar-be
 Title: "Laut Awan". Calm ambient a cappella, vocals only, no instruments at all. Soft humming adult choir, long airy "ooh" and "mmm" harmonies, slow breathing feel, no beatbox. Wordless, no lyrics. Peaceful, spacious, golden sunset mood, 70 BPM.
 ```
 
-### `latihan.mp3` — selama mengangkat pulau
+### `latihan.mp3` — selama mengangkat pulau (sudah jadi, 27-12-2026)
+Versi 1 (88 BPM) terlalu mirip pendinginan; prompt versi 2 (120 BPM) terlalu nge-beat. Ini versi tengahnya, dibuat panjang.
+Hasil yang dipakai: 2 menit 57, terukur 100 BPM.
+Pakai **mode Custom**: susunan di kotak Lyrics itulah yang memanjangkan lagunya. Title: `Mengangkat Langit`. Target 4 menit ke atas.
+
+Style of Music:
 ```
-Title: "Mengangkat Langit". Steady cinematic a cappella groove, vocals only, no instruments at all. Deep bass voices, restrained beatbox, slow finger snaps, rising layered "oh-oh" harmonies. Wordless, no lyrics. Strong, focused, unhurried, for adults, never frantic, 88 BPM.
+a cappella, vocals only, no instruments, mid-tempo workout groove, 102 BPM, warm steady beatbox kick and soft snare, finger snaps, light claps, smooth walking vocal bass, layered wordless group harmonies, confident, uplifting, relaxed head-nod feel, even energy throughout, long extended version
 ```
+Lyrics:
+```
+[Intro: beatbox and vocal bass groove, in tempo]
+Bom ba-du, tik-a bom, ba-du tik-a
+
+[Verse 1: low male voices]
+Na-ro-wi, sa-lu-ma-ne
+Ta-ro-wi, ka-lu-ma-ye
+
+[Chorus: full group, warm]
+Lu-ma-ya, so-la-re-ya
+Lu-ma-ya, ta-ri-so-la
+
+[Groove Break: beatbox, snaps, vocal bass]
+Bom ba-du, tik-a bom, ba-du tik-a
+
+[Verse 2: female voices lead]
+Mi-ra-lo, wa-ne-su-ra
+Ti-ra-lo, ya-ne-mu-ra
+
+[Chorus: full group, warm]
+Lu-ma-ya, so-la-re-ya
+Lu-ma-ya, ta-ri-so-la
+
+[Bridge: call and response, same tempo]
+Sa-wi-ro (sa-wi-ro)
+Lu-ne-ka (lu-ne-ka)
+
+[Groove Break: beatbox, claps, vocal bass]
+Bom ba-du, tik-a bom, ba-du tik-a
+
+[Verse 3: all voices]
+Na-ro-wi, wa-ne-su-ra
+Ta-ro-wi, ya-ne-mu-ra
+
+[Chorus: full group, warm]
+Lu-ma-ya, so-la-re-ya
+Lu-ma-ya, ta-ri-so-la
+
+[Outro: same groove as the intro, no slowing down]
+Bom ba-du, tik-a bom, ba-du tik-a
+```
+Suku katanya karangan tanpa arti. Versi "oh-oh, hey" ditolak Suno ("lyrics contain copyrighted material"). Kalau ini pun
+ditolak, hapus semua baris nyanyian dan sisakan baris dalam kurung siku saja.
+
+Masih pendek? Pakai **Extend** dari beberapa detik sebelum lagunya berakhir, lalu gabungkan (Get Whole Song).
 
 ### `penutup.mp3` — layar hasil
 ```
