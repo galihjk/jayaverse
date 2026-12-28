@@ -107,7 +107,7 @@ Halaman sendiri: `judul/dumbbell/index.html`, dibuka dari galeri lewat `halaman`
 - Obrolan "tumben" memakai `hening: 4` di `obrolan.js`: keduanya diam ±4 detik dulu (Damar mengatur napas, Sekar melirik), supaya tegurannya masuk akal. Diambil dari waktu istirahat.
 - **Rekaman ElevenLabs dibuat sebagai percakapan panjang** lalu dipotong per kalimat. `uji/naskah-rekam.cjs` menyusun baris yang belum direkam menjadi
   `prompt/naskah-rekam.html`. Cara potong: `silencedetect` (−38 dB, 0,12 dtk) + transkripsi lokal (filter `whisper` ffmpeg, model ggml-small) untuk mencocokkan
-  kalimat; volume −17 LUFS (setara Kak Anti), mono 96 kbps. Baris yang sudah ada diberi `"rekaman":"suara/"`, jadi boleh dicicil.
+  kalimat; volume −17 LUFS (setara Kak Anti), mono 96 kbps. Baris yang sudah ada diberi `"rekaman":"suara/"`, jadi boleh dicicil. Untuk obrolan: `rekaman: true` per obrolan di `obrolan.js`, hanya kalau semua kalimatnya sudah ada; kalau kalimatnya diubah, buang tandanya dan hapus MP3-nya. ElevenLabs menerima paling banyak 50 baris sekali buat.
 - Sementara belum direkam, Damar memakai suara laki-laki Edge (Ardi) yang direndahkan (`NADA`; coba nilai lain dengan `?nada=0.7`); Chrome tidak punya suara laki-laki.
 - Deteksi di sesi berdua pemilik (27-12-2026) hanya 3/dtk, 401 ms; di pengujian ±100 ms berdua dan sebabnya belum ditemukan. Menurunkan
   piksel atau gambar/dtk **tidak** mempercepatnya (sudah diukur). `#catatan` kini mencatat lama deteksi per seperempat sesi, baterai, dan

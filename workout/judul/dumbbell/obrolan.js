@@ -6,25 +6,26 @@
 // syarat (boleh kosong, semua harus terpenuhi): pagi siang sore malam, jumat senin akhirpekan, berdua sendiri, pertama lagi lama kemarin,
 // penuh (set barusan genap), pulau1 pulau2 pulau3 (hanya di pulau itu), usai-<gerakan> (gerakan itu termasuk dua set terakhir),
 // hening (detik) = keduanya diam dulu selama itu sebelum kalimat pertama; diambil dari waktu istirahat, tidak menambah durasi.
+// rekaman: true = semua kalimatnya sudah ada di suara/O-<id>-<nomor>.mp3. Kalau kalimatnya diubah, buang tandanya sampai direkam ulang.
 // awal sesi2 sesi3 (sedang di pulau pertama / kedua / ketiga), kristal (kristalnya sudah tumbuh). Batasan: tanpa sindiran soal bentuk badan, tanpa janji hasil,
 // tanpa mengaku tahu hal yang tidak dibaca kamera.
 (function () {
   const N = window.NASKAH;
   N.obrolan = [
     // ---------- Bebas: boleh muncul kapan saja (8) ----------
-    { id: 'tumben', hening: 4, ke: 'RRR', isi: [['S', 'Tumben diem, Mar.'], ['D', 'Lagi ngatur napas.'], ['S', 'Oh. Kirain kenapa.']] },
-    { id: 'favorit', ke: 'PRRRR', isi: [['S', 'Minum dulu, ya.'], ['D', 'Siap! Ngomong-ngomong, kamu tau nggak gerakan favoritku?'], ['S', 'Gerakan minum?'], ['D', 'Kok tau?'], ['S', 'Dasar.']] },
-    { id: 'tangga', ke: 'RRRR', isi: [['D', 'Eh, kemarin aku naik tangga, lho. Nggak pakai lift.'], ['S', 'Wih! Kantormu kan di lantai empat. Olahraga?'], ['D', 'Iya, tapi naik tangganya cuma satu lantai. Sisanya naik lift.'], ['S', 'Yah, nggak jadi takjub, deh.']] },
-    { id: 'galon', ke: 'RRRRRR', isi: [['S', 'Oh iya, Mar. Galon di rumah udah diganti?'], ['D', 'Udah.'], ['S', 'Sama kamu?'], ['D', 'Sama mas-mas yang nganter.'], ['S', 'Ya ampun.'], ['D', 'Dia yang nawarin, kok!']] },
-    { id: 'kursi', ke: 'PRRP', isi: [['D', 'Eh, kalau besok badannya sakit, jangan salahin aku, ya.'], ['S', 'Pegal, Mar. Bukan sakit.'], ['D', 'Oh iya, pegal.'], ['S', 'Pegal sedikit itu wajar, nanti juga hilang. Kalau sampai sakit, istirahat dulu, ya.']] },
-    { id: 'gorengan', ke: 'RRRRRR', isi: [['D', 'Habis ini aku mau beli gorengan, ah.'], ['S', 'Jangan kebanyakan, lho.'], ['D', 'Satu aja, kok.'], ['S', 'Kemarin juga bilangnya satu.'], ['D', 'Satu kantong.'], ['S', 'Ya udah, bagi, ya.']] },
-    { id: 'lemari', ke: 'RRRRRR', isi: [['D', 'Oh iya, kemarin aku bantu ibuku geser lemari.'], ['S', 'Berat?'], ['D', 'Lumayan. Mana digesernya tiga kali.'], ['S', 'Baguslah, melatih otot sekaligus berbakti.'], ['D', 'Tapi ujung-ujungnya balik ke tempat semula.'], ['S', 'Lah.']] },
-    { id: 'dumbbell', ke: 'RRRRR', isi: [['D', 'Eh, dumbbell itu artinya apa, sih?'], ['S', 'Kalau diterjemahin, lonceng bisu.'], ['D', 'Hah? Kok lonceng?'], ['S', 'Dulu ada alat latihan yang ditarik kayak lonceng, tapi nggak bunyi.'], ['D', 'Oh, gitu. Baru tahu aku.']] },
+    { id: 'tumben', rekaman: true, hening: 4, ke: 'RRR', isi: [['S', 'Tumben diem, Mar.'], ['D', 'Lagi ngatur napas.'], ['S', 'Oh. Kirain kenapa.']] },
+    { id: 'favorit', rekaman: true, ke: 'PRRRR', isi: [['S', 'Minum dulu, ya.'], ['D', 'Siap! Ngomong-ngomong, kamu tau nggak gerakan favoritku?'], ['S', 'Gerakan minum?'], ['D', 'Kok tau?'], ['S', 'Dasar.']] },
+    { id: 'tangga', rekaman: true, ke: 'RRRR', isi: [['D', 'Eh, kemarin aku naik tangga, lho. Nggak pakai lift.'], ['S', 'Wih! Kantormu kan di lantai empat. Olahraga?'], ['D', 'Iya, tapi naik tangganya cuma satu lantai. Sisanya naik lift.'], ['S', 'Yah, nggak jadi takjub, deh.']] },
+    { id: 'galon', rekaman: true, ke: 'RRRRRR', isi: [['S', 'Oh iya, Mar. Galon di rumah udah diganti?'], ['D', 'Udah.'], ['S', 'Sama kamu?'], ['D', 'Sama mas-mas yang nganter.'], ['S', 'Ya ampun.'], ['D', 'Dia yang nawarin, kok!']] },
+    { id: 'kursi', rekaman: true, ke: 'PRRP', isi: [['D', 'Eh, kalau besok badannya sakit, jangan salahin aku, ya.'], ['S', 'Pegal, Mar. Bukan sakit.'], ['D', 'Oh iya, pegal.'], ['S', 'Pegal sedikit itu wajar, nanti juga hilang. Kalau sampai sakit, istirahat dulu, ya.']] },
+    { id: 'gorengan', rekaman: true, ke: 'RRRRRR', isi: [['D', 'Habis ini aku mau beli gorengan, ah.'], ['S', 'Jangan kebanyakan, lho.'], ['D', 'Satu aja, kok.'], ['S', 'Kemarin juga bilangnya satu.'], ['D', 'Satu kantong.'], ['S', 'Ya udah, bagi, ya.']] },
+    { id: 'lemari', rekaman: true, ke: 'RRRRRR', isi: [['D', 'Oh iya, kemarin aku bantu ibuku geser lemari.'], ['S', 'Berat?'], ['D', 'Lumayan. Mana digesernya tiga kali.'], ['S', 'Baguslah, melatih otot sekaligus berbakti.'], ['D', 'Tapi ujung-ujungnya balik ke tempat semula.'], ['S', 'Lah.']] },
+    { id: 'dumbbell', rekaman: true, ke: 'RRRRR', isi: [['D', 'Eh, dumbbell itu artinya apa, sih?'], ['S', 'Kalau diterjemahin, lonceng bisu.'], ['D', 'Hah? Kok lonceng?'], ['S', 'Dulu ada alat latihan yang ditarik kayak lonceng, tapi nggak bunyi.'], ['D', 'Oh, gitu. Baru tahu aku.']] },
     // ---------- Mengajak pemain menjawab. Angka di belakang kalimat = jeda menunggu jawaban (dtk). Tanggapannya harus cocok untuk jawaban apa pun (6) ----------
-    { id: 'tanya-kabar', syarat: 'awal', ke: 'PPP', isi: [['S', 'Oh iya, gimana kabarmu hari ini?', 3], ['S', 'Terima kasih, ya, sudah menyempatkan latihan.'], ['D', 'Iya, senang kamu datang.']] },
-    { id: 'tanya-makan', ke: 'PPR', isi: [['D', 'Eh, habis ini kamu mau makan apa?', 3], ['D', 'Wah, aku jadi lapar.'], ['S', 'Kamu kapan nggak laparnya?']] },
-    { id: 'tanya-berat', syarat: 'sesi3', ke: 'PRR', isi: [['S', 'Dari tadi, gerakan mana yang paling berat menurutmu?', 3], ['D', 'Kalau aku, semuanya.'], ['S', 'Jujur banget.']] },
-    { id: 'tanya-hewan', ke: 'PPRRR', isi: [['D', 'Tebak-tebakan, nih. Kuda apa yang diam aja di tempat?', 3.5], ['D', 'Kuda-kuda!'], ['S', 'Ya ampun, Mar.'], ['D', 'Lucu, kan?'], ['S', 'Nggak tau, ah. Mending minum aja.']] },
+    { id: 'tanya-kabar', rekaman: true, syarat: 'awal', ke: 'PPP', isi: [['S', 'Oh iya, gimana kabarmu hari ini?', 3], ['S', 'Terima kasih, ya, sudah menyempatkan latihan.'], ['D', 'Iya, senang kamu datang.']] },
+    { id: 'tanya-makan', rekaman: true, ke: 'PPR', isi: [['D', 'Eh, habis ini kamu mau makan apa?', 3], ['D', 'Wah, aku jadi lapar.'], ['S', 'Kamu kapan nggak laparnya?']] },
+    { id: 'tanya-berat', rekaman: true, syarat: 'sesi3', ke: 'PRR', isi: [['S', 'Dari tadi, gerakan mana yang paling berat menurutmu?', 3], ['D', 'Kalau aku, semuanya.'], ['S', 'Jujur banget.']] },
+    { id: 'tanya-hewan', rekaman: true, ke: 'PPRRR', isi: [['D', 'Tebak-tebakan, nih. Kuda apa yang diam aja di tempat?', 3.5], ['D', 'Kuda-kuda!'], ['S', 'Ya ampun, Mar.'], ['D', 'Lucu, kan?'], ['S', 'Nggak tau, ah. Mending minum aja.']] },
     { id: 'tanya-naik', ke: 'PPRRRR', isi: [['S', 'Coba tebak, apa yang naik terus, nggak pernah turun?', 3.5], ['S', 'Umur.'], ['D', 'Oh, kirain harga cabai.'], ['S', 'Itu kadang turun, Mar.'], ['D', 'Kapan?'], ['S', 'Kapan-kapan.']] },
     { id: 'tanya-galon', ke: 'PPR', isi: [['D', 'Eh, kamu bisa ganti galon sendiri, nggak?', 3], ['D', 'Kalau aku sih, takut tumpah.'], ['S', 'Akhirnya ngaku juga.']] },
     // ---------- Gerakan yang baru saja dilakukan: kepakai buat apa sehari-hari (…-guna) dan asal namanya (…-nama) (6) ----------
@@ -57,5 +58,5 @@
     { id: 'pulau-f', syarat: 'pulau3', ke: 'UP', isi: [['S', 'Lihat garis tipis itu? Nanti di situ menaranya.'], ['D', 'Wih, tinggi juga, ya.']] }
   ];
   // tiap kalimat menjadi satu baris naskah: O-<id>-<nomor>
-  N.obrolan.forEach(o => { o.baris = o.isi.map(([tokoh, teks, jeda], i) => { const id = `O-${o.id}-${i + 1}`; N.baris.push({ id, bagian: 'obrolan istirahat', tokoh, teks, rasa: o.ke[i] === 'R' ? 'mengobrol dengan rekan' : 'mengobrol dengan pemain', ke: o.ke[i], jeda }); return id; }); });
+  N.obrolan.forEach(o => { o.baris = o.isi.map(([tokoh, teks, jeda], i) => { const id = `O-${o.id}-${i + 1}`; N.baris.push({ id, bagian: 'obrolan istirahat', tokoh, teks, rasa: o.ke[i] === 'R' ? 'mengobrol dengan rekan' : 'mengobrol dengan pemain', ke: o.ke[i], jeda, rekaman: o.rekaman ? 'suara/' : undefined }); return id; }); });
 })();

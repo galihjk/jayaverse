@@ -1,16 +1,17 @@
 // naskah-rekam.cjs — susun baris yang BELUM direkam menjadi beberapa percakapan panjang untuk ElevenLabs (Text to Dialogue), ≤2.000 karakter sekali buat.
+// Kalimat yang MP3-nya sudah ada di suara/ dilewati; kalau kalimatnya diubah, hapus MP3-nya supaya muncul lagi.
 // Pakai: node workout/uji/naskah-rekam.cjs   → judul/dumbbell/prompt/naskah-rekam.html. Jalankan lagi setelah naskah berubah atau rekaman terpasang.
-const fs = require('fs'), path = require('path'), vm = require('vm'), D = path.join(__dirname, '../judul/dumbbell'), BATAS = 1700;
+const fs = require('fs'), path = require('path'), vm = require('vm'), D = path.join(__dirname, '../judul/dumbbell'), BATAS = 1700, BARIS = 50;   // ElevenLabs menolak baris ke-51 (temuan pemilik 28-12-2026)
 const w = {}; w.window = w; vm.createContext(w); for (const f of ['naskah.js', 'obrolan.js', 'gestur.js']) vm.runInContext(fs.readFileSync(path.join(D, f), 'utf8'), w); const { NASKAH: N, PL } = w;
 // petunjuk nada: dari kata pada `rasa`, atau dari gesturnya (obrolan). Sengaja jarang, supaya suaranya tidak berlebihan.
 const RASA = [[/mengembuskan napas/, 'sighs'], [/meledek|datar|menangkap basah/, 'deadpan'], [/pede/, 'confident'], [/ragu|bingung/, 'hesitant'], [/pasrah/, 'sighs'], [/kagum|spontan/, 'amazed'], [/iseng|bercanda|geli/, 'playful'], [/semangat|ceria|antusias/, 'cheerful'], [/lembut|tenang|hangat|perhatian/, 'warm']];
 const GEST = { jago: 'confident', garuk: 'sheepish', lipat: 'deadpan', pinggang: 'deadpan', dahi: 'exasperated', kaget: 'surprised', pasrah: 'sighs', geleng: 'playful', kekeh: 'chuckles', syukur: 'warm' };
 const nada = b => { if (b.ucap) return b.ucap; if (/^\[/.test(b.teks)) return b.teks; const g = (PL.GESTUR[b.id] || '').split('/')[0].split('>')[0], r = RASA.find(x => x[0].test(b.rasa || '')), t = /^O-/.test(b.id) ? GEST[g] : r && r[1]; return (t ? `[${t}] ` : '') + b.teks; };
-const perlu = N.baris.filter(b => !b.rekaman), kel = new Map(), kunci = b => { const o = /^O-(.+)-\d+$/.exec(b.id), c = /^(C\d)-/.exec(b.id); return o ? 'Obrolan ' + o[1] : c ? 'Cerita ' + c[1] : b.bagian; };
+const perlu = N.baris.filter(b => !b.rekaman && !fs.existsSync(path.join(D, 'suara', b.id + '.mp3'))), kel = new Map(), kunci = b => { const o = /^O-(.+)-\d+$/.exec(b.id), c = /^(C\d)-/.exec(b.id); return o ? 'Obrolan ' + o[1] : c ? 'Cerita ' + c[1] : b.bagian; };
 for (const b of perlu) { const k = kunci(b); if (!kel.has(k)) kel.set(k, []); kel.get(k).push(b); }
 // kalimat lepas (petunjuk, semangat, …) diselang-seling Sekar–Damar: pergantian suara membuat jedanya jelas, sehingga mudah dipotong
 const LEPAS = /^(mulai gerakan|petunjuk|semangat|menyesuaikan|pulau tumbuh|istirahat|tengah sesi|buka)/; for (const [k, v] of kel) if (LEPAS.test(k)) { const s = v.filter(b => b.tokoh === 'S'), d = v.filter(b => b.tokoh === 'D'), h = []; while (s.length || d.length) { if (s.length) h.push(s.shift()); if (d.length) h.push(d.shift()); } kel.set(k, h); }
-const rekaman = []; let kini = null; for (const [k, v] of kel) { const p = v.reduce((a, b) => a + nada(b).length, 0); if (!kini || kini.p + p > BATAS) rekaman.push(kini = { p: 0, bagian: [] }); kini.p += p; kini.bagian.push([k, v]); }
+const rekaman = []; let kini = null; for (const [k, v] of kel) { const p = v.reduce((a, b) => a + nada(b).length, 0); if (!kini || kini.p + p > BATAS || kini.n + v.length > BARIS) rekaman.push(kini = { p: 0, n: 0, bagian: [] }); kini.p += p; kini.n += v.length; kini.bagian.push([k, v]); }
 if (N.tawa && !N.tawa.ada) rekaman.push({ p: N.tawa.klip.reduce((a, b) => a + b.teks.length, 0), bagian: [['Ketawa (dipakai berulang)', N.tawa.klip.slice().sort((a, b) => a.id.slice(-1) - b.id.slice(-1) || (a.tokoh < b.tokoh ? 1 : -1))]] });
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), no = i => String(i + 1).padStart(2, '0');
 const html = `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Naskah rekam ElevenLabs</title><!-- Dibuat oleh uji/naskah-rekam.cjs; jangan diedit langsung. -->
