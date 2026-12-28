@@ -6,7 +6,7 @@
 // `laguBersama` = lagu yang memakai file dari aset/musik/ (layar hasil memakai lagu tema galeri, yang biasanya sudah terunduh).
 // `ucap` = teks untuk rekaman/suara bila berbeda dari subtitle: seruan seperti "Fyuh" dibaca sebagai kata, jadi diganti petunjuk [sighs].
 // `tawa` = klip ketawa yang dipakai berulang, tanpa subtitle, hanya di penutup obrolan (tidak setiap obrolan). `ada` = true setelah keenam MP3 ada di suara/.
-window.NASKAH = {"judul":"Mengangkat Langit", "versi":7, "tokoh":{"S":"Sekar", "D":"Damar", "A":"Kak Anti"}, "suara":false, "tawa":{"ada":false, "klip":[
+window.NASKAH = {"judul":"Mengangkat Langit", "versi":7, "tokoh":{"S":"Sekar", "D":"Damar", "A":"Kak Anti"}, "suara":false, "tawa":{"ada":true, "klip":[
   {"id":"TAWA-S-1","tokoh":"S","jenis":"kekeh","teks":"[chuckles softly] Hihi.","rasa":"terkekeh kecil, ditahan"},
   {"id":"TAWA-S-2","tokoh":"S","jenis":"kekeh","teks":"[giggles] Hehe.","rasa":"geli, singkat"},
   {"id":"TAWA-S-3","tokoh":"S","jenis":"tawa","teks":"[laughs warmly] Hahaha.","rasa":"tertawa lepas, hangat"},

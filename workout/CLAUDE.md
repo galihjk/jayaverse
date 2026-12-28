@@ -52,7 +52,7 @@ Halaman sendiri: `judul/dumbbell/index.html`, dibuka dari galeri lewat `halaman`
 - **Masuk dan keluar obrolan dibuat pelan** (usul pemilik 28-12-2026): pegas dilunakkan saat berpindah antara sikap istirahat dan gestur (`lunak`), badan
   berputar dengan awalan pelan (`t.vh` di `roh.js`), dan pendengar baru menghadap sesudah rekannya mulai bicara (`PL.telatDengar`, hanya di kalimat pembuka).
 - **Suara ketawa** (keputusan pemilik 28-12-2026): 6 klip dipakai berulang (`tawa` di `naskah.js`, `S.tawa`), hanya di penutup obrolan dan tidak setiap
-  obrolan. Ketawa saat mendengar cukup gestur, supaya tidak mengganggu yang bicara. Tanpa subtitle. Belum direkam (`tawa.ada: false`).
+  obrolan. Ketawa saat mendengar cukup gestur, supaya tidak mengganggu yang bicara. Tanpa subtitle. Sudah direkam 28-12-2026 (`tawa.ada: true`).
 - Membaca naskah urut percakapan beserta gestur dan ketawanya: `judul/dumbbell/prompt/naskah-baca.html`.
 - Saat pelatih menunggu jawaban pemain **tidak ada kotak "Giliranmu"**, cukup jeda kosong dan kedua pelatih menyimak (keputusan pemilik).
 - **P1 selalu sisi kiri, P2 selalu sisi kanan** (keputusan pemilik; berlaku juga di Pulau Naga, di `js/gerak.js`). Pemain boleh bertukar tempat dan angkanya
@@ -108,6 +108,12 @@ Halaman sendiri: `judul/dumbbell/index.html`, dibuka dari galeri lewat `halaman`
 - **Rekaman ElevenLabs dibuat sebagai percakapan panjang** lalu dipotong per kalimat. `uji/naskah-rekam.cjs` menyusun baris yang belum direkam menjadi
   `prompt/naskah-rekam.html`. Cara potong: `silencedetect` (−38 dB, 0,12 dtk) + transkripsi lokal (filter `whisper` ffmpeg, model ggml-small) untuk mencocokkan
   kalimat; volume −17 LUFS (setara Kak Anti), mono 96 kbps. Baris yang sudah ada diberi `"rekaman":"suara/"`, jadi boleh dicicil. Untuk obrolan: `rekaman: true` per obrolan di `obrolan.js`, hanya kalau semua kalimatnya sudah ada; kalau kalimatnya diubah, buang tandanya dan hapus MP3-nya. ElevenLabs menerima paling banyak 50 baris sekali buat.
+- Tombol "Salin untuk ElevenLabs" di halaman naskah rekam menyalin HTML `<div data-voiceid>` per ucapan, supaya tokohnya ikut tertempel. Kode suara dikenali dari hasil
+  salin pemilik (kotak biru), disimpan di browser saja, tidak ditulis di repo.
+- **Suara kedua, ditandai** (keputusan pemilik 28-12-2026, karena kredit habis): 12 obrolan terakhir direkam dengan Voice Design baru, disimpan di `suara-baru/` dengan
+  `rekaman: 'baru'`. Diganti suara lama bulan depan, atau dibiarkan kalau pemilik merasa sudah mirip. Daftar ulangnya: `naskah-rekam.cjs ulang`.
+- **Rekam ulang Januari 2027** (kredit ElevenLabs baru, suara lama): `O-g-lunge-nama-1` dan `O-gemetar-2`, karena "lunge" terbaca "lunja"/"lunye"; tulis "lanj" di teks rekamannya,
+  subtitle tetap "lunge".
 - Sementara belum direkam, Damar memakai suara laki-laki Edge (Ardi) yang direndahkan (`NADA`; coba nilai lain dengan `?nada=0.7`); Chrome tidak punya suara laki-laki.
 - Deteksi di sesi berdua pemilik (27-12-2026) hanya 3/dtk, 401 ms; di pengujian ±100 ms berdua dan sebabnya belum ditemukan. Menurunkan
   piksel atau gambar/dtk **tidak** mempercepatnya (sudah diukur). `#catatan` kini mencatat lama deteksi per seperempat sesi, baterai, dan
