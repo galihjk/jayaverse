@@ -86,11 +86,12 @@
       if (tg && tg.id === 'regang') { p.dada -= 0.13 * et; p.pinggang -= 0.04 * et; p.kepala -= 0.05 * et; p.tangan.forEach(h => { h.v[2] -= 0.15 * et; h.v[0] += 0.05 * et; }); }
       // --- berbicara dan menyimak
       // PL.giliran diisi permainan: 0/1 = pelatih yang sedang berbicara, -1 = tidak ada, null/undefined = contoh bergantian di prototipe
-      const naskah = PL.giliran != null, giliran = naskah ? PL.giliran : g.bicara ? (f.tahap[0] === 'p' ? 0 : 1) : -1, bicara = g.bicara && giliran === benih, menyimak = g.bicara && giliran >= 0 && !bicara, maju = naskah ? 0.4 : f.maju;
+      const naskah = PL.giliran != null, giliran = naskah ? PL.giliran : g.bicara ? (f.tahap[0] === 'p' ? 0 : 1) : -1, bicara = g.bicara && giliran === benih, belum = g.bicara && giliran >= 0 && !bicara && PL.telatDengar > 0, menyimak = g.bicara && giliran >= 0 && !bicara && !belum,   // belum = rekannya baru mulai bicara, ia belum menoleh
+         maju = naskah ? 0.4 : f.maju;
       // arah bicara (PL.arahBicara): 'P' ke pemain = badan dan wajah ke kamera, sesekali tangan terulur ke pemain; 'R' ke rekan = saling berhadapan; 'U' = menunjuk pulau
       const ke = naskah && g.bicara ? PL.arahBicara || 'P' : ''; if (naskah && PL.nomorUcap !== H.nomor) { H.nomor = PL.nomorUcap; H.tunjuk = bicara && (ke === 'U' ? 2.6 : ke === 'P' && random() < 0.75 ? 1.5 : 0) || 0; H.tGs = 0; } H.tunjuk = max(0, (H.tunjuk || 0) - dt);
       // isyarat bernama (isyarat.js), diisi permainan menurut ucapannya; tanpa itu dipakai gestur umum di bawah
-      const namaIs = g.bicara && PL.isyarat ? PL.isyarat[benih] || '' : ''; if (namaIs !== H.namaIs) { H.namaIs = namaIs; H.tIs = 0; } else H.tIs += dt;
+      const namaIs = g.bicara && PL.isyarat && !belum ? PL.isyarat[benih] || '' : ''; if (namaIs !== H.namaIs) { H.namaIs = namaIs; H.tIs = 0; } else H.tIs += dt;
       const tawa = g.bicara && /^(tawa|kekeh)$/.test(namaIs) ? (namaIs === 'tawa' ? 1 : 0.7) * (0.6 + 0.4 * sin(t * 1.3 + benih * 2)) : 0; H.tawa = (H.tawa || 0) + (tawa - (H.tawa || 0)) * min(1, dt * 6); p.bahu += 0.05 * H.tawa * (0.5 + 0.5 * sin(t * 19 + benih)); p.kepala -= 0.10 * H.tawa; p.dada -= 0.04 * H.tawa;
       H.atas = (H.atas || 0) + ((PL.tengadah ? 1 : 0) - (H.atas || 0)) * min(1, dt * 1.6); p.kepala -= 0.42 * H.atas; p.dada -= 0.10 * H.atas;   // menengadah melihat pulau
       // PL.alat (diisi permainan): 'tangan' | 'lantai' = dumbbell selalu ada, digenggam atau tergeletak; kosong = cara lama, dumbbell memudar
@@ -123,15 +124,18 @@
       p.tangan.forEach((h, i) => { h.v[1] += getar * sin(t * 37 + i * 2) + 0.006 * riak(t * 1.4, i * 3 + benih); h.v[0] += getar * sin(t * 31 + i); h.v[2] += 0.006 * riak(t * 1.2, i * 5 + benih); });
       // satu lengan sedikit lebih dulu daripada yang lain
       if (!H.x) { H.x = p; H.v = nol(p); }
+      // antara sikap istirahat dan gestur obrolan pegasnya dilunakkan dulu, supaya tangan dan badan berpindah pelan, tidak menyentak (usul pemilik)
+      const sikap = g.rehat ? (bicara || menyimak || namaIs ? 'obrol' : 'santai') : 'gerak'; if (sikap !== H.sikap) { H.tSikap = sikap === 'gerak' ? 9 : 0; H.sikap = sikap; } H.tSikap += dt;
+      const lunak = campur(sikap === 'obrol' ? 0.50 : 0.32, 1, halus(0.3, 1.5, H.tSikap));
       const langkah = max(1, Math.ceil(dt * 120)), h = dt / langkah;
       for (let k = 0; k < langkah; k++) for (const kunci in p) {
-        const s = SIFAT[kunci];
+        const s = kunci === 'kaki' ? SIFAT.kaki : [SIFAT[kunci][0] * lunak, SIFAT[kunci][1] + 0.25 * (1 - lunak)];
         if (kunci === 'tangan') p.tangan.forEach((q, i) => { [H.x.tangan[i], H.v.tangan[i]] = pegas(H.x.tangan[i], H.v.tangan[i], q, h, [s[0] * (g.bicara ? 0.55 : 1) * (i ? 0.93 : 1.07), g.bicara ? 0.80 : s[1]]); });   // gestur lebih lembut daripada mengangkat beban
         else [H.x[kunci], H.v[kunci]] = pegas(H.x[kunci], H.v[kunci], p[kunci], h, s);
       }
       H.x.kaki.forEach(k => { k.y = max(0, k.y); });
       // arah pandang: ke pemain, sesekali ke rekan; pendengar lebih sering menatap yang bicara. Leher selalu lebih lembut dari mata
-      const keRekan = ke === 'P' ? (bicara ? 0.06 : giliran >= 0 ? 0.50 * halus(-0.5, 0.1, sin(t * 0.55 + 1)) : 0.05) : ke === 'R' ? 0.55 : ke === 'U' ? (bicara && H.tunjuk > 0.9 ? 0.75 : bicara ? 0.06 : 0.55) : menyimak ? 0.62 + 0.10 * sin(t * 0.7) : bicara ? 0.55 * halus(0.55, 0.8, sin(t * 0.8 + 1)) : tg && tg.id === 'lirik' ? et * jepit(1.45 - Math.abs(H.hadap), 0.3, 0.95) * (santai ? 1 : 0.75) : tg && tg.id === 'beban' ? 0.22 * et * (tg.sisi === benih ? 1 : -1) : 0;
+      const keRekan = belum ? 0.05 : ke === 'P' ? (bicara ? 0.06 : giliran >= 0 ? 0.50 * halus(-0.5, 0.1, sin(t * 0.55 + 1)) : 0.05) : ke === 'R' ? 0.55 : ke === 'U' ? (bicara && H.tunjuk > 0.9 ? 0.75 : bicara ? 0.06 : 0.55) : menyimak ? 0.62 + 0.10 * sin(t * 0.7) : bicara ? 0.55 * halus(0.55, 0.8, sin(t * 0.8 + 1)) : tg && tg.id === 'lirik' ? et * jepit(1.45 - Math.abs(H.hadap), 0.3, 0.95) * (santai ? 1 : 0.75) : tg && tg.id === 'beban' ? 0.22 * et * (tg.sisi === benih ? 1 : -1) : 0;
       // berbicara sambil memperagakan gerakan: badannya sering menyamping, jadi kepala menoleh ke kamera supaya jelas bicaranya kepada pemain
       const sapa = naskah && !g.bicara && giliran === benih && !PL.tengadah; H.toleh = H.toleh || 0; H.toleh += ((sapa ? jepit(H.keKamera || 0, -0.85, 0.85) : 0.10 * riak(t * 0.5, benih + 7) + (isy && isy.toleh != null ? isy.toleh : keRekan)) - H.toleh) * min(1, dt * 4.5); H.tengok = H.toleh + 0.24 * H.kGeleng * sin(t * 9.5);   // gelengan ditambahkan sesudah penghalusan, supaya tidak teredam
       H.leng += ((isy && isy.leng != null ? isy.leng * (benih ? 1 : -1) + 0.03 * riak(t * 0.9, benih) : ke === 'P' && bicara ? 0.05 * riak(t * 1.2, 3) : menyimak ? 0.13 * sin(t * 0.45 + 1) : bicara ? 0.12 * riak(t * 1.6, 3) : lengTugas + 0.04 * riak(t * 0.7, benih)) - H.leng) * min(1, dt * 4);

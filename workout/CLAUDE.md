@@ -49,6 +49,8 @@ Halaman sendiri: `judul/dumbbell/index.html`, dibuka dari galeri lewat `halaman`
 - **Gestur mengikuti ucapan** (permintaan pemilik 28-12-2026): `gestur.js` memasangkan tiap baris naskah dan obrolan dengan gestur bernama dari
   `pelatih/isyarat.js` (pembicara, reaksi pendengar), ditambah reaksi penutup obrolan (`TUTUP`, mis. Sekar geleng-geleng sambil Damar tertawa). Mengubah
   jumlah kalimat obrolan = sesuaikan `gestur.js`; `uji-latihan.cjs` memeriksanya. Tanpa gestur bernama, dipakai gestur umum. Tidak dipakai saat dumbbell digenggam.
+- **Masuk dan keluar obrolan dibuat pelan** (usul pemilik 28-12-2026): pegas dilunakkan saat berpindah antara sikap istirahat dan gestur (`lunak`), badan
+  berputar dengan awalan pelan (`t.vh` di `roh.js`), dan pendengar baru menghadap sesudah rekannya mulai bicara (`PL.telatDengar`, hanya di kalimat pembuka).
 - **Suara ketawa** (keputusan pemilik 28-12-2026): 6 klip dipakai berulang (`tawa` di `naskah.js`, `S.tawa`), hanya di penutup obrolan dan tidak setiap
   obrolan. Ketawa saat mendengar cukup gestur, supaya tidak mengganggu yang bicara. Tanpa subtitle. Belum direkam (`tawa.ada: false`).
 - Membaca naskah urut percakapan beserta gestur dan ketawanya: `judul/dumbbell/prompt/naskah-baca.html`.

@@ -320,7 +320,9 @@
   // ---------- Siapa bicara kepada siapa: arah badan pelatih (roh-hidup.js) dan kamera yang mendekat pelan ke pembicaranya ----------
   let ucapLama = null, tPegang = 0, lamaU = 0;
   function aturBicara(dt) {
-    const u = S.sekarang, st = PL.keadaan; PL.tawa = max(0, (PL.tawa || 0) - dt); if (u && u !== ucapLama) { PL.nomorUcap = (PL.nomorUcap || 0) + 1; PL.arahBicara = u.ke; tPegang = 0.9; lamaU = 0; } ucapLama = u; lamaU += dt;
+    const u = S.sekarang, st = PL.keadaan; PL.tawa = max(0, (PL.tawa || 0) - dt); PL.telatDengar = max(0, (PL.telatDengar || 0) - dt);
+    // kalimat pembuka obrolan: pendengar baru menoleh dan menghadap setelah rekannya mulai bicara (usul pemilik)
+    if (u && u !== ucapLama) { if (tPegang <= 0 && !M.tutup) PL.telatDengar = 0.55 + random() * 0.4; PL.nomorUcap = (PL.nomorUcap || 0) + 1; PL.arahBicara = u.ke; tPegang = 0.9; lamaU = 0; } ucapLama = u; lamaU += dt;
     // gestur mengikuti kalimatnya: "a>b" berurutan sepanjang kalimat, "a/b" = pembicara a, pendengar b
     if (u) { const [aku, dia] = (GESTUR[u.id] || '').split('/'), urut = aku.split('>'), siapa = PL.giliran, k = urut[min(urut.length - 1, floor(lamaU / max(0.8, S.lama(u.id)) * urut.length))]; PL.isyarat = siapa > 1 ? ['', ''] : siapa ? [dia || '', k] : [k, dia || '']; } else if (M.tutup) PL.isyarat = M.tutup; else if (M.giliranmu) PL.isyarat = ['simak', 'simak']; else if (tPegang <= 0) PL.isyarat = null;
     if (!u && (tPegang -= dt) <= 0 && !PL.tawa) PL.arahBicara = 'P';   // sikapnya bertahan sebentar, supaya tidak langsung berpaling

@@ -209,7 +209,9 @@
     const keluar = { bagian: [], kain: [], pita: [], kaki: [] }; let f0 = null; const pijak = [], warna = [];
     TOKOH.forEach((t, i) => {
       const ada = st.siapa === 'dua' || st.siapa === t.id; if (!ada) { pijak.push(0, 0, 0, 0); warna.push(0, 0, 0); return; }
-      const dua = st.siapa === 'dua', m = min(1, dt0 * 6); t.xk += ((dua ? t.x : 0) - t.xk) * m; t.hk += ((PL.GERAKAN[st.gerak].alat ? (i ? -SERONG_ALAT : SERONG_ALAT) : PL.GERAKAN[st.gerak].serong ? PL.GERAKAN[st.gerak].serong * (i ? -1 : 1) : !dua ? 0.12 : PL.GERAKAN[st.gerak].bicara ? (PL.arahBicara === 'R' ? (i ? -1.12 : 1.06) : PL.arahBicara === 'U' ? (i ? -0.42 : 0.38) : PL.arahBicara && PL.giliran >= 0 ? (PL.giliran === i ? 0.13 : 0.40) * (i ? -1 : 1) : (i ? -0.38 : 0.34)) : t.hadap) - t.hk) * m;
+      const dua = st.siapa === 'dua', m = min(1, dt0 * 6); t.xk += ((dua ? t.x : 0) - t.xk) * m; const gk = PL.GERAKAN[st.gerak], belum = gk.bicara && PL.telatDengar > 0 && PL.giliran >= 0 && PL.giliran !== i, tujuHadap = belum ? t.hk : (gk.alat ? (i ? -SERONG_ALAT : SERONG_ALAT) : PL.GERAKAN[st.gerak].serong ? PL.GERAKAN[st.gerak].serong * (i ? -1 : 1) : !dua ? 0.12 : PL.GERAKAN[st.gerak].bicara ? (PL.arahBicara === 'R' ? (i ? -1.12 : 1.06) : PL.arahBicara === 'U' ? (i ? -0.42 : 0.38) : PL.arahBicara && PL.giliran >= 0 ? (PL.giliran === i ? 0.13 : 0.40) * (i ? -1 : 1) : (i ? -0.38 : 0.34)) : t.hadap);
+      // badan berputar dengan awalan dan akhiran yang pelan; saat mengobrol lebih santai daripada saat bersiap latihan, dan keduanya tidak serempak
+      const wh = gk.rehat ? (i ? 3.2 : 3.7) : 8, dh = min(dt0, 0.1); t.vh = (t.vh || 0) + (wh * wh * (tujuHadap - t.hk) - 2 * wh * (t.vh || 0)) * dh; t.hk += t.vh * dh;
       const f = rakit(t, i, mata, dt, keluar); f0 = f0 || f; pijak.push(t.xk, 0, 0.7 + 0.5 * t.hidup.tenaga, 0); warna.push(...t.aura);
     });
     if (dt > 0) { riakan.forEach(r => { r.t += dt; }); if (random() < dt * 26 * st.efek) partikel.tambah([-3 + random() * 5.5, random() * 2.4, -2 + random() * 3], [0.4, 0, 0], 3 + random() * 2, 0.004 + random() * 0.006, [1.0, 0.72, 0.5], 'debu'); }
