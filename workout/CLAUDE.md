@@ -16,7 +16,7 @@ Prompt untuk alat AI luar (Codex, Dreamina, gambar, Suno, ElevenLabs) judul pert
 
 ## Pekerjaan berikutnya
 1. **Judul kedua "Mengangkat Langit"** (dumbbell): versi uji sudah tayang (27-12-2026) dengan musik dan sampul dari pemilik; suara
-   MP3 belum ada (naskah versi 7, 299 baris; jumlah pastinya di `prompt/daftar-rekam.html`). **Gerbang, pencari posisi dan jeda belum dicoba dengan orang sungguhan.** Urutannya: pemilik mencoba → perbaiki → gerakan diperiksa orang yang paham latihan beban → suara dan musik
+   MP3 baru pembukanya, 7 baris (naskah versi 7, 299 baris; jumlah pastinya di `prompt/daftar-rekam.html`). **Gerbang, pencari posisi dan jeda belum dicoba dengan orang sungguhan.** Urutannya: pemilik mencoba → perbaiki → gerakan diperiksa orang yang paham latihan beban → suara dan musik
    (`judul/dumbbell/prompt/`) → rilis. Klip Dreamina untuk pembuka/penutup diputuskan setelah pemilik mencoba.
 2. Tombol **"Powered by Netlify"** muncul di pojok kanan bawah situs, tepat di area Gelang Jaya (HUD). Pemilik diminta
    mengecek pengaturannya di dasbor Netlify; kalau tidak bisa dimatikan, cari jalan lain.
@@ -100,7 +100,12 @@ Halaman sendiri: `judul/dumbbell/index.html`, dibuka dari galeri lewat `halaman`
   pemain "repetisi"/"gerakan", bukan "ulangan". Cerita pembuka bawaannya mati setelah pemain pernah tamat.
 - Suara: selama `suara: false` di `naskah.js`, dipakai suara bahasa Indonesia bawaan browser (suara "Online" milik Edge mengirim
   teks naskah, bukan data pemain, ke Microsoft); tanpa itu, teks saja. Setelah MP3 ada, ubah menjadi `true`.
-- Damar memakai suara laki-laki Edge (Ardi) yang direndahkan (`NADA`; coba nilai lain dengan `?nada=0.7`); Chrome tidak punya suara laki-laki.
+- **Suara Damar tidak harus gagah** (keputusan pemilik 28-12-2026, menggantikan prinsip lama): acuannya rekaman pembuka di `judul/dumbbell/suara/` yang ia
+  setujui; hangat, spontan, dan nadanya boleh naik saat gelagapan atau bersemangat. Jangan direndahkan atau diminta diulang karena kurang berat.
+- **Rekaman ElevenLabs dibuat sebagai percakapan panjang** lalu dipotong per kalimat. `uji/naskah-rekam.cjs` menyusun baris yang belum direkam menjadi
+  `prompt/naskah-rekam.html`. Cara potong: `silencedetect` (−38 dB, 0,12 dtk) + transkripsi lokal (filter `whisper` ffmpeg, model ggml-small) untuk mencocokkan
+  kalimat; volume −17 LUFS (setara Kak Anti), mono 96 kbps. Baris yang sudah ada diberi `"rekaman":"suara/"`, jadi boleh dicicil.
+- Sementara belum direkam, Damar memakai suara laki-laki Edge (Ardi) yang direndahkan (`NADA`; coba nilai lain dengan `?nada=0.7`); Chrome tidak punya suara laki-laki.
 - Deteksi di sesi berdua pemilik (27-12-2026) hanya 3/dtk, 401 ms; di pengujian ±100 ms berdua dan sebabnya belum ditemukan. Menurunkan
   piksel atau gambar/dtk **tidak** mempercepatnya (sudah diukur). `#catatan` kini mencatat lama deteksi per seperempat sesi, baterai, dan
   berapa detik tiap pemain tidak terbaca beserta alasannya. Penghitung tetap 8/8 pada 2,4 deteksi/dtk selama titik badannya benar.

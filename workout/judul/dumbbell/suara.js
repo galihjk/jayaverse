@@ -6,7 +6,7 @@
   let ac = null, keluar = null; PL.giliran = -1;
 
   const suaraId = () => (window.speechSynthesis ? speechSynthesis.getVoices().filter(v => /^id\b/i.test(v.lang)) : []);
-  // Damar: suara laki-laki Edge (Ardi) direndahkan sedikit supaya lebih gagah. ?nada=0.7 untuk mencoba nada lain (0,5 rendah – 1 asli)
+  // Damar: suara laki-laki Edge (Ardi) direndahkan sedikit, hanya untuk baris yang belum direkam. ?nada=0.7 untuk mencoba nada lain (0,5 rendah – 1 asli)
   const NADA = +(new URLSearchParams(location.search).get('nada') || 0.78), cariPria = v => v.find(x => /ardi|male|laki/i.test(x.name) && !/female/i.test(x.name));
   S.adaPria = () => !!cariPria(suaraId()); S.namaSuara = t => N.suara ? 'MP3' : t === 'D' && !S.adaPria() ? 'tanpa suara laki-laki' : (cariPria(suaraId()) || {}).name || '-';
   S.adaSementara = () => N.suara || suaraId().length > 0;
@@ -15,7 +15,7 @@
 
   const lamaBaca = t => Math.max(1.6, t.split(/\s+/).length * 0.42 + 0.6);
   // perkiraan lama ucapan; dikoreksi dari ucapan yang sudah selesai, supaya obrolan istirahat pas dengan waktunya
-  let laju = 1; S.lama = id => baris[id] ? lamaBaca(baris[id].teks) * laju : 0;
+  let laju = 1; const lamaMp3 = {}; S.lama = id => lamaMp3[id] || (baris[id] ? lamaBaca(baris[id].teks) * laju : 0);   // MP3 yang sudah termuat: lama sebenarnya
   function tutup(u, wajar) { if (u.beres) return; u.beres = true; if (wajar && u.p) laju += (Math.max(0.6, Math.min(1.8, (performance.now() - u.t0) / 1000 / lamaBaca(u.teks))) - laju) * 0.25; if (u.audio) { u.audio.pause(); u.audio = null; } if (S.sekarang === u) { S.sekarang = null; PL.giliran = -1; } u.selesai(); }
   S.diam = () => { if (window.speechSynthesis) speechSynthesis.cancel(); if (S.sekarang) tutup(S.sekarang); };
   // mengucapkan satu baris; Promise selesai saat ucapannya habis
@@ -25,7 +25,7 @@
       const u = { id, ke: b.ke || 'P', tokoh: b.tokoh, teks: b.teks, sisa: lamaBaca(b.teks), selesai: res, beres: false }; S.sekarang = u; PL.giliran = GILIRAN[b.tokoh];
       if (!S.nyala) return;
       if (N.suara || b.rekaman) { const a = u.audio = new Audio((b.rekaman || 'suara/') + id + '.mp3');   // rekaman: baris yang memakai MP3 bersama (Kak Anti), walau suara pelatih masih suara browser
-        u.sisa += 6; a.onended = () => tutup(u); a.onerror = () => { u.audio = null; u.sisa = lamaBaca(b.teks); }; a.play().catch(() => { u.audio = null; u.sisa = lamaBaca(b.teks); }); return; }
+        u.sisa += 6; a.onloadedmetadata = () => { if (isFinite(a.duration)) lamaMp3[id] = a.duration; }; a.onended = () => tutup(u); a.onerror = () => { u.audio = null; u.sisa = lamaBaca(b.teks); }; a.play().catch(() => { u.audio = null; u.sisa = lamaBaca(b.teks); }); return; }
       const v = suaraId(); if (!v.length) return;
       const pria = cariPria(v), wanita = v.find(x => /gadis|female|damayanti/i.test(x.name)) || v.find(x => x !== pria) || v[0], p = new SpeechSynthesisUtterance(b.teks);
       p.lang = 'id-ID'; p.voice = b.tokoh === 'D' ? pria || wanita : wanita; p.pitch = b.tokoh === 'D' ? (pria ? NADA : 0.45) : b.tokoh === 'A' ? 1.2 : 1; p.rate = b.tokoh === 'D' ? 0.96 : 1; u.t0 = performance.now(); u.sisa = lamaBaca(b.teks) * 1.4 + 2; p.onend = () => tutup(u, true); p.onerror = () => { u.sisa = Math.min(u.sisa, lamaBaca(b.teks)); }; u.p = p; speechSynthesis.speak(p);

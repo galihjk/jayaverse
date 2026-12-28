@@ -2,6 +2,8 @@
 
 Satu kali buat = 7 kalimat sekaligus. Tujuannya menguji dua hal: apakah logat Indonesianya enak, dan apakah hasilnya bisa dipotong per kalimat.
 
+**Sudah direkam dan disetujui (28-12-2026).** Rekaman berikutnya: `naskah-rekam.html`.
+
 ## Cara
 1. Buka mode percakapan (**Text to Dialogue**), model **Eleven v3** atau yang lebih baru kalau tersedia. Batasnya 2.000 karakter sekali buat; contoh ini jauh di bawahnya.
 2. Pasang dua suara: **Sekar** dan **Damar** (deskripsi Voice Design ada di `aset.md` bagian 1).

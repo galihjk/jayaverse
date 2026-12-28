@@ -28,7 +28,7 @@
     { id: 'tanya-berat', syarat: 'sesi3', ke: 'PRR', isi: [['S', 'Dari tadi, gerakan mana yang paling berat menurutmu?', 3], ['D', 'Kalau aku, semuanya.'], ['S', 'Jujur banget.']] },
     { id: 'tanya-hewan', ke: 'PPRRR', isi: [['D', 'Tebak-tebakan, nih. Kuda apa yang diam aja di tempat?', 3.5], ['D', 'Kuda-kuda!'], ['S', 'Ya ampun, Mar.'], ['D', 'Lucu, kan?'], ['S', 'Dikit.']] },
     { id: 'tanya-naik', ke: 'PPRRRR', isi: [['S', 'Coba tebak, apa yang naik terus, nggak pernah turun?', 3.5], ['S', 'Umur.'], ['D', 'Oh, kirain harga cabai.'], ['S', 'Itu kadang turun, Mar.'], ['D', 'Kapan?'], ['S', 'Ya udah, iya. Naik terus.']] },
-    { id: 'tanya-galon', ke: 'PPR', isi: [['D', 'Eh, kamu bisa ganti galon sendiri, nggak?', 3], ['D', 'Kalau bisa, hebat. Kalau nggak, kita sama.'], ['S', 'Akhirnya ngaku juga.']] },
+    { id: 'tanya-galon', ke: 'PPR', isi: [['D', 'Eh, kamu bisa ganti galon sendiri, nggak?', 3], ['D', 'Kalau aku sih, takut tumpah.'], ['S', 'Akhirnya ngaku juga.']] },
     // ---------- Gerakan yang baru saja dilakukan: kepakai buat apa sehari-hari (…-guna) dan asal namanya (…-nama) (6) ----------
     { id: 'g-squat-guna', syarat: 'usai-squat', ke: 'PRRRR', isi: [['S', 'Squat tadi itu terpakai terus, lho. Tiap bangun dari kursi juga squat.'], ['D', 'Berarti aku tiap hari latihan, dong.'], ['S', 'Berapa kali bangunnya?'], ['D', 'Dua.'], ['S', 'Lumayan, lah.']] },
     { id: 'g-row-nama', syarat: 'usai-row', ke: 'RRRRR', isi: [['D', 'Eh, row itu artinya apa, sih?'], ['S', 'Mendayung. Kan gerakannya narik gitu.'], ['D', 'Oh, pantesan. Kayak naik perahu bebek.'], ['S', 'Itu digenjot, Mar.'], ['D', 'Oh iya.']] },

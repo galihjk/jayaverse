@@ -1,6 +1,7 @@
 // Gaya bahasanya mengikuti PEDOMAN-DIALOG.md di root repo.
 // naskah.js — ucapan judul "Mengangkat Langit" (obrolan istirahat ada di obrolan.js). Satu baris = satu file suara: suara/<id>.mp3.
 // Berkas JS (bukan JSON) supaya halaman tetap jalan saat dibuka langsung sebagai file. `suara` = true setelah semua MP3 ada;
+// `rekaman` = folder MP3 baris yang sudah direkam lebih dulu.
 // `ke` = lawan bicara: tanpa isi = pemain, "R" = rekan pelatih, "U" = pemain sambil menunjuk pulau. `musik` = daftar lagu yang sudah ada di musik/;
 // `laguBersama` = lagu yang memakai file dari aset/musik/ (layar hasil memakai lagu tema galeri, yang biasanya sudah terunduh).
 // `tawa` = klip ketawa yang dipakai berulang, tanpa subtitle, hanya di penutup obrolan (tidak setiap obrolan). `ada` = true setelah keenam MP3 ada di suara/.
@@ -19,13 +20,13 @@ window.NASKAH = {"judul":"Mengangkat Langit", "versi":7, "tokoh":{"S":"Sekar", "
   {"id":"G-TAK-TERLIHAT-1","bagian":"kamera","tokoh":"A","teks":"Mundur sedikit sampai badan kelihatan utuh di layar.","rekaman":"../../aset/suara/"},
   {"id":"G-TAK-TERLIHAT-2","bagian":"kamera","tokoh":"A","teks":"Masuk lagi ke bingkai kamera, yuk.","rekaman":"../../aset/suara/"},
   {"id":"G-JEDA-1","bagian":"kamera","tokoh":"A","teks":"Permainan dijeda. Ambil waktu untuk istirahat, ya.","rekaman":"../../aset/suara/"},
-  {"id":"B-SEKAR-1","bagian":"buka","tokoh":"S","teks":"Halo, aku Sekar. Selamat datang di Laut Awan Jayaverse!","rasa":"ramah, santai"},
-  {"id":"B-DAMAR-1","bagian":"buka","tokoh":"D","teks":"Aku Damar. Urusan angkat-angkat, aku jagonya!","rasa":"pede, pura-pura jago"},
-  {"id":"B-SEKAR-3","bagian":"buka","tokoh":"S","teks":"Kok tadi nggak mau ngangkat galon?","rasa":"meledek, datar","ke":"R"},
-  {"id":"B-DAMAR-4","bagian":"buka","tokoh":"D","teks":"Itu... Eh, pulaunya masih gelap, tuh!","rasa":"gelagapan sebentar, lalu buru-buru mengalihkan topik","ke":"U"},
-  {"id":"B-SEKAR-2","bagian":"buka","tokoh":"S","teks":"Ngeles. Tapi iya, itu lebih penting.","rasa":"meledek, lalu setuju","ke":"R"},
-  {"id":"B-DAMAR-2","bagian":"buka","tokoh":"D","teks":"Tiap kamu gerak, tenaganya masuk ke sana!","rasa":"semangat, memperagakan","ke":"U"},
-  {"id":"B-DAMAR-3","bagian":"buka","tokoh":"D","teks":"Tapi kalau capek, istirahat aja, ya. Yuk, bismillah!","rasa":"hangat, mengajak"},
+  {"id":"B-SEKAR-1","bagian":"buka","tokoh":"S","teks":"Halo, aku Sekar. Selamat datang di Laut Awan Jayaverse!","rasa":"ramah, santai","rekaman":"suara/"},
+  {"id":"B-DAMAR-1","bagian":"buka","tokoh":"D","teks":"Aku Damar. Urusan angkat-angkat, aku jagonya!","rasa":"pede, pura-pura jago","rekaman":"suara/"},
+  {"id":"B-SEKAR-3","bagian":"buka","tokoh":"S","teks":"Kok tadi nggak mau ngangkat galon?","rasa":"meledek, datar","ke":"R","rekaman":"suara/"},
+  {"id":"B-DAMAR-4","bagian":"buka","tokoh":"D","teks":"Itu... Eh, pulaunya masih gelap, tuh!","rasa":"gelagapan sebentar, lalu buru-buru mengalihkan topik","ke":"U","rekaman":"suara/"},
+  {"id":"B-SEKAR-2","bagian":"buka","tokoh":"S","teks":"Ngeles. Tapi iya, itu lebih penting.","rasa":"meledek, lalu setuju","ke":"R","rekaman":"suara/"},
+  {"id":"B-DAMAR-2","bagian":"buka","tokoh":"D","teks":"Tiap kamu gerak, tenaganya masuk ke sana!","rasa":"semangat, memperagakan","ke":"U","rekaman":"suara/"},
+  {"id":"B-DAMAR-3","bagian":"buka","tokoh":"D","teks":"Tapi kalau capek, istirahat aja, ya. Yuk, bismillah!","rasa":"hangat, mengajak","rekaman":"suara/"},
   {"id":"H-MULAI-1","bagian":"pemanasan","tokoh":"S","teks":"Pemanasan dulu, ya. Dumbbell-nya taruh di lantai saja.","rasa":"santai"},
   {"id":"H-BAHU-1","bagian":"pemanasan","tokoh":"S","teks":"Letakkan ujung jari di bahu, lalu putar sikunya.","rasa":"jelas"},
   {"id":"H-BAHU-2","bagian":"pemanasan","tokoh":"D","teks":"Pelan aja, nggak usah buru-buru.","rasa":"santai"},
