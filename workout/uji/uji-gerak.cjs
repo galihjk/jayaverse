@@ -67,17 +67,22 @@ console.log('# gabung/keluar (A mulai sendiri; B masuk; A pergi; A kembali; semu
   orangan = [orang(0.5), orang(0.8)]; u.jalan(1);
   cek(ikut() === '1,0', 'B baru 1 dtk: belum gabung', ikut());
   u.jalan(2);
-  cek(ikut() === '1,1', 'B 3 dtk: gabung jadi P2', ikut());
+  cek(ikut() === '1,1', 'B 3 dtk: gabung', ikut()); cek(g.pemain[0].lm[23].x < g.pemain[1].lm[23].x, 'yang di kiri layar P1, yang di kanan P2');
   orangan = [orang(0.8)]; u.jalan(4);
   cek(ikut() === '1,1', 'A hilang 4 dtk: belum keluar', ikut());
   u.jalan(3.5);
-  cek(ikut() === '0,1', 'A hilang 7,5 dtk: P1 keluar, P2 tetap', ikut());
+  cek(ikut() === '1,0', 'A (kanan) hilang 7,5 dtk: P2 keluar, P1 tetap', ikut());
   orangan = [orang(0.5), orang(0.8)]; u.jalan(3);
   cek(ikut() === '1,1', 'A kembali 3 dtk: gabung lagi', ikut());
+  { // berpapasan: B berjalan dari kiri ke kanan dan A sebaliknya; P1 tetap milik sisi kiri
+    let bolak = 0, dulu = 0; g.onTukar = () => { bolak++; }; for (let k = 0; k <= 40; k++) { orangan = [orang(0.5 + 0.3 * k / 40), orang(0.8 - 0.3 * k / 40)]; u.jalan(0.05); } u.jalan(1); g.onTukar = null;
+    cek(g.pemain[0].lm[23].x < g.pemain[1].lm[23].x && bolak <= 1, 'berpapasan: P1 tetap di kiri, tidak bolak-balik', bolak + ' kali');
+    bolak = 0; g.onTukar = () => { bolak++; }; orangan = [orang(0.5)]; u.jalan(4); orangan = [orang(0.5), orang(0.2)]; u.jalan(1); g.onTukar = null;   // yang kiri menghilang, lalu muncul di kanan temannya
+    cek(ikut() === '1,1' && g.pemain[0].lm[23].x < g.pemain[1].lm[23].x && bolak === 1, 'muncul di sisi lain: ukuran badan ikut bertukar', bolak + ' kali'); }
   orangan = []; u.jalan(10);
   cek(ikut() !== '0,0', 'semua hilang 10 dtk: pemain terakhir tidak dikeluarkan', ikut());
   const w = g.pemain.map(p => g.wilayah(p).pusat);
-  cek(w[0] > w[1], 'wilayah kursor mengikuti posisi berdiri (A kanan, B kiri)', `P1 ${w[0]} P2 ${w[1]}`);
+  cek(w[0] < w[1], 'wilayah kursor: P1 kiri, P2 kanan', `P1 ${w[0]} P2 ${w[1]}`);
 }
 
 console.log(gagal ? `\n${gagal} GAGAL` : '\nsemua OK');

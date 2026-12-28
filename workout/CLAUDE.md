@@ -16,7 +16,7 @@ Prompt untuk alat AI luar (Codex, Dreamina, gambar, Suno, ElevenLabs) judul pert
 
 ## Pekerjaan berikutnya
 1. **Judul kedua "Mengangkat Langit"** (dumbbell): versi uji sudah tayang (27-12-2026) dengan musik dan sampul dari pemilik; suara
-   MP3 belum ada (naskah versi 6, 298 baris; jumlah pastinya di `prompt/daftar-rekam.html`). **Gerbang, pencari posisi dan jeda belum dicoba dengan orang sungguhan.** Urutannya: pemilik mencoba → perbaiki → gerakan diperiksa orang yang paham latihan beban → suara dan musik
+   MP3 belum ada (naskah versi 7, 299 baris; jumlah pastinya di `prompt/daftar-rekam.html`). **Gerbang, pencari posisi dan jeda belum dicoba dengan orang sungguhan.** Urutannya: pemilik mencoba → perbaiki → gerakan diperiksa orang yang paham latihan beban → suara dan musik
    (`judul/dumbbell/prompt/`) → rilis. Klip Dreamina untuk pembuka/penutup diputuskan setelah pemilik mencoba.
 2. Tombol **"Powered by Netlify"** muncul di pojok kanan bawah situs, tepat di area Gelang Jaya (HUD). Pemilik diminta
    mengecek pengaturannya di dasbor Netlify; kalau tidak bisa dimatikan, cari jalan lain.
@@ -46,6 +46,13 @@ Halaman sendiri: `judul/dumbbell/index.html`, dibuka dari galeri lewat `halaman`
 - **Bahasa lisan** (ulasan pemilik 28-12-2026: naskah lama terdengar seperti terjemahan): seluruh ucapan Sekar dan Damar ditulis ulang menurut
   `../PEDOMAN-DIALOG.md`. Candaan galon di pembuka (`B-SEKAR-3`, `B-DAMAR-4`) dibalas di istirahat terakhir (`C6-6`, `C6-4`, `C6-5`).
   Tiap cerita dan obrolan dibuka dan ditutup sendiri, karena sesudahnya bisa muncul topik apa saja (masukan pemilik).
+- **Gestur mengikuti ucapan** (permintaan pemilik 28-12-2026): `gestur.js` memasangkan tiap baris naskah dan obrolan dengan gestur bernama dari
+  `pelatih/isyarat.js` (pembicara, reaksi pendengar), ditambah reaksi penutup obrolan (`TUTUP`, mis. Sekar geleng-geleng sambil Damar tertawa). Mengubah
+  jumlah kalimat obrolan = sesuaikan `gestur.js`; `uji-latihan.cjs` memeriksanya. Tanpa gestur bernama, dipakai gestur umum. Tidak dipakai saat dumbbell digenggam.
+- Saat pelatih menunggu jawaban pemain **tidak ada kotak "Giliranmu"**, cukup jeda kosong dan kedua pelatih menyimak (keputusan pemilik).
+- **P1 selalu sisi kiri, P2 selalu sisi kanan** (keputusan pemilik; berlaku juga di Pulau Naga, di `js/gerak.js`). Pemain boleh bertukar tempat dan angkanya
+  dibiarkan ikut sisi layar. Ukuran badan (`acuan`) diukur ulang di luar set kalau orangnya berganti. Sendirian: slot tidak berpindah karena orang lewat.
+- Layar hasil memakai lagu tema galeri (`laguBersama` di `naskah.js`), supaya tidak mengunduh lagu 3 menit hanya untuk layar terakhir.
 - **Dumbbell selalu ada di panggung** (`PL.alat` = `tangan` / `lantai`): diambil sesudah pemanasan dan di akhir istirahat, ditaruh di awal istirahat
   dan sebelum pendinginan, lewat gerakan `ambil`/`taruh` (`gantiAlat`), di dalam waktu yang sudah ada sehingga durasi tidak bertambah. Letaknya
   tetap di lantai (`PL.LETAK`); tangan dihitung mundur dari situ. Prototipe tanpa `PL.alat` memakai cara lama (dumbbell memudar).

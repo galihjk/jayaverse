@@ -171,7 +171,14 @@
   }
   const tengah = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, v: Math.min(a.v, b.v) });
 
-  // Bagikan pose yang terdeteksi ke slot pemain. Dua pemain: yang di kiri layar = P1.
+  // Ukuran badan ikut orangnya saat dua pemain bertukar tempat; angka dan skor tetap milik sisi layar.
+  function tukarBadan() {
+    const [a, b] = g.pemain; for (const k of ['lm', 'tors', 'tenang', 'base', 'ayunDasar', '_pp', 'terkalibrasi']) [a[k], b[k]] = [b[k], a[k]];
+    for (const p of g.pemain) { if (p.base && p.lm) p.base.tengahX = tengah(p.lm[23], p.lm[24]).x; p.geser = 0; }
+    if (g.onTukar) g.onTukar();
+  }
+  // Bagikan pose yang terdeteksi ke slot pemain. Berdua: yang di kiri layar SELALU P1, yang di kanan SELALU P2 (keputusan pemilik
+  // 28-12-2026). Boleh bertukar tempat; angkanya ikut sisi layar, bukan orangnya. Jarak 0,12 mencegah bolak-balik saat berpapasan.
   function bagikan(daftar, dt) {
     const pose = daftar.map(cermin).map(lm => ({ lm, x: tengah(lm[23], lm[24]).x, tors: tengah(lm[23], lm[24]).y - tengah(lm[11], lm[12]).y }));
     // Dua slot selalu diisi (yang belum ikut bisa jadi pemain yang baru gabung). Identitas dijaga dari posisi
@@ -179,14 +186,16 @@
     const dapat = [null, null];
     const posX = g.pemain.map(p => (p.lm && p.tHilang < 3 ? tengah(p.lm[23], p.lm[24]).x : null));
     const dekat = (q, x) => Math.abs(q.x - x);
+    const berdua = g.pemain[0].ikut && g.pemain[1].ikut;   // sendirian: slot tidak berpindah karena ada orang lewat
     if (pose.length >= 2) {
       const [a, b] = pose.slice(0, 2).sort((u, v) => u.x - v.x);
       if (posX[0] != null && posX[1] != null) {
         const lurus = dekat(a, posX[0]) + dekat(b, posX[1]), silang = dekat(b, posX[0]) + dekat(a, posX[1]);
-        if (lurus <= silang) { dapat[0] = a; dapat[1] = b; } else { dapat[0] = b; dapat[1] = a; }
+        if (lurus <= silang) { dapat[0] = a; dapat[1] = b; } else if (berdua && b.x - a.x > 0.12) { tukarBadan(); dapat[0] = a; dapat[1] = b; } else { dapat[0] = b; dapat[1] = a; }
       } else if (posX[0] != null || posX[1] != null) {
         const k = posX[0] != null ? 0 : 1, x = posX[k];
         dapat[k] = dekat(a, x) <= dekat(b, x) ? a : b; dapat[1 - k] = dapat[k] === a ? b : a;
+        if (berdua && dapat[0] === b && b.x - a.x > 0.12) { tukarBadan(); dapat[0] = a; dapat[1] = b; }
       } else { dapat[0] = a; dapat[1] = b; }
     } else if (pose.length === 1) {
       const q = pose[0];

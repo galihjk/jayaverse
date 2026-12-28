@@ -1,15 +1,17 @@
 # Aset "Mengangkat Langit" — suara, musik, sampul
 
 Status 27-12-2026: **musik dan sampul sudah jadi dan terpasang.** Suara (bagian 1) **belum
-perlu**: pemilik menilai suara browser sementara sudah cukup. Rekam hanya kalau mau, dari naskah versi 6 (gaya bahasa: `PEDOMAN-DIALOG.md` di root repo).
+perlu**: pemilik menilai suara browser sementara sudah cukup. Rekam hanya kalau mau, dari naskah versi 7 (gaya bahasa: `PEDOMAN-DIALOG.md` di root repo).
 
 ## 1. Suara (ElevenLabs)
-Buka `daftar-rekam.html` di folder ini dengan browser: 298 baris (171 di antaranya obrolan istirahat `O-…`, boleh menyusul), dikelompokkan per tokoh, dengan tombol salin dan centang selesai.
+Rencana: rekaman percakapan panjang yang dipotong per kalimat, bukan satu per satu. Coba dulu `percakapan-contoh.md`.
+
+Buka `daftar-rekam.html` di folder ini dengan browser: 299 baris (171 di antaranya obrolan istirahat `O-…`, boleh menyusul), dikelompokkan per tokoh, dengan tombol salin dan centang selesai.
 
 | Kode | Tokoh | Baris | Voice Design |
 |---|---|---|---|
 | S | Sekar | 152 | `An Indonesian woman in her early thirties, a caring close friend who happens to be a strength coach. Warm, low-medium pitch, casual everyday Indonesian conversation, relaxed, deadpan teasing humor, not a narrator, clear Indonesian pronunciation, close microphone, no background noise` |
-| D | Damar | 146 | `An Indonesian man in his late twenties, warm and upbeat strength coach, spontaneous, casual everyday Indonesian conversation, playfully overconfident, laughs at himself, deep masculine chest voice, solid and confident, encouraging but never shouting, clear Indonesian pronunciation, close microphone, no background noise` |
+| D | Damar | 147 | `An Indonesian man in his late twenties, warm and upbeat strength coach, spontaneous, casual everyday Indonesian conversation, playfully overconfident, laughs at himself, deep masculine chest voice, solid and confident, encouraging but never shouting, clear Indonesian pronunciation, close microphone, no background noise` |
 | A | Kak Anti | 0 | Tidak perlu direkam: memakai rekaman `A-00-…` dan `G-…` dari Pulau Naga (`aset/suara/`) |
 
 - Model **Eleven v3**, stability ±45%. Baris yang sangat pendek (`T-…`, `G-…`) boleh memakai Multilingual v2 kalau v3 melantur.
@@ -92,7 +94,7 @@ a cappella, vocals only, no instruments, mid-tempo workout groove, 102 BPM, cris
 a cappella, vocals only, no instruments, mid-tempo workout groove, 104 BPM, deep steady beatbox kick, stomps and claps, strong male-led wordless choir, rich low vocal bass, heroic, determined, warm, even energy throughout, long extended version
 ```
 
-### `penutup.mp3` — layar hasil
+### `penutup.mp3` — layar hasil (tidak dipakai lagi sejak 28-12-2026; diganti lagu tema galeri; filenya di `bikin game/arsip/jayaverse/mengangkat-langit/`)
 ```
 Title: "Tiga Pulau". Uplifting a cappella finale, vocals only, no instruments at all. Warm full adult choir, gentle claps, soaring wordless harmonies that settle into a quiet ending. No lyrics. Grateful, starry night mood, 80 BPM.
 ```

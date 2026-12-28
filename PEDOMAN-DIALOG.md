@@ -56,6 +56,9 @@ Paling banyak satu partikel per anak kalimat. Kalau maknanya tidak berubah saat 
 | Kesan | teman yang perhatian | teman yang seru |
 | Jangan | puitis, bijak, menjadi narator | berteriak, melawak di setiap giliran |
 
+- **Kepada pemain, Sekar sedikit formal; Damar santai penuh** (keputusan pemilik 28-12-2026). Sekar: akhiran -kan/-i dan kata baku ringan
+  (*rapatkan, sudah, saja, sedikit, supaya, setelah*), tetapi tetap *nggak, pas, ya, tuh*: "Pas narik, rapatkan tulang belikatnya." Damar: "Tarik sikunya ke
+  arah saku celana." Kepada Damar, Sekar tetap santai (*udah, aja, banget*).
 - **Hubungan:** berteman lama. Sekar tahu kelemahan Damar dan meledeknya pada waktu yang pas; Damar pura-pura protes, tidak pernah
   tersinggung. Sekar memanggil "Mar"; Damar jarang menyebut nama Sekar. Tidak ada kesan pacaran.
 - **Lelucon berulang: galon.** Damar mengaku jago angkat-angkat, padahal tadi tidak mau mengangkat galon. Sekali di pembuka (ia mengalihkan topik), dibalas
@@ -101,7 +104,7 @@ Contoh yang dihindari:
 ## 8. Pemeriksaan sebelum selesai
 1. Baca keras-keras, lebih baik berdua. Tandai yang terasa kaku.
 2. Tutup nama tokohnya: masih ketahuan siapa yang bicara?
-3. Cari sisa kata tulis: *tidak, sudah, saja, seperti, sangat, supaya*.
+3. Cari sisa kata tulis: *tidak, sudah, saja, seperti, sangat, supaya* (di ucapan Sekar kepada pemain, selain *tidak* dan *sangat*, memang boleh).
 4. Aba-aba olahraga masih benar kalau didengar tanpa melihat layar?
 
 ## Dasar pedoman

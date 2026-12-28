@@ -64,7 +64,7 @@
         const T = m.pinggul - m.bahu, k = m.kaki - m.pinggul, h = m.hidung == null ? null : m.pinggul - m.hidung; s.tTegak += dt;
         if (!s.acuan) { if (s.tTegak > 1.2) s.acuan = { T, k, h }; }
         // hanya panjang kaki yang dipakai untuk menyesuaikan jarak ke kamera: badan ikut memendek saat pemain condong diam
-        else { const r = k / s.acuan.k; if (r > 0.92 && r < 1.09) { const f = 1 + (r - 1) * min(1, dt * 0.9), c = s.acuan; c.T *= f; c.k *= f; if (c.h != null) c.h *= f; } }
+        else { const r = k / s.acuan.k; if (r > 0.92 && r < 1.09) { const f = 1 + (r - 1) * min(1, dt * 0.9), c = s.acuan; c.T *= f; c.k *= f; if (c.h != null) c.h *= f; } else if (!s.id && s.tTegak > 1.5) s.acuan = { T, k, h }; }   // di luar set (squat pelan pun terbaca tegak), jauh berbeda padahal berdiri tegak diam: orangnya berganti (bertukar tempat) atau pindah jarak, jadi ukur ulang
       } else s.tTegak = 0;
       if (!s.acuan) { s.bisa = false; s.pesan = m.adaKaki ? 'Berdiri tegak sebentar' : 'Mundur sampai kaki terlihat'; return null; }
       if (!s.id || !PL.BACA[s.id]) { s.bisa = true; s.pesan = ''; return null; }

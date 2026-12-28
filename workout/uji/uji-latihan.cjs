@@ -27,5 +27,10 @@ console.log('# gerakan separuh tidak dihitung penuh');
 for (const id of ['squat', 'press', 'curl', 'rdl', 'raise', 'lunge']) { const s = main(id, id, 5, { dalam: 0.5 }); cek(s.n === 0, `${id} separuh`, info(s)); }
 console.log('# gerakan lain tidak ikut terhitung');
 for (const [buat, baca] of [['curl', 'press'], ['raise', 'press'], ['press', 'squat'], ['rdl', 'squat'], ['curl', 'raise'], ['raise', 'curl'], ['squat', 'rdl'], ['squat', 'thruster'], ['press', 'thruster'], ['curl', 'row'], ['rdl', 'row'], ['press', 'row']]) { const s = main(buat, baca, 5); cek(s.n === 0, `melakukan ${buat}, penghitung ${baca}`, info(s)); }
+console.log('# gestur tiap ucapan (judul/dumbbell/gestur.js)');
+{ const w = { console }; w.window = w; vm.createContext(w); for (const f of ['judul/dumbbell/naskah.js', 'judul/dumbbell/obrolan.js', 'judul/dumbbell/gestur.js', 'pelatih/isyarat.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), w, { filename: f });
+  const { PL, NASKAH } = w, ada = n => !n || !!PL.ISYARAT[n], id = new Set(NASKAH.baris.map(b => b.id)), salah = [...Object.entries(PL.GESTUR).flatMap(([k, v]) => [...(id.has(k) ? [] : [k]), ...v.split(/[>\/]/).filter(n => !ada(n))]), ...Object.values(PL.TUTUP).flat().filter(n => !ada(n))];
+  cek(!salah.length, 'nama gestur dan id dikenal', salah.join(' ')); const kurang = NASKAH.obrolan.filter(o => (PL.GESTUR_OBROLAN[o.id] || '').split('=')[0].split('|').length !== o.isi.length || !PL.GESTUR_OBROLAN[o.id]).map(o => o.id); cek(!kurang.length, 'jumlah gestur = jumlah kalimat obrolan', kurang.join(' '));
+  const buka = NASKAH.obrolan.filter(o => o.ke.includes('R') && !PL.TUTUP[o.baris[o.baris.length - 1]]).map(o => o.id); cek(!buka.length, 'obrolan antarpelatih punya reaksi penutup', buka.join(' ')); }
 console.log(gagal ? `\n${gagal} GAGAL` : '\nsemua OK');
 process.exit(gagal ? 1 : 0);
