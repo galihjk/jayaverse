@@ -62,7 +62,9 @@
       // saat latihan selisihnya kecil dan berubah-ubah, supaya tetap jelas ditiru tetapi tidak seperti satu mesin
       const t = H.waktu, santai = g.rehat && !g.bicara, telat = benih ? 0.13 + 0.09 * riak(t * 0.31, 5) : 0.03 * riak(t * 0.27, 1);
       H.jam += dt * (benih ? 0.80 : 1.0) * (1 + 0.22 * riak(t * 0.23, benih * 4 + 2)); aturTugas(g, dt);
-      const f = PL.fase(g, santai && benih ? w * 0.84 + 2.3 : max(0, w + 0.11 - telat));
+      let wf = santai && benih ? w * 0.84 + 2.3 : max(0, w + 0.11 - telat);
+      if (g.alat) { const T = PL.fase(g, 0).total; wf = min(wf, (PL.alat ? 1 : floor(w / T) + 1) * T - 0.001); }   // ambil/taruh hanya sekali (prototipe mengulang terus): jangan mendahului ke putaran berikutnya, nanti dumbbell sempat kembali ke tempat asal
+      const f = PL.fase(g, wf);
       if (f.ulangan !== ulangLama) { ulangLama = f.ulangan; dalam = 0.965 + 0.05 * random(); }
       const arah = H.arahNapas = PL.napasPaksa != null && !g.rehat ? PL.napasPaksa : f.tahap[4];   // permainan bisa mengatur napas saat pelatih menunggu di posisi awal
       const naik = arah.startsWith('buang'), u = f.u * (f.u > 0 && !g.rehat && !g.alat ? dalam * (H.dalam || 1) : 1);   // H.dalam < 1: memperagakan versi ringan

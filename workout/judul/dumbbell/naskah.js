@@ -3,7 +3,15 @@
 // Berkas JS (bukan JSON) supaya halaman tetap jalan saat dibuka langsung sebagai file. `suara` = true setelah semua MP3 ada;
 // `ke` = lawan bicara: tanpa isi = pemain, "R" = rekan pelatih, "U" = pemain sambil menunjuk pulau. `musik` = daftar lagu yang sudah ada di musik/;
 // `laguBersama` = lagu yang memakai file dari aset/musik/ (layar hasil memakai lagu tema galeri, yang biasanya sudah terunduh).
-window.NASKAH = {"judul":"Mengangkat Langit", "versi":7, "tokoh":{"S":"Sekar", "D":"Damar", "A":"Kak Anti"}, "suara":false, "laguBersama":{"penutup":"../../aset/musik/musik-tema.mp3"}, "musik":["tenang","latihan","latihan-2","latihan-3","penutup"], "baris": [
+// `tawa` = klip ketawa yang dipakai berulang, tanpa subtitle, hanya di penutup obrolan (tidak setiap obrolan). `ada` = true setelah keenam MP3 ada di suara/.
+window.NASKAH = {"judul":"Mengangkat Langit", "versi":7, "tokoh":{"S":"Sekar", "D":"Damar", "A":"Kak Anti"}, "suara":false, "tawa":{"ada":false, "klip":[
+  {"id":"TAWA-S-1","tokoh":"S","jenis":"kekeh","teks":"[chuckles softly] Hihi.","rasa":"terkekeh kecil, ditahan"},
+  {"id":"TAWA-S-2","tokoh":"S","jenis":"kekeh","teks":"[giggles] Hehe.","rasa":"geli, singkat"},
+  {"id":"TAWA-S-3","tokoh":"S","jenis":"tawa","teks":"[laughs warmly] Hahaha.","rasa":"tertawa lepas, hangat"},
+  {"id":"TAWA-D-1","tokoh":"D","jenis":"kekeh","teks":"[chuckles] Hehe.","rasa":"terkekeh malu, ketahuan"},
+  {"id":"TAWA-D-2","tokoh":"D","jenis":"tawa","teks":"[laughs] Hahaha.","rasa":"tertawa lepas, ringan"},
+  {"id":"TAWA-D-3","tokoh":"D","jenis":"tawa","teks":"[laughs heartily] Hahaha, aduh.","rasa":"tertawa geli sampai kehabisan napas"}
+]}, "laguBersama":{"penutup":"../../aset/musik/musik-tema.mp3"}, "musik":["tenang","latihan","latihan-2","latihan-3","penutup"], "baris": [
   {"id":"A-00-SAMBUT-1","bagian":"gerbang","tokoh":"A","teks":"Selamat datang di Ruang Gerbang Jayanti Fun-Lab, Penjelajah! Aku Kak Anti.","rekaman":"../../aset/suara/"},
   {"id":"A-00-KALIBRASI-1","bagian":"gerbang","tokoh":"A","teks":"Berdiri menghadap kamera. Mundur pelan sampai seluruh badan terlihat di layar.","rekaman":"../../aset/suara/"},
   {"id":"A-00-KALIBRASI-DUO","bagian":"gerbang","tokoh":"A","teks":"Halo, dua Penjelajah! Berdiri berdampingan dengan sedikit jarak, ya.","rekaman":"../../aset/suara/"},

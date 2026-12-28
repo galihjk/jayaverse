@@ -27,6 +27,11 @@ console.log('# gerakan separuh tidak dihitung penuh');
 for (const id of ['squat', 'press', 'curl', 'rdl', 'raise', 'lunge']) { const s = main(id, id, 5, { dalam: 0.5 }); cek(s.n === 0, `${id} separuh`, info(s)); }
 console.log('# gerakan lain tidak ikut terhitung');
 for (const [buat, baca] of [['curl', 'press'], ['raise', 'press'], ['press', 'squat'], ['rdl', 'squat'], ['curl', 'raise'], ['raise', 'curl'], ['squat', 'rdl'], ['squat', 'thruster'], ['press', 'thruster'], ['curl', 'row'], ['rdl', 'row'], ['press', 'row']]) { const s = main(buat, baca, 5); cek(s.n === 0, `melakukan ${buat}, penghitung ${baca}`, info(s)); }
+console.log('# dumbbell berpindah tepat sekali saat diambil dan ditaruh (temuan pemilik 28-12-2026: sempat kembali sebentar)');
+for (const benih of [0, 1]) for (const id of ['taruh', 'ambil']) for (const fps of [60, 25]) {
+  const ctx = { console, structuredClone }; ctx.window = ctx; vm.createContext(ctx); kode.slice(1, 4).forEach(([f, k]) => vm.runInContext(k, ctx, { filename: f })); const { PL } = ctx, H = PL.Hidup(benih), G = PL.GERAKAN, dt = 1 / fps;
+  PL.giliran = -1; PL.alat = id === 'taruh' ? 'tangan' : 'lantai'; let t = 0, w = 0, lama = null, pindah = 0; const total = PL.fase(G[id], 0).total, jalan = (g, d) => { for (w = 0; w < d; w += dt) { H.maju(g, w, t += dt, dt); const k = H.lantai > 0.5; if (lama !== null && k !== lama) pindah++; lama = k; } };
+  jalan(G.rehat, 1); jalan(G[id], total + 0.12); PL.alat = id === 'taruh' ? 'lantai' : 'tangan'; jalan(G.rehat, 1); cek(pindah === 1, `${id}, pelatih ${benih + 1}, ${fps} gambar/dtk`, pindah + ' kali'); }
 console.log('# gestur tiap ucapan (judul/dumbbell/gestur.js)');
 { const w = { console }; w.window = w; vm.createContext(w); for (const f of ['judul/dumbbell/naskah.js', 'judul/dumbbell/obrolan.js', 'judul/dumbbell/gestur.js', 'pelatih/isyarat.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), w, { filename: f });
   const { PL, NASKAH } = w, ada = n => !n || !!PL.ISYARAT[n], id = new Set(NASKAH.baris.map(b => b.id)), salah = [...Object.entries(PL.GESTUR).flatMap(([k, v]) => [...(id.has(k) ? [] : [k]), ...v.split(/[>\/]/).filter(n => !ada(n))]), ...Object.values(PL.TUTUP).flat().filter(n => !ada(n))];

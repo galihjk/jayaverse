@@ -15,6 +15,7 @@ for (const f of sumber) {
   // naskah.js dijalankan bersama obrolan.js di folder yang sama (kalau ada), karena obrolan menambah barisnya sendiri
   const isi = fs.readFileSync(f, 'utf8'), n = f.endsWith('.js') ? (() => { const w = { window: {} }, o = path.join(path.dirname(f), 'obrolan.js'); require('vm').runInNewContext(isi + '\n' + (fs.existsSync(o) ? fs.readFileSync(o, 'utf8') : ''), w); return w.window.NASKAH; })() : JSON.parse(isi);
   Object.assign(tokoh, n.tokoh); judul.push(n.judul);
+  for (const b of (n.tawa || { klip: [] }).klip) baris.push({ ...b, folder: folderSuara(f) });   // ketawa yang dipakai berulang
   for (const b of n.baris) if (!b.rekaman) baris.push({ ...b, folder: folderSuara(f) });
 }
 let h = `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Daftar rekam ElevenLabs</title>

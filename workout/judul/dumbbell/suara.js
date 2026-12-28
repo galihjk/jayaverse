@@ -31,10 +31,18 @@
       p.lang = 'id-ID'; p.voice = b.tokoh === 'D' ? pria || wanita : wanita; p.pitch = b.tokoh === 'D' ? (pria ? NADA : 0.45) : b.tokoh === 'A' ? 1.2 : 1; p.rate = b.tokoh === 'D' ? 0.96 : 1; u.t0 = performance.now(); u.sisa = lamaBaca(b.teks) * 1.4 + 2; p.onend = () => tutup(u, true); p.onerror = () => { u.sisa = Math.min(u.sisa, lamaBaca(b.teks)); }; u.p = p; speechSynthesis.speak(p);
     });
   };
+  // ketawa penutup obrolan: klip pendek dipakai berulang, tanpa subtitle (S.sekarang tidak diisi). reaksi = [gestur Sekar, gestur Damar].
+  // Tidak setiap obrolan, dan klip yang sama tidak pernah dua kali berturut-turut.
+  let klipLama = '', tawaKini = null;
+  S.tawa = reaksi => {
+    const T = N.tawa; if (!T || !T.ada || !S.nyala || Math.random() > 0.6) return ''; const siapa = [['S', reaksi[0]], ['D', reaksi[1]]].filter(x => /^(tawa|kekeh)$/.test(x[1])); if (!siapa.length) return '';
+    const [tokoh, jenis] = siapa[Math.floor(Math.random() * siapa.length)], punya = T.klip.filter(k => k.tokoh === tokoh && k.id !== klipLama), cocok = punya.filter(k => k.jenis === jenis), dari = cocok.length ? cocok : punya, k = dari[Math.floor(Math.random() * dari.length)];
+    klipLama = k.id; tawaKini = new Audio('suara/' + k.id + '.mp3'); tawaKini.volume = 0.75; tawaKini.play().catch(() => {}); return k.id;
+  };
   // celetukan: hanya kalau tidak ada yang sedang bicara
   S.sela = id => { if (S.sekarang) return false; S.ucap(id); return true; };
   S.maju = dt => { const u = S.sekarang; if (u && (u.sisa -= dt) <= 0) tutup(u); majuMusik(dt); };
-  S.jeda = b => { if (window.speechSynthesis && S.sekarang && S.sekarang.p && b) S.diam(); if (S.sekarang && S.sekarang.audio) b ? S.sekarang.audio.pause() : S.sekarang.audio.play().catch(() => {}); musik.forEach(m => { if (m.a) b ? m.a.pause() : m.mau && m.a.play().catch(() => {}); }); };
+  S.jeda = b => { if (tawaKini && !tawaKini.ended) b ? tawaKini.pause() : tawaKini.play().catch(() => {}); if (window.speechSynthesis && S.sekarang && S.sekarang.p && b) S.diam(); if (S.sekarang && S.sekarang.audio) b ? S.sekarang.audio.pause() : S.sekarang.audio.play().catch(() => {}); musik.forEach(m => { if (m.a) b ? m.a.pause() : m.mau && m.a.play().catch(() => {}); }); };
 
   // musik: musik/<nama>.mp3 berulang, silang-pudar, mengecil saat ada yang bicara.
   // Lagu latihan ada beberapa ("latihan", "latihan-2", ...): pulau ke-i dibuka dengan lagu ke-i, lalu bergantian terus sampai diganti

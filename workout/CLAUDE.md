@@ -49,6 +49,9 @@ Halaman sendiri: `judul/dumbbell/index.html`, dibuka dari galeri lewat `halaman`
 - **Gestur mengikuti ucapan** (permintaan pemilik 28-12-2026): `gestur.js` memasangkan tiap baris naskah dan obrolan dengan gestur bernama dari
   `pelatih/isyarat.js` (pembicara, reaksi pendengar), ditambah reaksi penutup obrolan (`TUTUP`, mis. Sekar geleng-geleng sambil Damar tertawa). Mengubah
   jumlah kalimat obrolan = sesuaikan `gestur.js`; `uji-latihan.cjs` memeriksanya. Tanpa gestur bernama, dipakai gestur umum. Tidak dipakai saat dumbbell digenggam.
+- **Suara ketawa** (keputusan pemilik 28-12-2026): 6 klip dipakai berulang (`tawa` di `naskah.js`, `S.tawa`), hanya di penutup obrolan dan tidak setiap
+  obrolan. Ketawa saat mendengar cukup gestur, supaya tidak mengganggu yang bicara. Tanpa subtitle. Belum direkam (`tawa.ada: false`).
+- Membaca naskah urut percakapan beserta gestur dan ketawanya: `judul/dumbbell/prompt/naskah-baca.html`.
 - Saat pelatih menunggu jawaban pemain **tidak ada kotak "Giliranmu"**, cukup jeda kosong dan kedua pelatih menyimak (keputusan pemilik).
 - **P1 selalu sisi kiri, P2 selalu sisi kanan** (keputusan pemilik; berlaku juga di Pulau Naga, di `js/gerak.js`). Pemain boleh bertukar tempat dan angkanya
   dibiarkan ikut sisi layar. Ukuran badan (`acuan`) diukur ulang di luar set kalau orangnya berganti. Sendirian: slot tidak berpindah karena orang lewat.

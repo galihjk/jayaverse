@@ -6,12 +6,13 @@ perlu**: pemilik menilai suara browser sementara sudah cukup. Rekam hanya kalau 
 ## 1. Suara (ElevenLabs)
 Rencana: rekaman percakapan panjang yang dipotong per kalimat, bukan satu per satu. Coba dulu `percakapan-contoh.md`.
 
-Buka `daftar-rekam.html` di folder ini dengan browser: 299 baris (171 di antaranya obrolan istirahat `O-…`, boleh menyusul), dikelompokkan per tokoh, dengan tombol salin dan centang selesai.
+Untuk membaca naskah urut percakapan beserta ketawa dan gesturnya, buka `naskah-baca.html`.
+Buka `daftar-rekam.html` di folder ini dengan browser: 305 rekaman: 6 ketawa dan 299 baris (171 di antaranya obrolan istirahat `O-…`, boleh menyusul), dikelompokkan per tokoh, dengan tombol salin dan centang selesai.
 
 | Kode | Tokoh | Baris | Voice Design |
 |---|---|---|---|
-| S | Sekar | 152 | `An Indonesian woman in her early thirties, a caring close friend who happens to be a strength coach. Warm, low-medium pitch, casual everyday Indonesian conversation, relaxed, deadpan teasing humor, not a narrator, clear Indonesian pronunciation, close microphone, no background noise` |
-| D | Damar | 147 | `An Indonesian man in his late twenties, warm and upbeat strength coach, spontaneous, casual everyday Indonesian conversation, playfully overconfident, laughs at himself, deep masculine chest voice, solid and confident, encouraging but never shouting, clear Indonesian pronunciation, close microphone, no background noise` |
+| S | Sekar | 152 + 3 ketawa | `An Indonesian woman in her early thirties, a caring close friend who happens to be a strength coach. Warm, low-medium pitch, casual everyday Indonesian conversation, relaxed, deadpan teasing humor, not a narrator, clear Indonesian pronunciation, close microphone, no background noise` |
+| D | Damar | 147 + 3 ketawa | `An Indonesian man in his late twenties, warm and upbeat strength coach, spontaneous, casual everyday Indonesian conversation, playfully overconfident, laughs at himself, deep masculine chest voice, solid and confident, encouraging but never shouting, clear Indonesian pronunciation, close microphone, no background noise` |
 | A | Kak Anti | 0 | Tidak perlu direkam: memakai rekaman `A-00-…` dan `G-…` dari Pulau Naga (`aset/suara/`) |
 
 - Model **Eleven v3**, stability ±45%. Baris yang sangat pendek (`T-…`, `G-…`) boleh memakai Multilingual v2 kalau v3 melantur.
@@ -19,6 +20,8 @@ Buka `daftar-rekam.html` di folder ini dengan browser: 299 baris (171 di antaran
   saat istirahat; santai saja.
 - Istilah Inggris (*front squat*, *row*, *deadlift*, *curl*, *thruster*) dengarkan dulu satu per satu. Kalau salah ucap, tulis ejaan
   bunyinya di ElevenLabs, misalnya "skuat" atau "ded-lif".
+- **Ketawa** (`TAWA-S-1` … `TAWA-D-3`): 6 klip pendek, 1–2 detik, direkam terpisah lalu dipakai berulang. Kata dalam kurung siku adalah petunjuk
+  nada. Buat beberapa versi dan pilih yang wajar. Setelah terpasang, ubah `tawa.ada` di `naskah.js` menjadi `true`.
 - MP3 44,1 kHz 128 kbps, satu file per baris, nama file = ID persis (misalnya `B-SEKAR-1.mp3`).
 
 ## 2. Musik (Suno, mode Simple, tempel di Song description)

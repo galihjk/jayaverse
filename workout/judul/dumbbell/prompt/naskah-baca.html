@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Naskah Mengangkat Langit</title>
+<!-- Halaman baca: menggabungkan naskah.js, obrolan.js, dan gestur.js langsung dari filenya, jadi selalu sesuai isi terbaru. Cukup dibuka di browser. -->
+<style>body{font-family:system-ui,sans-serif;max-width:860px;margin:0 auto;padding:0 14px 60px;background:#f6f6f8;color:#222;line-height:1.45}
+header{position:sticky;top:0;background:#f6f6f8;padding:10px 0;border-bottom:1px solid #ddd}h1{font-size:20px;margin:0 0 6px}label{margin-right:16px;cursor:pointer}
+section{background:#fff;border-radius:10px;padding:10px 14px;margin:12px 0}h2{font-size:14px;margin:0 0 6px;color:#666;font-weight:600}
+.b{display:grid;grid-template-columns:62px 1fr;gap:10px;padding:4px 0}.S{color:#c2375f;font-weight:600}.D{color:#a85b00;font-weight:600}.A{color:#1b6d9c;font-weight:600}
+.k{display:inline-block;background:#ffe9a8;border-radius:6px;padding:1px 8px;font-size:13px;margin:2px 6px 0 0}.g{color:#888;font-size:12.5px}.t{border-top:1px dashed #ccc;margin-top:6px;padding-top:6px}
+body:not(.gestur) .g{display:none}[hidden]{display:none}</style></head><body>
+<header><h1>Naskah Mengangkat Langit</h1><label><input type="checkbox" id="ketawa"> Hanya yang ada ketawanya</label><label><input type="checkbox" id="gestur"> Tampilkan gestur</label><span id="jumlah"></span></header><main></main>
+<script src="../naskah.js"></script><script src="../obrolan.js"></script><script src="../gestur.js"></script>
+<script>
+const N = NASKAH, G = PL.GESTUR, T = PL.TUTUP, NAMA = N.tokoh, KETAWA = { tawa: 'tertawa', kekeh: 'terkekeh' }, buat = (tag, kelas, teks) => { const e = document.createElement(tag); e.className = kelas; e.textContent = teks || ''; return e; };
+const kelompok = new Map(), syarat = Object.fromEntries(N.obrolan.map(o => [o.id, o.syarat]));
+for (const b of N.baris) { const o = /^O-(.+)-\d+$/.exec(b.id), c = /^(C\d)-/.exec(b.id), k = o ? 'Obrolan: ' + o[1] + (syarat[o[1]] ? ' (muncul saat: ' + syarat[o[1]] + ')' : '') : c ? 'Cerita istirahat ' + c[1] : b.bagian; if (!kelompok.has(k)) kelompok.set(k, []); kelompok.get(k).push(b); }
+let ada = 0;
+for (const [judul, baris] of kelompok) {
+  const s = buat('section'), tanda = (e, siapa, g, kapan) => { if (KETAWA[g]) { e.append(buat('span', 'k', `😄 ${NAMA[siapa]} ${KETAWA[g]} ${kapan}`)); s.dataset.ketawa = 1; } }; s.append(buat('h2', '', judul));
+  for (const b of baris) {
+    const r = buat('div', 'b'), isi = buat('div'), [aku, dia] = (G[b.id] || '').split('/'), lain = b.tokoh === 'S' ? 'D' : 'S'; isi.append(buat('div', '', b.teks)); (aku || '').split('>').forEach(g => tanda(isi, b.tokoh, g, 'sambil bicara (gestur saja)')); tanda(isi, lain, dia, 'saat mendengar (gestur saja)');
+    isi.append(buat('div', 'g', `${b.id} · ${b.rasa || ''}${aku ? ' · gestur: ' + aku.replace(/>/g, ' → ') : ''}${dia ? ' · pendengar: ' + dia : ''}`)); r.append(buat('div', b.tokoh, NAMA[b.tokoh]), isi); s.append(r);
+    if (T[b.id]) { const t = buat('div', 't'); T[b.id].forEach((g, i) => tanda(t, 'SD'[i], g, 'sebagai penutup (kadang bersuara)')); t.append(buat('div', 'g', `penutup · Sekar: ${T[b.id][0]} · Damar: ${T[b.id][1]}`)); s.append(t); }
+  }
+  if (s.dataset.ketawa) ada++; document.querySelector('main').append(s);
+}
+const k = document.querySelector('#ketawa'), atur = () => { document.querySelectorAll('section').forEach(s => { s.hidden = k.checked && !s.dataset.ketawa; }); document.querySelector('#jumlah').textContent = `${ada} dari ${kelompok.size} bagian ada ketawanya`; };
+k.onchange = atur; document.querySelector('#gestur').onchange = e => document.body.classList.toggle('gestur', e.target.checked); atur();
+</script></body></html>
