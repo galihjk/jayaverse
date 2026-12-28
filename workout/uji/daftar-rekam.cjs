@@ -30,7 +30,7 @@ button{cursor:pointer;padding:4px 8px;font-size:12px}</style></head><body>
 for (const [k, nama] of Object.entries(tokoh)) {
   const bs = baris.filter(b => b.tokoh === k); if (!bs.length) continue;
   h += `<h2>${esc(nama)} (${bs.length} baris)</h2>`;
-  for (const b of bs) h += `<div class="r" data-id="${esc(b.folder + b.id)}"><input type="checkbox"><div class="id">${esc(b.id)}.mp3<div class="folder">${esc(b.folder)}</div></div><div>${esc(b.teks)}<div class="rasa">rasa: ${esc(b.rasa)}</div></div><div><button data-c="${esc(b.teks)}">Salin teks</button> <button data-c="${esc(b.id)}">Salin nama</button></div></div>`;
+  for (const b of bs) h += `<div class="r" data-id="${esc(b.folder + b.id)}"><input type="checkbox"><div class="id">${esc(b.id)}.mp3<div class="folder">${esc(b.folder)}</div></div><div>${esc(b.ucap || b.teks)}<div class="rasa">rasa: ${esc(b.rasa)}</div></div><div><button data-c="${esc(b.ucap || b.teks)}">Salin teks</button> <button data-c="${esc(b.id)}">Salin nama</button></div></div>`;
 }
 h += `<script>
 const K='rekam-jayaverse';const s=JSON.parse(localStorage.getItem(K)||'{}');

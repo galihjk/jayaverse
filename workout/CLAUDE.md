@@ -102,6 +102,9 @@ Halaman sendiri: `judul/dumbbell/index.html`, dibuka dari galeri lewat `halaman`
   teks naskah, bukan data pemain, ke Microsoft); tanpa itu, teks saja. Setelah MP3 ada, ubah menjadi `true`.
 - **Suara Damar tidak harus gagah** (keputusan pemilik 28-12-2026, menggantikan prinsip lama): acuannya rekaman pembuka di `judul/dumbbell/suara/` yang ia
   setujui; hangat, spontan, dan nadanya boleh naik saat gelagapan atau bersemangat. Jangan direndahkan atau diminta diulang karena kurang berat.
+- Embusan napas di rekaman memakai petunjuk `[sighs]` saja; "Fyuh" yang ditulis ikut dibaca sebagai kata (temuan pemilik). Subtitle tetap `teks`, rekaman memakai `ucap`.
+- **Obrolan sudah diperiksa pemilik satu per satu** (28-12-2026). Jumlahnya tidak harus tetap; hasil simulasi: di bawah ±30, obrolan yang sama makin sering terulang antarsesi, dan yang tanpa syarat (`Bebas`) sebaiknya tidak dikurangi lagi. Bila penyemangat ditambah: mengajak, bukan menekan (dibahas lagi bila pemilik minta).
+- Obrolan "tumben" memakai `hening: 4` di `obrolan.js`: keduanya diam ±4 detik dulu (Damar mengatur napas, Sekar melirik), supaya tegurannya masuk akal. Diambil dari waktu istirahat.
 - **Rekaman ElevenLabs dibuat sebagai percakapan panjang** lalu dipotong per kalimat. `uji/naskah-rekam.cjs` menyusun baris yang belum direkam menjadi
   `prompt/naskah-rekam.html`. Cara potong: `silencedetect` (−38 dB, 0,12 dtk) + transkripsi lokal (filter `whisper` ffmpeg, model ggml-small) untuk mencocokkan
   kalimat; volume −17 LUFS (setara Kak Anti), mono 96 kbps. Baris yang sudah ada diberi `"rekaman":"suara/"`, jadi boleh dicicil.

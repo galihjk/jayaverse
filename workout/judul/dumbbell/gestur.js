@@ -16,22 +16,22 @@
   };
   const T = PL.TUTUP = { 'C2-6': ['tawa', 'geleng'], 'C3-6': ['kekeh', 'geleng'], 'C5-5': ['kekeh', 'tawa'], 'C6-5': ['kekeh', 'geleng'] };
   const O = PL.GESTUR_OBROLAN = {
-    tumben: 'lipat/kaget | pelan/simak | angguk = geleng,tawa', favorit: 'minum/angguk | jempol/simak | minum/geleng | lemas/lipat | geleng/tawa = geleng,tawa',
-    tangga: 'tinggi/simak | jempol/jago | satu/lipat | pinggang/garuk | entah/geleng | jempol/kekeh = kekeh,tawa', galon: 'pikir/simak | jempol/lipat | kamu/garuk | entah/kaget | dahi/kekeh | tolak/geleng = geleng,kekeh',
-    belanja: 'angkat/simak | lipat/dahi | satu/geleng | satu/garuk | pasrah/kekeh = kekeh,geleng', kursi: 'kaki/kekeh | pelan/angguk', gorengan: 'usap/simak | pinggang/kaget | satu/lipat | satu/garuk | besar/dahi | kamu/tawa = geleng,tawa',
-    air: 'minum/angguk | besar/simak | jempol/jago | garuk/kaget | geleng/kekeh = geleng,kekeh', jemuran: 'pikir/simak | jempol/simak | lipat/pikir | garuk/lipat | syukur/garuk = geleng,garuk',
-    lemari: 'geser/simak | pinggang/usap | geser/kekeh | kamu/pasrah | kaget/angguk | entah/tawa = tawa,geleng', dumbbell: 'pikir/simak | satu/simak | kaget/kekeh | angkat/pikir | angguk/angguk = kekeh,angguk',
-    'tanya-kabar': 'buka/simak | dada/angguk | dengar>dada/kekeh', 'tanya-makan': 'pikir/simak | usap/geleng | pinggang/garuk = geleng,kekeh', 'tanya-berat': 'pikir/simak | pasrah/kekeh | jempol/tawa = kekeh,tawa',
-    'tanya-hewan': 'pikir/simak | jago/dahi | dahi/tawa | jempol/geleng | satu/tawa = geleng,tawa', 'tanya-naik': 'tinggi/pikir | entah/dahi | garuk/kaget | lipat/simak | pinggang/pikir | pasrah/tawa = geleng,tawa',
+    tumben: 'lipat/kaget | pelan/simak | angguk = geleng,tawa', favorit: 'minum/angguk | jempol>jago/simak | minum/simak | kaget/lipat | geleng/tawa = geleng,tawa',
+    tangga: 'jago/simak | kaget>tinggi/jago | satu>garuk/lipat | geleng/pasrah = tawa,tawa', galon: 'pikir/simak | jempol/lipat | kamu/garuk | entah/kaget | dahi/kekeh | tolak/geleng = geleng,kekeh',
+    kursi: 'tolak/kaget | pinggang/garuk | dahi/geleng | pelan>buka/angguk = angguk,jempol', gorengan: 'usap/simak | pinggang/tolak | satu/lipat | satu/garuk | besar/dahi | kamu/tawa = geleng,tawa',
+    
+    lemari: 'geser/simak | pinggang/usap | geser/simak | jempol/jago | geser>pasrah/simak | kaget/pasrah = tawa,geleng', dumbbell: 'pikir/simak | satu/simak | kaget/kekeh | angkat/pikir | angguk/angguk = kekeh,angguk',
+    'tanya-kabar': 'buka/simak | dada/angguk | dada>jempol/angguk', 'tanya-makan': 'pikir/simak | usap/geleng | pinggang/garuk = geleng,kekeh', 'tanya-berat': 'pikir/simak | pasrah/kekeh | jempol/tawa = kekeh,tawa',
+    'tanya-hewan': 'pikir/simak | jago/dahi | dahi/tawa | jempol/geleng | geleng>minum/pasrah = geleng,tawa', 'tanya-naik': 'tinggi/pikir | entah/dahi | garuk/kaget | lipat/simak | pinggang/pikir | entah/dahi = kekeh,geleng',
     'tanya-galon': 'angkat/simak | jempol>dada/kekeh | geleng/garuk = kekeh,geleng',
-    'g-squat-guna': 'kaki/simak | jago/lipat | pinggang/pikir | satu/geleng | jempol/kekeh = kekeh,tawa', 'g-row-nama': 'pikir/simak | dayung/simak | dayung/lipat | geleng/kaget | dahi/kekeh = tawa,garuk',
-    'g-rdl-guna': 'kaki/simak | jago>kaki/simak | tolak/kekeh | jempol/geleng | pasrah/tawa = geleng,tawa', 'g-press-guna': 'dorong/simak | garuk/simak | pinggang/pikir | entah/dahi | geleng/pasrah = geleng,kekeh',
+    'g-squat-guna': 'kaki/simak | jago/simak | pikir/angguk | jago>satu/simak | lipat/garuk = geleng,tawa', 'g-row-nama': 'garuk/simak | dayung/angguk | kaki/pikir | dahi/kaget | garuk/geleng = tawa,kekeh',
+    'g-rdl-guna': 'kaki/simak | jago>kaki/simak | tolak/kekeh | jempol/geleng | pasrah/tawa = geleng,tawa', 'g-press-guna': 'dorong/simak | usap/simak | angkat/geleng | garuk>dorong/kaget | geleng/pasrah = kekeh,tawa',
     'g-lunge-nama': 'pikir/simak | geser/simak | entah/lipat | kaki/pikir | dahi/angguk = kekeh,geleng', 'g-curl-nama': 'pikir/simak | gulung/simak | garuk/geleng | satu/pikir | jago/dahi | pasrah/tawa = geleng,tawa',
     hangat: 'buka/angguk | kaki/simak | lipat/kaget | geleng/kekeh = tawa,geleng', 'keringat-b': 'usap>minum/usap | tolak/angguk', gemetar: 'kaki/simak | angguk/usap | garuk/lipat | pelan/pasrah = kekeh,geleng',
-    kopi: 'minum/simak | lipat/angguk | pasrah/geleng | entah/dahi | kaget/kekeh | pinggang/garuk = geleng,kekeh', sarapan: 'usap/simak | aduk/pikir | tolak/kaget | aduk/dahi | tolak/kekeh = kekeh,geleng',
-    makanmalam: 'dengar/simak | lipat/garuk | entah/geleng | pinggang/garuk | dengar/dahi | pasrah/tawa = geleng,tawa', jumat: 'syukur/syukur | syukur/angguk', akhirpekan: 'usap/simak | kamu/kaget | satu/lipat | pinggang/dahi | pasrah/kekeh = kekeh,geleng',
+    sarapan: 'usap/simak | aduk/pikir | tolak/kaget | aduk/dahi | tolak/kekeh = kekeh,geleng',
+    makanmalam: 'dengar/simak | lipat/garuk | entah/geleng | pinggang/garuk | dengar/dahi | pasrah/tawa = geleng,tawa', jumat: 'syukur/syukur | syukur/angguk', akhirpekan: 'lemas/simak | pinggang/simak | kaget>dada/simak | entah/pasrah = kekeh,geleng',
     berdua1: 'buka/angguk | pikir/kaget | entah/geleng | jempol/tawa = kekeh,tawa', berdua2: 'ajak/simak | kepal/kaget | kamu/kepal = kekeh,tawa', sendiri2: 'entah/kekeh | tolak/angguk | usap/geleng',
-    lama: 'sapa/sapa | sapa>pelan/angguk', kemarin: 'jempol>pelan/angguk | jago/geleng', pertama: 'pelan/angguk | kaki>pasrah/kekeh', penuh1: 'kepal/jempol | jempol/kepal',
+    lama: 'sapa/sapa | sapa>pelan/angguk', kemarin: 'jempol>pelan/angguk | jago/geleng', pertama: 'pelan/angguk | lemas>garuk/kekeh', penuh1: 'kepal/jempol | jempol/kepal',
     'pulau-a': 'pikir/simak | satu/simak | dengar/lipat | kekeh/kaget | pasrah/kekeh | tolak/tawa = tawa,geleng', 'pulau-d': 'usap/simak | lipat/pikir | dahi/kekeh = geleng,tawa', 'pulau-f': '/angguk | tinggi/angguk'
   };
   N.obrolan.forEach(o => { const [isi, akhir] = (O[o.id] || '').split('='), g = isi.split('|').map(x => x.trim()); o.baris.forEach((id, i) => { if (g[i]) G[id] = g[i]; });
