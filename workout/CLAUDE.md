@@ -89,7 +89,15 @@ Halaman sendiri: `judul/dumbbell/index.html`, dibuka dari galeri lewat `halaman`
 - **Cerita dan rincian hanya di waktu istirahat** (masukan pemilik); di pembuka, pemanasan, dan sesudah set cukup kalimat pendek.
 - Di akhir, pulau naik melewati kepala pelatih dan kamera mundur (`M.terangkat`, `pandang`) sebelum "Lihat ke atas" diucapkan.
 - **Obrolan istirahat** (`istirahat()`, `obrolan.js`): waktu istirahat diisi obrolan pendek yang dipilih dari yang paling lama tidak terdengar
-  (riwayat `jayaverse-dumbbell-obrolan`), menurut syarat (jam, hari, berdua, pulau, dst.). Sesi pertama memakai cerita `CERITA`.
+  (riwayat `jayaverse-dumbbell-obrolan`), menurut syarat (jam, hari, berdua, pulau, dst.).
+- **Cerita pulau (`CERITA` C1..C6) "sekali dengar"** (setuju pemilik 29-12-2026): didahulukan sampai pernah diputar, dicatat walau sesinya dihentikan, lalu ikut
+  antrean seperti obrolan biasa di pulau dan putarannya sendiri. Dulu ditentukan oleh sesi yang tamat, sehingga terulang bila sesi pertama tidak selesai.
+- **Obrolan sesi sebelumnya dihindari** (`BARU_SAJA`); bila sisa waktunya pendek dan tidak ada yang segar, diisi gerakan saja. Angkanya dari simulasi: makin banyak
+  dihindari, makin sering istirahat Bugar tanpa obrolan.
+- **Omongan pendek** (`pendek: true`, naskah dikoreksi pemilik 29-12-2026): mengisi sisa waktu yang tidak cukup untuk obrolan biasa. Belum direkam (kredit habis);
+  obrolan tanpa `rekaman` tidak diputar, supaya suara browser tidak menyela. Beri `rekaman: true` setelah MP3-nya ada.
+- **Istirahat tidak boleh kaku** (masukan pemilik 29-12-2026: "diem tegak, terpaku pada pijakannya"): pelatih berjalan mendekat dan berpindah (`pindah`, `PL.tempat`),
+  dan jeda antarobrolan diisi gerakan pelan (`sela`, gestur `SELA`). Diam sungguhan hanya di obrolan "tumben". Langkahnya pelan, rendah, dan jarang (masukan pemilik: "dilembutkan, sewajarnya aja"). Sebelum mengambil dumbbell keduanya kembali ke tempat.
 - Tidak ada isyarat silang tangan untuk jeda (tangan memegang dumbbell): Spasi, Esc, atau tombol; pindah tab = jeda. → = lewati.
 - **Pencari posisi** (permintaan pemilik 27-12-2026, meniru Pulau Naga): panel besar dengan gambar kamera di awal; selama bermain
   panelnya hanya garis badan. Semua pemain hilang ±4 dtk → permainan menunggu (`M.tahan`: `cari` → `hitung` → lanjut dari awal
@@ -134,6 +142,8 @@ Dipakai permainan, `prototipe/roh.html` (panggung polos dengan tombol), dan `pro
   (tempo + petunjuk + napas) dan `pose(u)`; `tangan.v` = genggaman relatif bahu, x ke arah luar badan.
 - Uji: `?gerak=squat&siapa=dia-p&sudut=-45&zum=1.5&ty=0.85&polos`, foto dengan `uji/cdp.cjs` (syarat
   `!!(window.PL&&PL.keadaan&&PL.keadaan.siap)`).
+- `langkah.js`: langkah kaki saat istirahat dan ambil/taruh. Telapak dikunci di lantai lalu dipindah bergantian, badan mengikuti; dumbbell di lantai dihindari.
+  Saat latihan kaki kembali diatur pose. Uji: `node uji/uji-langkah.cjs` (telapak tidak meluncur, tidak menginjak dumbbell, sempat pulang).
 - `roh-hidup.js`: pegas per bagian badan (panggul memimpin, lengan dan kepala menyusul), napas, perpindahan berat, kain, partikel.
   Hasil `pose()` wajib disalin sebelum diubah, karena memuat larik bersama (pernah membuat dumbbell naik perlahan).
 - `roh-lukis.js`: badan bukan mesh, tetapi ruas membulat yang dihitung di shader (tanpa jari, tanpa kerut). Aura = siluet yang

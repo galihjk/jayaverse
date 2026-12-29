@@ -7,6 +7,7 @@
 // penuh (set barusan genap), pulau1 pulau2 pulau3 (hanya di pulau itu), usai-<gerakan> (gerakan itu termasuk dua set terakhir),
 // hening (detik) = keduanya diam dulu selama itu sebelum kalimat pertama; diambil dari waktu istirahat, tidak menambah durasi.
 // rekaman: true = semua kalimatnya sudah ada di suara/O-<id>-<nomor>.mp3. Kalau kalimatnya diubah, buang tandanya sampai direkam ulang.
+// pendek: true = hanya dipakai saat sisa istirahat tidak cukup untuk obrolan biasa. Obrolan tanpa `rekaman` tidak diputar.
 // rekaman: 'baru' = direkam dengan suara Voice Design kedua, MP3-nya di suara-baru/. Satu obrolan tidak boleh mencampur kedua suara.
 // awal sesi2 sesi3 (sedang di pulau pertama / kedua / ketiga), kristal (kristalnya sudah tumbuh). Batasan: tanpa sindiran soal bentuk badan, tanpa janji hasil,
 // tanpa mengaku tahu hal yang tidak dibaca kamera.
@@ -56,7 +57,13 @@
     // ---------- Pulau yang sedang diangkat (3) ----------
     { id: 'pulau-a', rekaman: 'baru', syarat: 'pulau1', ke: 'RRRRRR', isi: [['D', 'Eh, kalau punya rumah di situ, kamu mau di sebelah mana?'], ['S', 'Dekat air terjun.'], ['D', 'Berisik, lho.'], ['S', 'Daripada dekat kamu.'], ['D', 'Lah.'], ['S', 'Bercanda.']] },
     { id: 'pulau-d', rekaman: 'baru', syarat: 'pulau2 kristal', ke: 'RRR', isi: [['D', 'Eh, kristalnya kalau kena matahari silau nggak, ya?'], ['S', 'Kamu kan pakai visor.'], ['D', 'Oh iya.']] },
-    { id: 'pulau-f', rekaman: 'baru', syarat: 'pulau3', ke: 'UP', isi: [['S', 'Lihat garis tipis itu? Nanti di situ menaranya.'], ['D', 'Wih, tinggi juga, ya.']] }
+    { id: 'pulau-f', rekaman: 'baru', syarat: 'pulau3', ke: 'UP', isi: [['S', 'Lihat garis tipis itu? Nanti di situ menaranya.'], ['D', 'Wih, tinggi juga, ya.']] },
+    // ---------- Omongan pendek: pengisi sisa waktu yang tidak cukup untuk obrolan lain (5). Tanpa `rekaman` = belum direkam, jadi belum diputar ----------
+    { id: 'p-angin', pendek: true, ke: 'RR', isi: [['S', 'Anginnya enak, ya.'], ['D', 'Iya, syal kita jadi terbang, kayak pahlawan.']] },
+    { id: 'p-keren', pendek: true, ke: 'RR', isi: [['D', 'Tadi aku kelihatan keren nggak?'], ['S', 'Kelihatan capek.']] },
+    { id: 'p-habisini', pendek: true, ke: 'RR', isi: [['D', 'Habis ini apa, sih?'], ['S', 'Pelatih masa nggak tahu?']] },
+    { id: 'p-kilo', pendek: true, ke: 'RR', isi: [['S', 'Dumbbell-mu berapa kilo?'], ['D', 'Nggak seberat beban hidup.']] },
+    { id: 'p-keringat', pendek: true, ke: 'RR', isi: [['D', 'Kok kamu nggak keringetan?'], ['S', 'Nggak kelihatan aja.']] }
   ];
   // tiap kalimat menjadi satu baris naskah: O-<id>-<nomor>
   N.obrolan.forEach(o => { o.baris = o.isi.map(([tokoh, teks, jeda], i) => { const id = `O-${o.id}-${i + 1}`; N.baris.push({ id, bagian: 'obrolan istirahat', tokoh, teks, rasa: o.ke[i] === 'R' ? 'mengobrol dengan rekan' : 'mengobrol dengan pemain', ke: o.ke[i], jeda, rekaman: o.rekaman === 'baru' ? 'suara-baru/' : o.rekaman ? 'suara/' : undefined }); return id; }); });

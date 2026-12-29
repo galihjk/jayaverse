@@ -16,6 +16,8 @@
   };
   const T = PL.TUTUP = { 'C2-6': ['tawa', 'geleng'], 'C3-6': ['kekeh', 'geleng'], 'C5-5': ['kekeh', 'tawa'], 'C6-5': ['kekeh', 'geleng'] };
   const O = PL.GESTUR_OBROLAN = {
+    'p-angin': 'buka/simak | jago/angguk = geleng,kekeh', 'p-keren': 'jago/simak | lipat/kaget = kekeh,pasrah', 'p-habisini': 'pikir/simak | kamu/garuk = geleng,kekeh',
+    'p-kilo': 'kamu/simak | pasrah/angguk = tawa,kekeh', 'p-keringat': 'kamu/simak | usap/kaget = kekeh,angguk',
     tumben: 'lipat/kaget | pelan/simak | angguk = geleng,tawa', favorit: 'minum/angguk | jempol>jago/simak | minum/simak | kaget/lipat | geleng/tawa = geleng,tawa',
     tangga: 'jago/simak | kaget>tinggi/jago | satu>garuk/lipat | geleng/pasrah = tawa,tawa', galon: 'pikir/simak | jempol/lipat | kamu/garuk | entah/kaget | dahi/kekeh | tolak/geleng = geleng,kekeh',
     kursi: 'tolak/kaget | pinggang/garuk | dahi/geleng | pelan>buka/angguk = angguk,jempol', gorengan: 'usap/simak | pinggang/tolak | satu/lipat | satu/garuk | besar/dahi | kamu/tawa = geleng,tawa',

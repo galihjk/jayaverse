@@ -1,0 +1,18 @@
+// uji-langkah.cjs — langkah kaki pelatih saat istirahat (pelatih/langkah.js): telapak yang menapak tidak boleh meluncur, kaki tidak menginjak
+// dumbbell, dan pelatih selalu sempat kembali ke tempatnya. Jalankan dari folder workout: node uji/uji-langkah.cjs
+process.chdir(require("path").join(__dirname, ".."));
+const fs=require("fs"),vm=require("vm");const ctx={console,structuredClone};ctx.window=ctx;vm.createContext(ctx);let gagal=0;const cek=(b,n,i)=>{if(!b)gagal++;console.log((b?"OK    ":"GAGAL ")+n.padEnd(52)+i)};
+for(const f of['pelatih-tubuh','pelatih-gerak','roh-hidup','isyarat','langkah'])vm.runInContext(fs.readFileSync('pelatih/'+f+'.js','utf8'),ctx);
+const {PL}=ctx,{sin,cos,hypot,abs,max}=Math;const src=fs.readFileSync('pelatih/roh.js','utf8');const fn=src.slice(src.indexOf('  const rumah = '),src.indexOf('  // ---------- Merakit satu sosok'));
+const st={siapa:'dua',gerak:'bicara'};const mel=new Function('PL','st','cos','sin','random','SERONG_ALAT',fn+';return melangkah')(PL,st,cos,sin,Math.random,0.55);
+for(const fps of[60,25]){const dt=1/fps;let slip=0,slipMaks=0,reach=0,reachN=0,n=0,drop=0,dekat=9,langkah=0,pulang=[],kecMaks=0;
+for(let ul=0;ul<8;ul++)for(const i of[0,1]){const t={x:i?1.15:-1.15,xk:i?1.15:-1.15,zk:0,hk:i?-.55:.55,skala:i?1:.94,K:PL.kerangka(!i),hidup:PL.Hidup(i),kaki:PL.Langkah(),tGeser:3,geser:[0,0],vh:0};PL.giliran=-1;PL.alat='lantai';let w=0,lama=null,lamaA=[0,0];const arah=i?-1:1;
+ const jalan=(id,d,h)=>{st.gerak=id;const g=PL.GERAKAN[id];w=0;for(let e=0;e<d;e+=dt){w+=dt;t.tujuH=h;const wh=g.rehat?3.5:8;t.vh+=(wh*wh*(h-t.hk)-2*wh*t.vh)*dt;t.hk+=t.vh*dt;t.hidup.maju(g,w,w,dt);const x0=t.xk,z0=t.zk;const p=mel(t,i,g,dt);kecMaks=max(kecMaks,hypot(t.xk-x0,t.zk-z0)/dt);const r=PL.selesaikan(t.K,p);drop=max(drop,t.hidup.x.py-p.py);
+  const D=q=>[(cos(t.hk)*q[0]+sin(t.hk)*q[2])*t.skala+t.xk,q[1]*t.skala,(-sin(t.hk)*q[0]+cos(t.hk)*q[2])*t.skala+t.zk];const kini=r.sendi.map((s,k)=>{const T=PL.titikTulang(r.dq,13+k*9,[t.K.B[0]*(k?-1:1),.02,t.K.B[2]]);const e=hypot(...s.kaki.map((v,c)=>v-s.kakiSasaran[c]));if(e>.004){reachN++}reach=max(reach,e);return D(T)});
+  if(lama)kini.forEach((q,k)=>{const f=t.kaki.kaki[k];if(f.ay&&!lamaA[k])langkah++;const napak=!f.ay&&!lamaA[k]&&!f.bebas;lamaA[k]=!!f.ay;if(napak){n++;const v=hypot(q[0]-lama[k][0],q[2]-lama[k][2]);slip+=v;slipMaks=max(slipMaks,v/dt);if(PL.alat==='lantai'&&!g.alat){const cl=cos(.55),sl=sin(.55)*arah;for(const m of[1,-1]){const X=(cl*m*.33+sl*.07)*t.skala+t.x,Z=(-sl*m*.33+cl*.07)*t.skala;for(const a of[-.1,-.05,0,.05,.1])for(const b of[-.1,0,.08])dekat=Math.min(dekat,hypot(X+sl*a-(f.x+sin(f.a)*b),Z+cl*a-(f.z+cos(f.a)*b)))}}}});lama=kini;}};
+ PL.tempat=null;jalan('bicara',1.5,i?-.38:.34);PL.isyarat=['lemas','lemas'];
+ for(const [a,b,h]of[[.34,.24,1.1],[.18,.34,.13],[.44,.30,1.1],[.24,.44,.4],[.14,.3,1.1]]){PL.tempat=[{x:a,z:b},{x:a,z:b}];jalan('bicara',6,h*arah)}PL.tempat=null;let el=0;while(!(abs(t.xk-t.x)<.09&&abs(t.zk)<.09&&!t.kaki.jalan)&&el<6){jalan('bicara',dt,.34*arah);el+=dt}pulang.push(el);jalan('ambil',3.3,.55*arah);PL.alat='tangan';lama=null;jalan('squat',2,-.0);PL.alat='lantai';lama=null}
+console.log("# "+fps+" gambar/dtk, "+langkah+" langkah");
+cek(slipMaks<0.005,"telapak yang menapak tidak meluncur",(1000*slipMaks).toFixed(1)+" mm/dtk");cek(reach<0.004,"panjang kaki cukup, telapak tidak terseret",(1000*reach).toFixed(1)+" mm");
+cek(dekat>0.09,"kaki tidak menginjak dumbbell","jarak "+dekat.toFixed(3)+" m");cek(max(...pulang)<2.8,"sempat kembali sebelum mengambil dumbbell",max(...pulang).toFixed(1)+" dtk");cek(langkah>200,"pelatih memang berjalan",langkah+"")}
+console.log(gagal?"\n"+gagal+" GAGAL":"\nsemua OK");process.exit(gagal?1:0);

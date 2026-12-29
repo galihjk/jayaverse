@@ -18,7 +18,7 @@
   // Berbicara: tahap[0] = siapa yang bicara ('p' / 'l'); gestur, anggukan, dan reaksi pendengar diisi di Hidup.maju
   PL.GERAKAN.bicara = { nama: 'Bicara', otot: 'Gestur dan anggukan', sorot: [], rehat: true, bicara: true, fokus: 'Contoh pelatih berbicara bergantian. Yang satu bergestur, yang lain menyimak.',
     tahap: [['p', 0, 5.2, 'Halo! Siap berkeringat bareng kami?', ''], ['l', 0, 5.2, 'Ambil dumbbell-mu. Kita mulai pelan-pelan.', ''], ['p', 0, 5.2, 'Ingat, punggung tetap tegak, ya!', ''], ['l', 0, 5.2, 'Capek? Istirahat dulu juga boleh.', '']],
-    pose(u, info) { const w = info.waktu || 0, a = sin(w * 0.62), p = PL.GERAKAN.rehat.pose(0.4, info); return Object.assign(p, { px: 0.032 * a, py: 0.966, miring: -0.050 * a, putar: 0.07 * sin(w * 0.43), bahu: 0.01 }); } };
+    pose(u, info) { const w = info.waktu || 0, a = sin(w * 0.62), p = PL.GERAKAN.rehat.pose(0.4, info); return Object.assign(p, { px: 0.045 * a, py: 0.966, miring: -0.060 * a, putar: 0.07 * sin(w * 0.43), bahu: 0.01 }); } };
   // letak tangan saat bergestur (relatif bahu, x ke luar badan) + arah ibu jari
   const GESTUR = [ { v: [0.10, -0.27, 0.36], j: [1, 0.35, 0.1] }, { v: [0.30, -0.25, 0.29], j: [0.8, 0.6, -0.2] }, { v: [-0.02, -0.17, 0.33], j: [0.3, 1, -0.2] }, { v: [-0.09, -0.20, 0.17], j: [0.1, 1, 0.1] }, { v: [0.20, -0.08, 0.31], j: [-0.3, 0.5, -1] }, { v: [0.05, -0.40, 0.22], j: [0.2, 0.7, 0.8] } ];
 
@@ -125,8 +125,8 @@
       // satu lengan sedikit lebih dulu daripada yang lain
       if (!H.x) { H.x = p; H.v = nol(p); }
       // antara sikap istirahat dan gestur obrolan pegasnya dilunakkan dulu, supaya tangan dan badan berpindah pelan, tidak menyentak (usul pemilik)
-      const sikap = g.rehat ? (bicara || menyimak || namaIs ? 'obrol' : 'santai') : 'gerak'; if (sikap !== H.sikap) { H.tSikap = sikap === 'gerak' ? 9 : 0; H.sikap = sikap; } H.tSikap += dt;
-      const lunak = campur(sikap === 'obrol' ? 0.50 : 0.32, 1, halus(0.3, 1.5, H.tSikap));
+      const sikap = g.rehat ? PL.sela ? 'sela' : (bicara || menyimak || namaIs ? 'obrol' : 'santai') : 'gerak'; if (sikap !== H.sikap) { H.tSikap = sikap === 'gerak' ? 9 : 0; H.sikap = sikap; } H.tSikap += dt;
+      const lunak = campur(sikap === 'obrol' ? 0.50 : 0.32, sikap === 'sela' ? 0.60 : 1, halus(0.3, 1.5, H.tSikap));
       const langkah = max(1, Math.ceil(dt * 120)), h = dt / langkah;
       for (let k = 0; k < langkah; k++) for (const kunci in p) {
         const s = kunci === 'kaki' ? SIFAT.kaki : [SIFAT[kunci][0] * lunak, SIFAT[kunci][1] + 0.25 * (1 - lunak)];

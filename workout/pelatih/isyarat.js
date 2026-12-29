@@ -20,6 +20,12 @@
     simak: t => ({ dua: RAPAT, leng: 0.13, angguk: t > 1 ? 0.5 : 0, toleh: 0.02 }),
     lirik: t => ({ dua: RAPAT, toleh: 0.55 * naik(t, 0.7), leng: 0.08 * naik(t, 0.7) }),
     lemas: t => ({ bahu: 0.07 * ayun(t, 0.6), dua: K([0.10 + 0.02 * ayun(t, 2.4), -0.53, 0.06], [-0.1, 0, 1], [0.4, 0, -1]) }),
+    // --- penyambung antarobrolan: melemaskan badan tanpa berkata apa-apa
+    regang: t => ({ dua: K([0.06 - 0.10 * naik(t, 1.1), -0.35 + 0.92 * naik(t, 1.1) * (1 - naik(t - 2.1, 0.9)), 0.12], [-1, 0.2, 0.2], [1, -0.1, 0.2]), tunduk: -0.10 * naik(t, 1), bahu: 0.05 * naik(t, 1) }),
+    leher: t => ({ dalam: K([0.09, -0.585, 0.04], [-0.1, 0, 1], [0.4, 0, -1]), luar: K([-0.075, 0.075, -0.045], [0, 0.4, -1], [1, -0.3, 0.3]), leng: 0.24 * ayun(t, 0.28), tunduk: 0.08 }),
+    kibas: t => ({ dua: K([0.13 + 0.022 * ayun(t, 2.7), -0.55, 0.07 + 0.022 * cos(t * 15)], [-0.1, 0, 1], [0.4, 0, -1]), tunduk: 0.06 }),
+    santai: () => ({ luar: PINGGANG, dalam: K([0.10, -0.59, 0.05], [-0.1, 0, 1], [0.4, 0, -1]), leng: 0.06 }),
+    tengok: t => ({ dalam: PINGGANG, luar: K([0.10, -0.59, 0.05], [-0.1, 0, 1], [0.4, 0, -1]), toleh: 0.60 * naik(t, 0.9), tunduk: -0.16 * naik(t, 0.9) }),
     // --- bercanda dan mengobrol
     jago: t => ({ luar: K([0.20, 0.17 + 0.03 * abs(ayun(t, 0.9)), 0.10], [-0.3, 0.2, -1], [1, 0.05, 0]), dalam: PINGGANG, tunduk: -0.08 }),
     garuk: t => ({ luar: K([-0.05 + 0.018 * ayun(t, 3.2), 0.27, -0.03], [0, -0.4, 1], [1, 0.35, 0.1]), leng: 0.12, tunduk: 0.10 }),
