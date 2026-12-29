@@ -639,6 +639,8 @@
     const s = D.lajur;
     if (!s) return;
     s.t += dt;
+    // ajakan kembali tetap tampil selama masih ada pemain di samping (paling lama 8 dtk), supaya ia tahu posisinya
+    if (s.mode === 'tengah' && s.t < 8 && JW.gerak.aktif().some(p => p.geser)) s.dur = Math.max(s.dur, s.t + 0.4);
     if (s.dur != null && s.t > s.dur) { D.lajur = null; return; }
     const a = Math.min(1, s.t * 5, s.dur != null ? (s.dur - s.t) * 4 : 1);
     const bw = D.W * 0.075, bh = D.H * 0.085, gap = D.W * 0.012, y = D.H * 0.335;

@@ -55,7 +55,7 @@
     mode: null, jumlah: 1, pemain: [buatPemain(0), buatPemain(1)],
     video: null, aspek: 4 / 3, landmarker: null, tVideo: -1, waktu: 0,
     tim: { kecepatan: 0 }, tombol: new Set(),
-    tengahIkut: false,   // true = titik tengah geser mengikuti tempat pemain berdiri (diatur sesi: saat tidak ada rintangan lajur)
+    tengahIkut: false,   // true = titik tengah geser mengikuti tempat pemain berdiri (diatur sesi: saat papan lajur tidak tampil)
   };
 
   // pemain yang sedang ikut bermain. g.jumlah = pilihan awal di menu; jumlah yang ikut bisa berubah di tengah.

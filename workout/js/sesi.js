@@ -89,8 +89,9 @@
   const tHilang = [0, 0];
   function aturan(dt) {
     const st = JW.main.status;
-    // geser: di luar rintangan lajur, tempat pemain berdiri menjadi titik tengah baru (tidak perlu tepat kembali ke tengah)
-    G().tengahIkut = !!S.zona && !(D().lajur && D().lajur.mode === 'kelapa');
+    // geser: selama papan lajur tampil, titik tengah tetap, jadi pemain yang masih di samping terlihat di samping. Papan hilang
+    // (semua sudah di tengah, atau 8 dtk tidak kembali) = tempat berdiri menjadi titik tengah baru.
+    G().tengahIkut = !!S.zona && !D().lajur;
     tHilang[0] = tHilang[1] = 0;
     G().aktif().forEach(p => {
       const i = p.i, s = st.pemain[i];

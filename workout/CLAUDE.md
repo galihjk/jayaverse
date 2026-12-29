@@ -268,8 +268,10 @@ Keputusan teknis:
   Setelah kelapa lewat, lajur tengah disorot (kembali ke tengah).
 - **Geser dipermudah** (permintaan pemilik 29-12-2026: ruang sempit, apalagi berdua): cukup satu kaki melangkah ke samping lalu
   kembali. Ambangnya kecil karena salah baca hampir tidak merugikan (lajur tengah memang selalu kena). Dihitung lolos kalau sempat ke
-  lajur aman saat benda sudah dekat (`papan.lolos`; ✓ dan bunyi baru muncul saat itu, supaya pemain tidak kembali terlalu cepat). Di luar
-  rintangan lajur, tempat berdiri menjadi titik tengah baru (`g.tengahIkut`, diatur `aturan()` di `sesi.js`).
+  lajur aman saat benda sudah dekat (`papan.lolos`; ✓ dan bunyi baru muncul saat itu, supaya pemain tidak kembali terlalu cepat).
+  Titik tengah **tidak** ikut pindah setelah rintangan lewat (keputusan pemilik: supaya tidak mentok ke satu sisi): papan lajur tetap
+  menunjukkan pemain di samping sampai ia kembali. Baru kalau papan hilang (semua di tengah, atau 8 dtk tidak kembali) titik tengah
+  mengikuti tempat berdiri (`g.tengahIkut`, diatur `aturan()` di `sesi.js`).
   **Condong badan** (kaki tetap di tempat) sengaja tidak dipakai di sini; pemilik menyimpannya untuk judul lain. Bacanya: selisih bahu
   dan pinggul mendatar ± 0,25 tors; condong di atas ±30° ikut terbaca merunduk; cocok untuk benda setinggi badan, bukan yang menggelinding.
 - **Bilah kejar selalu penuh sebelum cerita berlanjut** (masukan pemilik 29-12-2026; dulu waktu habis = lanjut walau belum penuh):
