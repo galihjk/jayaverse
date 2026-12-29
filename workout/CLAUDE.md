@@ -20,7 +20,8 @@ Prompt untuk alat AI luar (Codex, Dreamina, gambar, Suno, ElevenLabs) judul pert
    (`judul/dumbbell/prompt/`) → rilis. Klip Dreamina untuk pembuka/penutup diputuskan setelah pemilik mencoba.
 2. Tombol **"Powered by Netlify"** muncul di pojok kanan bawah situs, tepat di area Gelang Jaya (HUD). Pemilik diminta
    mengecek pengaturannya di dasbor Netlify; kalau tidak bisa dimatikan, cari jalan lain.
-3. Setel ambang dari masukan uji kamera pemilik (tombol `T` menampilkan angka mentah).
+3. Setel ambang dari masukan uji kamera pemilik (tombol `T` menampilkan angka mentah). Geser yang dipermudah dan berpapasan beda
+   tinggi (29-12-2026) **belum dicoba dengan kamera**.
 
 ## Mengangkat Langit (judul kedua, dumbbell, dewasa)
 Halaman sendiri: `judul/dumbbell/index.html`, dibuka dari galeri lewat `halaman` di `daftar.js`. **Tidak memakai mesin `js/`** kecuali
@@ -265,6 +266,16 @@ Keputusan teknis:
   posisinya sendiri (masukan pemilik 26-12-2026), jadi ada **papan tiga lajur** di bawah ikon (merah = kelapa, hijau =
   aman, bulatan tiap pemain di lajurnya, ✓ kalau benar) + lintasan putus-putus dan bayangan merah di titik tabrakan.
   Setelah kelapa lewat, lajur tengah disorot (kembali ke tengah).
+- **Geser dipermudah** (permintaan pemilik 29-12-2026: ruang sempit, apalagi berdua): cukup satu kaki melangkah ke samping lalu
+  kembali. Ambangnya kecil karena salah baca hampir tidak merugikan (lajur tengah memang selalu kena). Dihitung lolos kalau sempat ke
+  lajur aman saat benda sudah dekat (`papan.lolos`; ✓ dan bunyi baru muncul saat itu, supaya pemain tidak kembali terlalu cepat). Di luar
+  rintangan lajur, tempat berdiri menjadi titik tengah baru (`g.tengahIkut`, diatur `aturan()` di `sesi.js`).
+  **Condong badan** (kaki tetap di tempat) sengaja tidak dipakai di sini; pemilik menyimpannya untuk judul lain. Bacanya: selisih bahu
+  dan pinggul mendatar ± 0,25 tors; condong di atas ±30° ikut terbaca merunduk; cocok untuk benda setinggi badan, bukan yang menggelinding.
+- **Bilah kejar selalu penuh sebelum cerita berlanjut** (masukan pemilik 29-12-2026; dulu waktu habis = lanjut walau belum penuh):
+  `sampaiPenuh(lama, tiap)` di `alur.js`. Lewat waktunya, sisanya terisi sendiri, jadi tidak pernah buntu.
+- **Berpapasan** (`periksaPapasan` di `gerak.js`): posisi saja tidak bisa menunjukkan orangnya bertukar, jadi ukuran berdiri difoto saat
+  berdekatan lalu dicocokkan dengan tinggi badan sesudah berjauhan. Lompat yang terbaca > 2 dtk = garis dasar salah, diukur ulang.
 - **Langkah dari dua sumber**: lutut/mata kaki/ujung kaki terangkat, atau **ayunan badan** (bahu+pinggul naik tiap
   langkah) untuk pemain bergamis/rok panjang yang lututnya tidak terdeteksi (masukan pemilik). Ayunan baru dihitung
   kalau ada ayunan kedua dalam 1,2 dtk; dua sumber yang berdekatan < 0,22 dtk dihitung satu langkah.
@@ -319,7 +330,7 @@ Pulau Naga harus lewat http(s) (fetch JSON + kamera); `file://` gagal. Server ha
   **CDP** dengan waktu sungguhan, screenshot `<awalan>-<detik>.png` + cetak laporan bot dan error. `--syarat` menunggu
   keadaan tertentu dulu (mis. ikon merunduk tampil). Simpan screenshot di scratchpad. `--virtual-time-budget` **tidak
   bisa dipakai** karena waktu virtual macet saat audio diputar. Satu permainan penuh berdua ±18 menit waktu nyata.
-- `node workout/uji/uji-gerak.cjs`: uji logika deteksi kamera (merunduk/membungkuk, gabung/keluar, wilayah kursor) di
+- `node workout/uji/uji-gerak.cjs`: uji logika deteksi kamera (merunduk/membungkuk, gabung/keluar, wilayah kursor, geser, berpapasan) di
   Node dengan pose buatan lewat `landmarker` palsu. Jalankan setiap kali mengubah `gerak.js`; tambah skenario di sana.
 - `node workout/uji/daftar-rekam.cjs <keluaran.html> <naskah.json> [...]`: halaman daftar rekam ElevenLabs untuk
   pemilik (salin teks, salin nama file, folder tujuan MP3); menerima juga `naskah.js`. Contoh: `prompt/05-daftar-rekam.html` dibuat dari

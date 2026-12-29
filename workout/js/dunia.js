@@ -631,9 +631,10 @@
   }
 
   // Papan tiga lajur di bawah ikon isyarat: lajur berbahaya merah (ada kelapa), lajur aman hijau, dan bulatan
-  // tiap pemain di lajur tempat ia berdiri sekarang. Bulatan bercincin hijau = posisinya sudah benar.
+  // tiap pemain di lajur tempat ia berdiri sekarang. Bulatan bercincin hijau = posisinya sudah benar; ✓ = sudah
+  // dihitung lolos (s.lolos, diisi alur), jadi pemain boleh kembali.
   // mode 'tengah': setelah kelapa lewat, lajur tengah disorot supaya pemain kembali ke tengah.
-  D.tampilLajur = function (mode, aman, dur, ikon) { D.lajur = { mode, aman, t: 0, dur, ikon, masuk: [false, false] }; return D.lajur; };
+  D.tampilLajur = function (mode, aman, dur, ikon) { D.lajur = { mode, aman, t: 0, dur, ikon }; return D.lajur; };
   function gambarLajur(ctx, dt) {
     const s = D.lajur;
     if (!s) return;
@@ -658,15 +659,14 @@
     const pemain = JW.gerak.aktif();
     pemain.forEach((p, k) => {
       const i = p.i, l = p.geser;
-      const benar = s.mode === 'kelapa' ? l === s.aman : l === 0;
+      const lolos = !!(s.lolos && s.lolos[i]), benar = lolos || (s.mode === 'kelapa' ? l === s.aman : l === 0);
       const x = x0 + (l + 1) * (bw + gap) + bw * (pemain.length > 1 ? (k ? 0.7 : 0.3) : 0.5), yy = y + bh * 0.8;
       const r = bh * 0.17;
       if (benar) { ctx.beginPath(); ctx.arc(x, yy, r * 1.55, 0, Math.PI * 2); ctx.fillStyle = 'rgba(125,255,160,.55)'; ctx.fill(); }
       ctx.beginPath(); ctx.arc(x, yy, r, 0, Math.PI * 2); ctx.fillStyle = WARNA_P[i]; ctx.fill();
       ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
       ctx.fillStyle = '#1d1245'; ctx.font = `bold ${r * 1.3}px "Segoe UI", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(benar ? '✓' : String(i + 1), x, yy + r * 0.05); ctx.textBaseline = 'alphabetic';
-      if (s.mode === 'kelapa' && benar && !s.masuk[i]) { s.masuk[i] = true; JW.suara.sfx.aman(); }
+      ctx.fillText((s.lolos ? lolos : benar) ? '✓' : String(i + 1), x, yy + r * 0.05); ctx.textBaseline = 'alphabetic';
     });
     ctx.restore();
   }

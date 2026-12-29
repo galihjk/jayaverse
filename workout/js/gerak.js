@@ -17,7 +17,7 @@
     lompatNaik: 0.18, lompatTurun: 0.08,    // pinggul naik
     jongkokTurun: 0.30, jongkokNaik: 0.18,  // pinggul turun
     rundukBahu: 0.18, rundukKepala: 0.28,   // membungkuk: bahu / hidung turun dari posisi berdiri (cukup salah satu)
-    geserMasuk: 0.45, geserKeluar: 0.25,    // pinggul bergeser ke samping
+    geserMasuk: 0.25, geserKeluar: 0.12,    // pinggul bergeser ke samping (±12 cm: cukup satu kaki melangkah lalu kembali)
     ayunNaik: 0.05, ayunTurun: 0.015,       // langkah cadangan: badan naik-turun (rok panjang menutupi lutut)
     tanganAtas: 0.15,                       // pergelangan di atas bahu
     kayuhRapat: 0.8, kayuhLebar: 1.6,       // kayuh (gaya dada): jarak kedua pergelangan rapat → lebar
@@ -39,7 +39,7 @@
       angkat: [0, 0], atas: [false, false], sisiTerakhir: -1, tLangkahTerakhir: 0,
       ayunDasar: null, ayun: 0, ayunAtas: false, tAyunTerakhir: -9,
       riwayat: [], langkah: 0, irama: 0, kecepatan: 0,
-      lompat: false, jongkok: false, geser: 0, lompatN: 0, jongkokN: 0,
+      lompat: false, tLompat: 0, jongkok: false, geser: 0, lompatN: 0, jongkokN: 0,
       raihKiri: false, raihKanan: false, duaTangan: false, silang: false, tSilang: 0,
       tangan: [{ x: 0.3, y: 0.7, ada: false }, { x: 0.7, y: 0.7, ada: false }],  // kursor tangan (0..1 layar)
       kayuhRapat: false, kayuhN: 0, riwayatKayuh: [], iramaKayuh: 0,
@@ -55,6 +55,7 @@
     mode: null, jumlah: 1, pemain: [buatPemain(0), buatPemain(1)],
     video: null, aspek: 4 / 3, landmarker: null, tVideo: -1, waktu: 0,
     tim: { kecepatan: 0 }, tombol: new Set(),
+    tengahIkut: false,   // true = titik tengah geser mengikuti tempat pemain berdiri (diatur sesi: saat tidak ada rintangan lajur)
   };
 
   // pemain yang sedang ikut bermain. g.jumlah = pilihan awal di menu; jumlah yang ikut bisa berubah di tengah.
@@ -105,7 +106,7 @@
 
   g.reset = function () {
     g.pemain = [buatPemain(0), buatPemain(1)];
-    g.tim.kecepatan = 0;
+    g.tim.kecepatan = 0; papasan = null; g.tengahIkut = false;
   };
 
   // ---------- Kamera + MediaPipe ----------
@@ -174,8 +175,37 @@
   // Ukuran badan ikut orangnya saat dua pemain bertukar tempat; angka dan skor tetap milik sisi layar.
   function tukarBadan() {
     const [a, b] = g.pemain; for (const k of ['lm', 'tors', 'tenang', 'base', 'ayunDasar', '_pp', 'terkalibrasi']) [a[k], b[k]] = [b[k], a[k]];
+    if (papasan) papasan.foto.reverse();
     for (const p of g.pemain) { if (p.base && p.lm) p.base.tengahX = tengah(p.lm[23], p.lm[24]).x; p.geser = 0; }
     if (g.onTukar) g.onTukar();
+  }
+  // Berpapasan: di satu sumbu, pasangan kiri–kiri dan kanan–kanan selalu paling dekat, jadi posisi saja tidak pernah menunjukkan bahwa
+  // orangnya sudah bertukar. Karena itu ukuran berdiri difoto saat keduanya mulai berdekatan (atau satu tertutup), lalu sesudah
+  // berjauhan lagi dicocokkan dengan tinggi bahu dan pinggul yang terlihat. Tinggi yang hampir sama tidak perlu ditukar.
+  let papasan = null;   // { foto: [{ tors, base }, …], tJauh, tSilang }
+  function periksaPapasan(pose) {
+    const [a, b] = g.pemain;
+    if (!a.ikut || !b.ikut) { papasan = null; return; }
+    const jauh = pose.length >= 2 && Math.abs(pose[0].x - pose[1].x) > 0.2;
+    if (!jauh) {
+      if (!papasan && a.base && b.base && a.base.bahuY != null && b.base.bahuY != null)
+        papasan = { foto: g.pemain.map(p => ({ tors: p.tors, base: { ...p.base, lutut: p.base.lutut.slice() } })), tJauh: null, tSilang: null };
+      if (papasan) papasan.tJauh = papasan.tSilang = null;
+      return;
+    }
+    if (!papasan) return;
+    if (papasan.tJauh == null) papasan.tJauh = g.waktu;
+    const beda = (p, f) => Math.abs(tengah(p.lm[11], p.lm[12]).y - f.base.bahuY) + Math.abs(tengah(p.lm[23], p.lm[24]).y - f.base.pinggulY);
+    const [fa, fb] = papasan.foto, tertukar = beda(a, fa) + beda(b, fb) > beda(a, fb) + beda(b, fa) + 0.05;
+    if (!tertukar) papasan.tSilang = null; else if (papasan.tSilang == null) papasan.tSilang = g.waktu;
+    if (tertukar && g.waktu - papasan.tSilang > 0.5) {
+      const foto = [fb, fa]; papasan = null;
+      g.pemain.forEach((p, k) => {
+        p.tors = foto[k].tors; p.base = foto[k].base; p.base.tengahX = tengah(p.lm[23], p.lm[24]).x;
+        p.ayunDasar = null; p.lompat = p.jongkok = false; p.geser = 0;
+      });
+      if (g.onTukar) g.onTukar();
+    } else if (g.waktu - papasan.tJauh > 3) papasan = null;
   }
   // Bagikan pose yang terdeteksi ke slot pemain. Berdua: yang di kiri layar SELALU P1, yang di kanan SELALU P2 (keputusan pemilik
   // 28-12-2026). Boleh bertukar tempat; angkanya ikut sisi layar, bukan orangnya. Jarak 0,12 mencegah bolak-balik saat berpapasan.
@@ -205,6 +235,7 @@
       else k = jarak[0] <= jarak[1] ? 0 : 1;
       dapat[k] = q;
     }
+    periksaPapasan(pose);
     g.pemain.forEach((p, k) => {
       if (dapat[k]) olah(p, dapat[k].lm, dt);
       else { p.tHilang += dt; if (p.tHilang > 0.4) { p.terlihat = false; p.utuh = false; } }
@@ -265,8 +296,10 @@
 
     // --- lompat / jongkok: pinggul naik atau turun dari garis dasar ---
     const naik = (B.pinggulY - pinggul.y) / T;
-    if (!p.lompat && naik > AMBANG.lompatNaik) { p.lompat = true; p.lompatN++; }
+    if (!p.lompat && naik > AMBANG.lompatNaik) { p.lompat = true; p.tLompat = g.waktu; p.lompatN++; }
     else if (p.lompat && naik < AMBANG.lompatTurun) p.lompat = false;
+    // tidak ada orang melompat selama 2 dtk: garis dasarnya yang salah (orang atau jaraknya berganti), jadi ukur ulang
+    else if (p.lompat && g.waktu - p.tLompat > 2) { p.lompat = false; g.kalibrasi(p); return; }
     // merunduk = jongkok (pinggul turun) ATAU membungkuk (bahu/kepala turun). p.runduk ≥ 1 berarti sudah cukup.
     const hidung = lm[0];
     if (B.bahuY == null) B.bahuY = bahu.y;
@@ -296,10 +329,11 @@
     } else if (p.ayunAtas && p.ayun < AMBANG.ayunTurun) p.ayunAtas = false;
 
     // --- geser kiri/kanan ---
+    if (g.tengahIkut) B.tengahX += (pinggul.x - B.tengahX) * Math.min(1, dt * 2.5);
     const dx = (pinggul.x - B.tengahX) / T;
     if (p.geser === 0) {
       if (dx > AMBANG.geserMasuk) p.geser = 1; else if (dx < -AMBANG.geserMasuk) p.geser = -1;
-      else if (Math.abs(dx) < 0.2) B.tengahX += (pinggul.x - B.tengahX) * 0.003;
+      else if (Math.abs(dx) < 0.12) B.tengahX += (pinggul.x - B.tengahX) * 0.003;
     } else if (Math.abs(dx) < AMBANG.geserKeluar) p.geser = 0;
 
     // --- tangan ---

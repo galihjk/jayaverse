@@ -37,17 +37,19 @@ JW.judul.daftar({
       SU().sela(aman < 0 ? acak(['G-KIRI-1', 'G-KIRI-2']) : acak(['G-KANAN-1', 'G-KANAN-2']));
       anti(aman < 0 ? 'geser-kiri' : 'geser-kanan');
       const papan = D().tampilLajur('kelapa', aman, null, J.ikon);
+      const lolos = papan.lolos = [false, false];   // cukup sempat ke lajur aman saat benda sudah dekat, lalu boleh kembali
       lajur.forEach((l, k) => D().tambahObjek({
         lembar: J.lembar, sprite: J.sprite, lajur: l, durasi: T, ukuran: J.ukuran, loncat: J.loncat, tinggi: J.tinggi, jejak: true,
+        saatDekat: k ? null : o => { if (o.d < 0.35) G().aktif().forEach(p => { if (!lolos[p.i] && p.geser === aman) { lolos[p.i] = true; SU().sfx.aman(); } }); },
         saatTiba: k ? null : () => {
           if (D().isyarat === isyarat) isyarat.dur = Math.min(isyarat.dur, isyarat.t + 0.3);
           // kelapa lewat: sorot lajur tengah supaya pemain kembali ke tengah
           if (D().lajur === papan) D().tampilLajur('tengah', 0, 1.6);
-          let lolos = 0;
-          G().aktif().forEach(p => { if (lajur.includes(p.geser)) kena(p.i); else lolos++; });
-          if (lolos) {
+          let n = 0;
+          G().aktif().forEach(p => { if (lolos[p.i] || p.geser === aman) n++; else kena(p.i); });
+          if (n) {
             SU().sfx.lolos(); JW.main.status.lolos++;
-            if (lolos === 2 && nP() === 2 && Math.random() < 0.5) celetuk('duo', ['G-PUJI-DUO-1', 'G-PUJI-DUO-2', 'G-PUJI-DUO-3'], 10);
+            if (n === 2 && nP() === 2 && Math.random() < 0.5) celetuk('duo', ['G-PUJI-DUO-1', 'G-PUJI-DUO-2', 'G-PUJI-DUO-3'], 10);
             else if (Math.random() < 0.4) celetuk('puji', PUJI, 6);
           }
         },
@@ -104,20 +106,35 @@ JW.judul.daftar({
       });
     }
 
+    // Bilah kejar: cerita baru berlanjut setelah bilahnya penuh (masukan pemilik 29-12-2026). `tiap(dt)` mengisi d.kejar selama `lama`
+    // detik; kalau belum penuh, sisanya terisi sendiri: ±5 dtk selama tim masih bergerak, ±12 dtk kalau diam. Jadi tidak pernah buntu.
+    // Mengembalikan isi bilah saat waktunya habis (hasil usaha pemain sendiri).
+    async function sampaiPenuh(lama, tiap) {
+      const d = D(); let t = 0, usaha = null;
+      await S.selama(lama + 30, dt => {
+        t += dt; tiap(dt);
+        if (t > lama) { if (usaha == null) usaha = d.kejar; d.kejar = Math.min(1, d.kejar + dt * (1 - usaha) / (G().tim.kecepatan > 0.3 ? 5 : 12)); }
+        return d.kejar >= 0.999;
+      });
+      d.kejar = 1; SU().sfx.kilau();
+      await S.tunggu(0.6);   // bilah penuh sempat terlihat
+      return usaha == null ? 1 : usaha;
+    }
+
     // Interval lari cepat mengikuti kawanan komodo: bar terisi kalau tim berlari kencang. Tidak ada hukuman.
     async function intervalLari(lama) {
       const d = D();
       anti('lari'); d.kejar = 0; d.kejarIkon = { lembar: 'savana', nama: 'komodo-1' };
       SU().sela(acak(['G-LARI-1', 'G-LARI-2']));
       let tIngat = 0;
-      await S.selama(lama, (dt) => {
+      const usaha = await sampaiPenuh(lama, (dt) => {
         const v = G().tim.kecepatan;
-        if (v > 1.15) d.kejar = Math.min(1, d.kejar + dt / (lama * 0.7));
+        if (v > 1.15) d.kejar = Math.min(1, d.kejar + dt / (lama * 0.9));
         if (d.kawanan) d.kawanan.dTarget = 0.7 - 0.3 * Math.min(1, v / 1.4);
         tIngat += dt;
         if (tIngat > 4 && v < 1.15) { tIngat = 0; SU().sela(acak(['G-LARI-1', 'G-LARI-2'])); }
       });
-      const berhasil = d.kejar >= 0.6;
+      const berhasil = usaha >= 0.6;
       d.kejar = null; d.kejarIkon = null;
       if (berhasil) celetuk('puji', PUJI, 3);
       if (d.kawanan) d.kawanan.dTarget = 0.5;
@@ -250,13 +267,12 @@ JW.judul.daftar({
       d.kejar = 0;
       const ambangLari = santai() ? 0.8 : 1.05;
       let tSeru = 0;
-      await S.selama(santai() ? 10 : 12, (dt) => {
+      await sampaiPenuh(santai() ? 10 : 12, (dt) => {
         const v = G().tim.kecepatan;
         d.kejar = Math.min(1, d.kejar + dt * (v > ambangLari ? 0.11 : v > 0.4 ? 0.03 : 0));
         d.kepiting.dTarget = 0.8 - 0.45 * d.kejar;
         tSeru += dt;
         if (tSeru > 4 && v < ambangLari) { tSeru = 0; SU().sela(acak(['G-LARI-1', 'G-LARI-2'])); }
-        return d.kejar >= 1;
       });
 
       // puncak: kepiting kaget, telur jatuh ke laut
@@ -326,12 +342,11 @@ JW.judul.daftar({
       await S.tunggu(1.5);
       d.kejar = 0; d.kejarIkon = { telur: true }; S.kejarKayuh = true;
       let tIngat = 0;
-      await S.selama(santai() ? 13 : 15, (dt) => {
+      await sampaiPenuh(santai() ? 13 : 15, (dt) => {
         if (G().tim.kecepatan > 0.4) d.kejar = Math.min(1, d.kejar + dt * 0.012);
         d.telurDepan.dTarget = 0.75 - 0.35 * d.kejar;
         tIngat += dt;
         if (tIngat > 4) { tIngat = 0; SU().sela(acak(['G-KAYUH-1', 'G-KAYUH-2'])); }
-        return d.kejar >= 1;
       });
       S.kejarKayuh = false; d.kejar = null; d.kejarIkon = null;
       // arus membawa telur ke hutan bakau
@@ -443,12 +458,11 @@ JW.judul.daftar({
       await kata('K-04-SEMANGAT');
       d.kejar = 0; d.kejarIkon = { lembar: 'bakau', nama: 'elang-1' }; S.kejarKepak = true;
       let tIngat = 0;
-      await S.selama(santai() ? 13 : 15, (dt) => {
+      await sampaiPenuh(santai() ? 13 : 15, (dt) => {
         if (G().tim.kecepatan > 0.4) d.kejar = Math.min(1, d.kejar + dt * 0.012);
         if (d.elangDepan) d.elangDepan.dTarget = 0.9 - 0.5 * d.kejar;
         tIngat += dt;
         if (tIngat > 4) { tIngat = 0; SU().sela(acak(['G-KEPAK-1', 'G-KEPAK-2'])); }
-        return d.kejar >= 1;
       });
       S.kejarKepak = false; d.kejar = null; d.kejarIkon = null;
 
@@ -563,11 +577,10 @@ JW.judul.daftar({
       // dayung menuju tiang sarang
       d.kejar = 0; d.kejarIkon = { telur: true }; S.kejarKayuh = true;
       let tIngat = 0;
-      await S.selama(santai() ? 12 : 14, (dt) => {
+      await sampaiPenuh(santai() ? 12 : 14, (dt) => {
         if (G().tim.kecepatan > 0.4) d.kejar = Math.min(1, d.kejar + dt * 0.012);
         tIngat += dt;
         if (tIngat > 4) { tIngat = 0; SU().sela(acak(['G-DAYUNG-1', 'G-DAYUNG-2'])); }
-        return d.kejar >= 1;
       });
       S.kejarKayuh = false; d.kejar = null; d.kejarIkon = null;
 
@@ -594,7 +607,9 @@ JW.judul.daftar({
         d.jembatan.p = d.kejar;
         return d.kejar >= 1;
       });
-      // tidak pernah buntu: setelah 40 dtk jembatan tetap jadi
+      // tidak pernah buntu: setelah 40 dtk Kak Anti membantu, bilah dan jembatan tetap terisi sampai penuh dulu
+      await S.selama(4, dt => { d.kejar = d.jembatan.p = Math.min(1, d.kejar + dt / 3); return d.kejar >= 1; });
+      await S.tunggu(0.6);
       d.kejar = null; d.kejarIkon = null; d.jembatan.p = 1; isy.dur = isy.t + 0.3;
       SU().sfx.kilau(); d.kilauDi(d.W / 2, d.H * 0.6, 30);
       d.bubu.tampil = true; d.bubu.pose = 'senang';

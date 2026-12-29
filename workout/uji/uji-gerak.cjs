@@ -85,5 +85,38 @@ console.log('# gabung/keluar (A mulai sendiri; B masuk; A pergi; A kembali; semu
   cek(w[0] < w[1], 'wilayah kursor: P1 kiri, P2 kanan', `P1 ${w[0]} P2 ${w[1]}`);
 }
 
+// ---------- geser: satu kaki ke samping lalu kembali ----------
+console.log('# geser (tors 0,25; satuan geser = lebar gambar kamera, dikali rasio 4/3)');
+{
+  const u = siapkan(1), p = u.g.pemain[0], T = 0.25 * 3 / 4;   // satu tors dalam lebar gambar
+  let x = 0.5; u.pose = t => [orang(1 - x, { jalan: true }, t)];   // x di layar (gambar kamera dicerminkan)
+  const catat = (dtk, fx) => { const lihat = new Set(); const x0 = x; u.jalan(dtk, w => { x = x0 + fx(w); lihat.add(p.geser); }); x = x0; return [...lihat].sort().join(','); };
+  u.jalan(3); u.g.kalibrasi(p);
+  let h = catat(6, w => 0.12 * T * Math.sin(w * Math.PI * 1.8)); cek(h === '0', 'goyang jalan ±0,12 tors: bukan geser', h);
+  h = catat(2, w => -0.32 * T * Math.sin(Math.min(1, w) * Math.PI)); cek(h === '-1,0', 'melangkah 0,32 tors ke kiri lalu kembali', h); u.jalan(1); cek(p.geser === 0, 'sesudahnya terbaca di tengah', p.geser);
+  h = catat(2, w => 0.32 * T * Math.sin(Math.min(1, w) * Math.PI)); cek(h === '0,1', 'melangkah 0,32 tors ke kanan lalu kembali', h);
+  x = 0.5 + 0.4 * T; u.jalan(4); cek(p.geser === 1, 'ada rintangan: menahan 4 dtk di kanan tetap terbaca', p.geser);
+  u.g.tengahIkut = true; u.jalan(1.5); u.g.tengahIkut = false; cek(p.geser === 0, 'tanpa rintangan: tempat berdiri jadi titik tengah baru', p.geser);
+  x -= 0.32 * T; u.jalan(0.5); cek(p.geser === -1, 'dari titik baru, melangkah ke kiri terbaca', p.geser);
+}
+
+// ---------- berpapasan dengan tinggi berbeda ----------
+console.log('# berpapasan: dewasa dan anak (65%)');
+const orangSkala = (x, s) => orang(x).map(q => ({ x: x + (q.x - x) * s, y: 0.93 - (0.93 - q.y) * s, visibility: 0.9 }));
+// di layar (cermin) dewasa mulai di kanan lalu berakhir di kiri, jadi akhirnya P1 = dewasa
+for (const [nama, s, tutup, harap] of [['selalu terlihat', 0.65, 0, 1], ['tertutup 1 dtk', 0.65, 1, 1], ['sama tinggi', 1, 0, 0]]) {
+  const u = siapkan(2), g = u.g; g.pemain[1].ikut = g.pemain[1].pernah = true;
+  let isi = [orangSkala(0.35, 1), orangSkala(0.65, s)], n = 0; u.pose = () => isi; g.onTukar = () => { n++; };
+  u.jalan(4); g.pemain.forEach(p => g.kalibrasi(p)); u.jalan(1);
+  for (let k = 1; k <= 60; k++) { const w = k / 60, a = orangSkala(0.35 + 0.3 * w, 1), b = orangSkala(0.65 - 0.3 * w, s); isi = Math.abs(w - 0.5) * 2 < tutup / 2 ? [a] : [a, b]; u.jalan(1 / 30); }
+  u.jalan(1.5);
+  const [p1, p2] = g.pemain, baik = [p1, p2].every(p => !p.lompat && !p.jongkok && Math.abs(p.nilai.naik) < 0.1);
+  cek(n === harap && baik && Math.abs(p1.tors - 0.25) < 0.02 && Math.abs(p2.tors - 0.25 * s) < 0.02, nama + ': ukuran badan ikut orangnya', `tukar ${n} kali, tors ${p1.tors.toFixed(3)} / ${p2.tors.toFixed(3)}`);
+}
+{ // garis dasar yang salah tidak membuat "lompat" macet
+  const u = siapkan(1), p = u.g.pemain[0]; let y = 0; u.pose = () => [orang(0.5, { pinggul: y, bahu: y, hidung: y })]; u.jalan(3); y = -0.08; u.jalan(1); const awal = p.lompat; u.jalan(2);
+  cek(awal && !p.lompat, 'lompat > 2 dtk: posisi berdiri diukur ulang', `${awal} → ${p.lompat}`);
+}
+
 console.log(gagal ? `\n${gagal} GAGAL` : '\nsemua OK');
 process.exit(gagal ? 1 : 0);
