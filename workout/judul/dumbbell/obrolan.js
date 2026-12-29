@@ -58,12 +58,12 @@
     { id: 'pulau-a', rekaman: 'baru', syarat: 'pulau1', ke: 'RRRRRR', isi: [['D', 'Eh, kalau punya rumah di situ, kamu mau di sebelah mana?'], ['S', 'Dekat air terjun.'], ['D', 'Berisik, lho.'], ['S', 'Daripada dekat kamu.'], ['D', 'Lah.'], ['S', 'Bercanda.']] },
     { id: 'pulau-d', rekaman: 'baru', syarat: 'pulau2 kristal', ke: 'RRR', isi: [['D', 'Eh, kristalnya kalau kena matahari silau nggak, ya?'], ['S', 'Kamu kan pakai visor.'], ['D', 'Oh iya.']] },
     { id: 'pulau-f', rekaman: 'baru', syarat: 'pulau3', ke: 'UP', isi: [['S', 'Lihat garis tipis itu? Nanti di situ menaranya.'], ['D', 'Wih, tinggi juga, ya.']] },
-    // ---------- Omongan pendek: pengisi sisa waktu yang tidak cukup untuk obrolan lain (5). Tanpa `rekaman` = belum direkam, jadi belum diputar ----------
-    { id: 'p-angin', pendek: true, ke: 'RR', isi: [['S', 'Anginnya enak, ya.'], ['D', 'Iya, syal kita jadi terbang, kayak pahlawan.']] },
-    { id: 'p-keren', pendek: true, ke: 'RR', isi: [['D', 'Tadi aku kelihatan keren nggak?'], ['S', 'Kelihatan capek.']] },
-    { id: 'p-habisini', pendek: true, ke: 'RR', isi: [['D', 'Habis ini apa, sih?'], ['S', 'Pelatih masa nggak tahu?']] },
-    { id: 'p-kilo', pendek: true, ke: 'RR', isi: [['S', 'Dumbbell-mu berapa kilo?'], ['D', 'Nggak seberat beban hidup.']] },
-    { id: 'p-keringat', pendek: true, ke: 'RR', isi: [['D', 'Kok kamu nggak keringetan?'], ['S', 'Nggak kelihatan aja.']] }
+    // ---------- Omongan pendek: pengisi sisa waktu yang tidak cukup untuk obrolan lain (5) ----------
+    { id: 'p-angin', pendek: true, rekaman: 'baru', ke: 'RR', isi: [['S', 'Anginnya enak, ya.'], ['D', 'Iya, syal kita jadi terbang, kayak pahlawan.']] },
+    { id: 'p-keren', pendek: true, rekaman: 'baru', ke: 'RR', isi: [['D', 'Tadi aku kelihatan keren nggak?'], ['S', 'Kelihatan capek.']] },
+    { id: 'p-habisini', pendek: true, rekaman: 'baru', ke: 'RR', isi: [['D', 'Habis ini apa, sih?'], ['S', 'Pelatih masa nggak tahu?']] },
+    { id: 'p-kilo', pendek: true, rekaman: 'baru', ke: 'RR', isi: [['S', 'Dumbbell-mu berapa kilo?'], ['D', 'Nggak seberat beban hidup.']] },
+    { id: 'p-keringat', pendek: true, rekaman: 'baru', ke: 'RR', isi: [['D', 'Kok kamu nggak keringetan?'], ['S', 'Nggak kelihatan aja.']] }
   ];
   // tiap kalimat menjadi satu baris naskah: O-<id>-<nomor>
   N.obrolan.forEach(o => { o.baris = o.isi.map(([tokoh, teks, jeda], i) => { const id = `O-${o.id}-${i + 1}`; N.baris.push({ id, bagian: 'obrolan istirahat', tokoh, teks, rasa: o.ke[i] === 'R' ? 'mengobrol dengan rekan' : 'mengobrol dengan pemain', ke: o.ke[i], jeda, rekaman: o.rekaman === 'baru' ? 'suara-baru/' : o.rekaman ? 'suara/' : undefined }); return id; }); });

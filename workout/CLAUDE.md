@@ -94,8 +94,8 @@ Halaman sendiri: `judul/dumbbell/index.html`, dibuka dari galeri lewat `halaman`
   antrean seperti obrolan biasa di pulau dan putarannya sendiri. Dulu ditentukan oleh sesi yang tamat, sehingga terulang bila sesi pertama tidak selesai.
 - **Obrolan sesi sebelumnya dihindari** (`BARU_SAJA`); bila sisa waktunya pendek dan tidak ada yang segar, diisi gerakan saja. Angkanya dari simulasi: makin banyak
   dihindari, makin sering istirahat Bugar tanpa obrolan.
-- **Omongan pendek** (`pendek: true`, naskah dikoreksi pemilik 29-12-2026): mengisi sisa waktu yang tidak cukup untuk obrolan biasa. Belum direkam (kredit habis);
-  obrolan tanpa `rekaman` tidak diputar, supaya suara browser tidak menyela. Beri `rekaman: true` setelah MP3-nya ada.
+- **Omongan pendek** (`pendek: true`, naskah dikoreksi pemilik 29-12-2026): mengisi sisa waktu yang tidak cukup untuk obrolan biasa. Direkam
+  dengan suara kedua (`suara-baru/`), jadi ikut daftar rekam ulang. Obrolan tanpa `rekaman` tidak diputar, supaya suara browser tidak menyela.
 - **Istirahat tidak boleh kaku** (masukan pemilik 29-12-2026: "diem tegak, terpaku pada pijakannya"): pelatih berjalan mendekat dan berpindah (`pindah`, `PL.tempat`),
   dan jeda antarobrolan diisi gerakan pelan (`sela`, gestur `SELA`). Diam sungguhan hanya di obrolan "tumben". Langkahnya pelan, rendah, dan jarang (masukan pemilik: "dilembutkan, sewajarnya aja"). Sebelum mengambil dumbbell keduanya kembali ke tempat.
 - Tidak ada isyarat silang tangan untuk jeda (tangan memegang dumbbell): Spasi, Esc, atau tombol; pindah tab = jeda. → = lewati.
@@ -118,7 +118,7 @@ Halaman sendiri: `judul/dumbbell/index.html`, dibuka dari galeri lewat `halaman`
   kalimat; volume −17 LUFS (setara Kak Anti), mono 96 kbps. Baris yang sudah ada diberi `"rekaman":"suara/"`, jadi boleh dicicil. Untuk obrolan: `rekaman: true` per obrolan di `obrolan.js`, hanya kalau semua kalimatnya sudah ada; kalau kalimatnya diubah, buang tandanya dan hapus MP3-nya. ElevenLabs menerima paling banyak 50 baris sekali buat.
 - Tombol "Salin untuk ElevenLabs" di halaman naskah rekam menyalin HTML `<div data-voiceid>` per ucapan, supaya tokohnya ikut tertempel. Kode suara dikenali dari hasil
   salin pemilik (kotak biru), disimpan di browser saja, tidak ditulis di repo.
-- **Suara kedua, ditandai** (keputusan pemilik 28-12-2026, karena kredit habis): 12 obrolan terakhir direkam dengan Voice Design baru, disimpan di `suara-baru/` dengan
+- **Suara kedua, ditandai** (keputusan pemilik 28-12-2026, karena kredit habis): 12 obrolan terakhir dan 5 omongan pendek direkam dengan Voice Design baru, disimpan di `suara-baru/` dengan
   `rekaman: 'baru'`. Diganti suara lama bulan depan, atau dibiarkan kalau pemilik merasa sudah mirip. Daftar ulangnya: `naskah-rekam.cjs ulang`.
 - **Rekam ulang Januari 2027** (kredit ElevenLabs baru, suara lama): `O-g-lunge-nama-1` dan `O-gemetar-2`, karena "lunge" terbaca "lunja"/"lunye"; tulis "lanj" di teks rekamannya,
   subtitle tetap "lunge".
