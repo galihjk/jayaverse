@@ -34,6 +34,8 @@ Halaman sendiri: `judul/dumbbell/index.html`, dibuka dari galeri lewat `halaman`
   yang sudah rendah), Damar memperagakan versi dangkal, penutup lateral raise. Bugar: 10 ulangan, 45 dtk, penutup thruster.
   Lama sesi keduanya **sengaja sama** ±20 menit (keputusan pemilik 27-12-2026); bedanya kepadatan, dan itu dijelaskan di tombol tingkat.
   Layar hasil memberi anjuran jadwal dan naik tingkat hanya kalau sesi tamat. Pembagian tingkat disusun dari pedoman umum, belum diuji riset.
+- **Akhir sesi keluar lagi lewat gerbang** (permintaan pemilik 29-12-2026): `pulang()` = kebalikan pembukaan gerbang; hasil latihan tampil di dinding di samping gerbang,
+  dunia dan pelatih yang melambai terlihat di dalam lubangnya. Dipakai juga saat berhenti awal dan tanpa kamera. Jangan kembali ke panggung yang digelapkan.
 - **Kamera adalah gerbang** (keputusan pemilik 27-12-2026): Kak Anti tampil di kalibrasi awal (`lewatGerbang`), di samping gerbang yang
   berisi gambar kamera dan makin terang kalau posisi makin pas. Cukup berdiri tegak; tidak ada jalan di tempat, dan ia tidak muncul lagi di akhir.
   **Tidak boleh menambah durasi**: sambutan (hanya pemain baru) diucapkan sambil posisi dibaca, dan panduan hanya kalau belum pas. Tanpa kamera,
@@ -120,8 +122,8 @@ Halaman sendiri: `judul/dumbbell/index.html`, dibuka dari galeri lewat `halaman`
   salin pemilik (kotak biru), disimpan di browser saja, tidak ditulis di repo.
 - **Suara kedua, ditandai** (keputusan pemilik 28-12-2026, karena kredit habis): 12 obrolan terakhir dan 5 omongan pendek direkam dengan Voice Design baru, disimpan di `suara-baru/` dengan
   `rekaman: 'baru'`. Diganti suara lama bulan depan, atau dibiarkan kalau pemilik merasa sudah mirip. Daftar ulangnya: `naskah-rekam.cjs ulang`.
-- **Rekam ulang Januari 2027** (kredit ElevenLabs baru, suara lama): `O-g-lunge-nama-1` dan `O-gemetar-2`, karena "lunge" terbaca "lunja"/"lunye"; tulis "lanj" di teks rekamannya,
-  subtitle tetap "lunge".
+- **Rekam ulang Januari 2027** (kredit ElevenLabs baru, suara lama): `O-g-lunge-nama-1` dan `O-gemetar-2`, karena "lunge" terbaca "lunja"/"lunye"; teks rekamannya "lanj" (`PERBAIKI` di `obrolan.js`),
+  subtitle tetap "lunge". Naskahnya rekaman pertama di `prompt/naskah-rekam.html` (`naskah-rekam.cjs ulang`).
 - Sementara belum direkam, Damar memakai suara laki-laki Edge (Ardi) yang direndahkan (`NADA`; coba nilai lain dengan `?nada=0.7`); Chrome tidak punya suara laki-laki.
 - Deteksi di sesi berdua pemilik (27-12-2026) hanya 3/dtk, 401 ms; di pengujian ±100 ms berdua dan sebabnya belum ditemukan. Menurunkan
   piksel atau gambar/dtk **tidak** mempercepatnya (sudah diukur). `#catatan` kini mencatat lama deteksi per seperempat sesi, baterai, dan

@@ -65,6 +65,8 @@
     { id: 'p-kilo', pendek: true, rekaman: 'baru', ke: 'RR', isi: [['S', 'Dumbbell-mu berapa kilo?'], ['D', 'Nggak seberat beban hidup.']] },
     { id: 'p-keringat', pendek: true, rekaman: 'baru', ke: 'RR', isi: [['D', 'Kok kamu nggak keringetan?'], ['S', 'Nggak kelihatan aja.']] }
   ];
+  // kalimat yang ucapannya perlu direkam ulang dengan suara lama: teks untuk ElevenLabs (subtitle tetap). Hapus dari sini setelah rekaman barunya terpasang.
+  const PERBAIKI = { 'O-g-lunge-nama-1': 'Eh, lanj itu artinya apa, sih?', 'O-gemetar-2': 'Habis lanj emang suka gitu.' };
   // tiap kalimat menjadi satu baris naskah: O-<id>-<nomor>
-  N.obrolan.forEach(o => { o.baris = o.isi.map(([tokoh, teks, jeda], i) => { const id = `O-${o.id}-${i + 1}`; N.baris.push({ id, bagian: 'obrolan istirahat', tokoh, teks, rasa: o.ke[i] === 'R' ? 'mengobrol dengan rekan' : 'mengobrol dengan pemain', ke: o.ke[i], jeda, rekaman: o.rekaman === 'baru' ? 'suara-baru/' : o.rekaman ? 'suara/' : undefined }); return id; }); });
+  N.obrolan.forEach(o => { o.baris = o.isi.map(([tokoh, teks, jeda], i) => { const id = `O-${o.id}-${i + 1}`; N.baris.push({ id, bagian: 'obrolan istirahat', tokoh, teks, ucap: PERBAIKI[id], perbaiki: !!PERBAIKI[id], rasa: o.ke[i] === 'R' ? 'mengobrol dengan rekan' : 'mengobrol dengan pemain', ke: o.ke[i], jeda, rekaman: o.rekaman === 'baru' ? 'suara-baru/' : o.rekaman ? 'suara/' : undefined }); return id; }); });
 })();

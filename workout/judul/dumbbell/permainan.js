@@ -216,6 +216,15 @@
     if (gb.hidden !== b) return; gb.hidden = !b; gb.classList.remove('buka'); M.terang = 0; const dua = b && K.jumlah > 1; gb.classList.toggle('dua', dua); document.body.classList.toggle('dua', dua); document.body.classList.toggle('gerbang', b);
     if (b) { gb.querySelector('.busur').append($('#kam')); gb.append($('#status')); } else $('.kanan').prepend($('#kam'), $('#status'));
   }
+  // keluar lagi dari gerbang di akhir sesi: latar layar hasil (permintaan pemilik 29-12-2026). Pelatih melambai di dalamnya, lalu bergerak santai; tanpa gambar kamera
+  function pulang(b, tamat) {
+    document.body.classList.toggle('pulang', b); gb.classList.toggle('pulang', b); gb.hidden = !b; M.pulang = b ? { t: 0, ganti: 5 } : null; PL.isyarat = PL.keadaan.fokus = null; PL.sela = false; if (!b) return;
+    gb.classList.remove('buka', 'dua'); gb.style.setProperty('--t', 0.85); anti(tamat ? 'jempol' : 'lambai'); PL.giliran = -1; PL.arahBicara = 'P'; PL.pilihGerak('bicara'); PL.isyarat = ['sapa', 'sapa'];
+  }
+  function majuPulang(dt) {
+    const p = M.pulang; if (!p) return; PL.keadaan.fokus = { x: 0, y: 1.45, zum: 0.60 }; if ((p.t += dt) < p.ganti) return;
+    p.ganti = p.t + 3 + random() * 2.5; PL.sela = true; PL.isyarat = random() < 0.2 ? ['sapa', 'sapa'] : [0, 1].map(() => pilihAcak(['santai', 'lemas', 'tengok', 'usap', 'regang', 'kibas']));
+  }
   async function lewatGerbang() {
     M.awalCari = true; tampilCari(true); gerbang(true); anti('lambai');
     // gerbang menunggu sambutan selesai; panduan posisi hanya kalau memang belum pas
@@ -282,7 +291,7 @@
     try { if (!tanpaKamera) { K.tiruan = +(q.get('tiruan') || 0); K.cara = q.get('deteksi') || K.cara; await K.nyalakan(M.jumlah, kabar); } } catch (e) { console.warn(e); K.matikan(); $('#salah').textContent = 'Kamera belum bisa dipakai. ' + K.galat(e) + ' Kamu juga bisa berlatih tanpa kamera.' + (e.message ? '\n' + e.message : ''); return; } finally { M.memuat = false; tombol.textContent = 'Mulai dengan kamera'; }
     try { if (!q.has('otomatis') && document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen(); } catch (e) { /* boleh gagal */ }
     pembaca.forEach(s => { s.pilih(null); s.lupakan(); }); Object.assign(M, { main: true, jeda: false, hasil: [], baruO: new Set(riwayatO.slice(-BARU_SAJA[M.tingkat])), catatan: [], fps: [], det: [], waktu: 0, kerja: null, teks: null, istirahat: null, lewati: false, langit: 0, pulauAktif: null, awalCari: false, putus: false, abaikanPergi: false, terangkat: false, teksNapas: null, hitung: null, label: null, kini: 0, putaran: 0, sudahO: new Set(), sesiLalu: tamatLalu() }); PL.keadaan.saluran = null; batalTahan(); PL.keadaan.langit = 0; PL.keadaan.jeda = false;
-    gerbang(false); $('#awal').hidden = $('#hasil').hidden = true; document.body.classList.add('main'); document.body.classList.toggle('tanpaKamera', tanpaKamera); jalankan(q.get('mulai'));
+    if (M.pulang) { pulang(false); PL.pilihGerak('rehat'); } gerbang(false); $('#awal').hidden = $('#hasil').hidden = true; document.body.classList.add('main'); document.body.classList.toggle('tanpaKamera', tanpaKamera); jalankan(q.get('mulai'));
   }
   function setJeda(b, langsung) {
     if (!M.main || M.jeda === b) return; if (b && S.sekarang && !S.sekarang.audio) M.putus = true;   // MP3 cukup dijeda lalu diteruskan; suara browser diulang
@@ -298,7 +307,7 @@
   const tamatLalu = () => { let t = 0; try { t = +localStorage.getItem(KUNCI + '-tamat') || 0; } catch (e) { /* mode privat */ } const x = baca().filter(y => y.tamat).pop(); t = max(t, x ? x.tgl : 0); return t ? { tgl: t } : null; };
   function selesai(tamat) {
     if (tamat && !K.tiruan) try { localStorage.setItem(KUNCI + '-tamat', Date.now()); } catch (e) { /* mode privat */ }
-    setJeda(false, true); batalTahan(); gerbang(false); M.awalCari = false; pandang(false); sesiKe++; batalkan(); S.diam(); S.musik(tamat ? 'penutup' : null); if (!M.tanpaKamera) K.matikan(); M.main = false; M.kerja = null; M.hitung = null; aturSaluran(); document.body.classList.remove('main', 'set', 'pembuka'); PL.tanpaAlat = true; PL.tempat = M.sela = null; PL.pilihGerak('rehat');
+    setJeda(false, true); batalTahan(); gerbang(false); M.awalCari = false; pandang(false); sesiKe++; batalkan(); S.diam(); S.musik(tamat ? 'penutup' : null); if (!M.tanpaKamera) K.matikan(); M.main = false; M.kerja = null; M.hitung = null; aturSaluran(); document.body.classList.remove('main', 'set', 'pembuka'); PL.tanpaAlat = true; PL.tempat = M.sela = null; PL.tengadah = false; M.pulauAktif = null; pulang(true, tamat);
     const siapa = [0, 1].filter(i => M.hasil.some(h => h.orang.some(o => o.i === i))), total = siapa.map(i => M.hasil.reduce((a, h) => a + (h.orang.find(o => o.i === i) || { n: 0 }).n, 0)), nama = [...new Set(M.hasil.map(h => h.id))];
     $('#judulHasil').textContent = tamat ? 'Langit terangkat' : 'Sampai di sini dulu'; const jadi = M.pulau.filter(p => p.selesai).length, semuaPenuh = tamat && siapa.length && M.hasil.every(h => h.orang.every(o => o.n >= h.target));
     $('#kataHasil').textContent = (jadi === 3 ? 'Ketiga pulau sudah melayang. ' : jadi ? `${jadi} pulau sudah melayang. ` : '') + (semuaPenuh ? 'Semua set penuh!' : tamat ? 'Latihanmu hari ini selesai.' : 'Tidak apa-apa. Datang lagi kapan pun kamu siap.');
@@ -316,7 +325,7 @@
   let tFps = 0;
   PL.tiapBingkai = (now, nyata) => {
     if (!M.pulau) { siapkanPulau(); PL.tokoh.forEach((t, i) => { t.x = PL.tokoh_x[i]; }); PL.keadaan.piksel = PIKSEL; PL.keadaan.ayun = 0.35; PL.keadaan.laju = LAJU; PL.keadaan.langit = 0.35; PL.pilihGerak('rehat'); PL.tanpaAlat = true; PL.alat = 'lantai'; }
-    const dt = min(0.05, nyata) * LAJU; M.dtLayar = dt; if (!M.main) { if (!M.pulau.some(p => p.selesai)) { M.langit = 0.35; } majuPulau(dt); S.maju(dt); return; }
+    const dt = min(0.05, nyata) * LAJU; M.dtLayar = dt; if (!M.main) { if (!M.pulau.some(p => p.selesai)) { M.langit = 0.35; } majuPulau(dt); S.maju(dt); majuPulang(dt); return; }
     if (!M.tanpaKamera) { if (!M.jeda) K.maju(now, dt); K.gambar($('#kam').getContext('2d'), M.awalCari || M.tahan === 'cari'); } if (M.jeda) return;
     if (M.tahan) { majuTahan(dt); aturSaluran(); S.maju(dt); majuPulau(dt); layar(); return; } cekPergi(dt); if (M.tahan) return;
     M.dt = dt; M.waktu += dt; tFps += nyata; if (tFps > 2) { tFps = 0; M.fps.push(PL.keadaan.fps); if (!M.tanpaKamera) M.det.push(K.ms); }
@@ -381,7 +390,7 @@
   // cerita pembuka: diputar sampai pemain pernah menyelesaikan satu sesi; setelah itu bawaannya langsung pemanasan
   const tandaiCerita = () => { $('#tCerita').textContent = M.cerita ? 'Dengan cerita pembuka' : 'Tanpa cerita pembuka'; $('#tCerita').classList.toggle('pilih', M.cerita); }; M.cerita = !tamatLalu(); tandaiCerita(); $('#tCerita').onclick = () => { M.cerita = !M.cerita; tandaiCerita(); };
   $('#mulaiKamera').onclick = () => mulai(false); $('#mulaiTanpa').onclick = () => mulai(true); $('#lanjut').onclick = () => setJeda(false); $('#akhiri').onclick = () => selesai(false); $('#tJeda').onclick = e => { e.target.blur(); setJeda(true); }; $('#tLewati').onclick = e => { e.target.blur(); lewati(); };
-  $('#ulangi').onclick = () => { $('#hasil').hidden = true; $('#awal').hidden = false; siapkanPulau(); }; $('#salin').onclick = async e => { const r = document.createRange(); r.selectNodeContents($('#catatan')); const p = getSelection(); p.removeAllRanges(); p.addRange(r); let ok = document.execCommand('copy'); if (!ok) try { await navigator.clipboard.writeText($('#catatan').textContent); ok = true; } catch (x) { /* sudah terpilih */ } e.target.textContent = ok ? 'Tersalin' : 'Tekan Ctrl+C'; };
+  $('#ulangi').onclick = () => { pulang(false); PL.pilihGerak('rehat'); $('#hasil').hidden = true; $('#awal').hidden = false; siapkanPulau(); }; $('#salin').onclick = async e => { const r = document.createRange(); r.selectNodeContents($('#catatan')); const p = getSelection(); p.removeAllRanges(); p.addRange(r); let ok = document.execCommand('copy'); if (!ok) try { await navigator.clipboard.writeText($('#catatan').textContent); ok = true; } catch (x) { /* sudah terpilih */ } e.target.textContent = ok ? 'Tersalin' : 'Tekan Ctrl+C'; };
   const lewati = () => { if (M.main && !M.jeda && M.tahan !== 'hitung') { M.lewati = true; if (!M.kerja && !M.tahan) S.diam(); } };
   addEventListener('keydown', e => { if (e.repeat) return; if (e.code === 'Space' && M.main) { e.preventDefault(); if (document.activeElement) document.activeElement.blur(); setJeda(!M.jeda); } else if (e.code === 'Escape' && M.main) setJeda(true); else if (e.code === 'ArrowRight') lewati(); else if (e.code === 'KeyT') $('#kinerja').hidden = !$('#kinerja').hidden; });
   let tTetikus; addEventListener('pointermove', () => { document.body.classList.add('gerakTetikus'); clearTimeout(tTetikus); tTetikus = setTimeout(() => document.body.classList.remove('gerakTetikus'), 2500); });

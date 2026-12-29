@@ -118,7 +118,7 @@
       // pengingat kecil: pelatih mengangguk memberi semangat setelah satu ulangan selesai; tidak selalu, dan jarang berbarengan
       if (!g.rehat && f.ulangan !== H.lamaU) { H.lamaU = f.ulangan; if (f.ulangan && random() < 0.45) H.tAngguk = 0.05 + random() * 0.9; }
       if (H.tAngguk > 0 && (H.tAngguk -= dt) <= 0) { H.vAngguk += 1.2 + random() * 0.6; if (random() < 0.5) H.dua = 0.3; }
-      H.vAngguk += (-150 * H.angguk - 13 * H.vAngguk) * dt; H.angguk += H.vAngguk * dt;
+      { const n = max(1, Math.ceil(dt * 40)), h = dt / n; for (let k = 0; k < n; k++) { H.vAngguk += (-150 * H.angguk - 13 * H.vAngguk) * h; H.angguk += H.vAngguk * h; } }   // dipecah: langkah besar (uji dipercepat) membuat hitungannya meledak dan kepala hilang
       // usaha: getaran kecil saat menahan beban di titik terberat
       const berat = g.rehat ? 0 : f.tahap[0] === 'tahan' ? 1 : naik ? 0.6 : 0.25, getar = 0.0035 * berat * min(1, 0.4 + f.ulangan * 0.12);
       p.tangan.forEach((h, i) => { h.v[1] += getar * sin(t * 37 + i * 2) + 0.006 * riak(t * 1.4, i * 3 + benih); h.v[0] += getar * sin(t * 31 + i); h.v[2] += 0.006 * riak(t * 1.2, i * 5 + benih); });
