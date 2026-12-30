@@ -6,6 +6,7 @@
 // `laguBersama` = lagu yang memakai file dari aset/musik/ (layar hasil memakai lagu tema galeri, yang biasanya sudah terunduh).
 // `ucap` = teks untuk rekaman/suara bila berbeda dari subtitle: seruan seperti "Fyuh" dibaca sebagai kata, jadi diganti petunjuk [sighs].
 // `tawa` = klip ketawa yang dipakai berulang, tanpa subtitle, hanya di penutup obrolan (tidak setiap obrolan). `ada` = true setelah keenam MP3 ada di suara/.
+// `bagian` "video" = sapaan pembuka khusus video YouTube (disetujui pemilik 29-12-2026); tidak dipakai di permainan.
 window.NASKAH = {"judul":"Mengangkat Langit", "versi":7, "tokoh":{"S":"Sekar", "D":"Damar", "A":"Kak Anti"}, "suara":false, "tawa":{"ada":true, "klip":[
   {"id":"TAWA-S-1","tokoh":"S","jenis":"kekeh","teks":"[chuckles softly] Hihi.","rasa":"terkekeh kecil, ditahan"},
   {"id":"TAWA-S-2","tokoh":"S","jenis":"kekeh","teks":"[giggles] Hehe.","rasa":"geli, singkat"},
@@ -21,6 +22,11 @@ window.NASKAH = {"judul":"Mengangkat Langit", "versi":7, "tokoh":{"S":"Sekar", "
   {"id":"G-TAK-TERLIHAT-1","bagian":"kamera","tokoh":"A","teks":"Mundur sedikit sampai badan kelihatan utuh di layar.","rekaman":"../../aset/suara/"},
   {"id":"G-TAK-TERLIHAT-2","bagian":"kamera","tokoh":"A","teks":"Masuk lagi ke bingkai kamera, yuk.","rekaman":"../../aset/suara/"},
   {"id":"G-JEDA-1","bagian":"kamera","tokoh":"A","teks":"Permainan dijeda. Ambil waktu untuk istirahat, ya.","rekaman":"../../aset/suara/"},
+  {"id":"V-SAPA-1","bagian":"video","tokoh":"A","teks":"Halo, Penjelajah! Aku Kak Anti dari Jayanti Fun-Lab.","rasa":"ceria, menyapa"},
+  {"id":"V-SAPA-2","bagian":"video","tokoh":"A","teks":"Hari ini kita latihan dumbbell bareng Sekar dan Damar, sekitar dua puluh menit.","rasa":"ramah, mengajak"},
+  {"id":"V-SAPA-3","bagian":"video","tokoh":"A","teks":"Siapkan sepasang dumbbell, air minum, dan tempat yang cukup lega.","rasa":"jelas, santai"},
+  {"id":"V-SAPA-4","bagian":"video","tokoh":"A","teks":"Kalau pusing atau nyeri, berhenti dulu, ya.","rasa":"lembut, perhatian"},
+  {"id":"V-SAPA-5","bagian":"video","tokoh":"A","teks":"Sudah siap? Yuk, kita masuk!","rasa":"semangat"},
   {"id":"B-SEKAR-1","bagian":"buka","tokoh":"S","teks":"Halo, aku Sekar. Selamat datang di Laut Awan Jayaverse!","rasa":"ramah, santai","rekaman":"suara/"},
   {"id":"B-DAMAR-1","bagian":"buka","tokoh":"D","teks":"Aku Damar. Urusan angkat-angkat, aku jagonya!","rasa":"pede, pura-pura jago","rekaman":"suara/"},
   {"id":"B-SEKAR-3","bagian":"buka","tokoh":"S","teks":"Kok tadi nggak mau ngangkat galon?","rasa":"meledek, datar","ke":"R","rekaman":"suara/"},

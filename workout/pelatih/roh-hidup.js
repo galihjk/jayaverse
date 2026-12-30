@@ -127,6 +127,10 @@
       // antara sikap istirahat dan gestur obrolan pegasnya dilunakkan dulu, supaya tangan dan badan berpindah pelan, tidak menyentak (usul pemilik)
       const sikap = g.rehat ? PL.sela ? 'sela' : (bicara || menyimak || namaIs ? 'obrol' : 'santai') : 'gerak'; if (sikap !== H.sikap) { H.tSikap = sikap === 'gerak' ? 9 : 0; H.sikap = sikap; } H.tSikap += dt;
       const lunak = campur(sikap === 'obrol' ? 0.50 : 0.32, sikap === 'sela' ? 0.60 : 1, halus(0.3, 1.5, H.tSikap));
+      // gestur atau sikap berganti saat tangan masih jauh (mis. sedang meregang lalu istirahatnya habis atau dilewati): sasaran tangan digeser
+      // dari tempatnya sekarang menuju tempat baru, makin jauh makin lama, lewat depan badan. Tanpa ini tangannya melesat (temuan pemilik)
+      const kunciIs = sikap + '|' + namaIs; if (kunciIs !== H.kunciIs) { H.kunciIs = kunciIs; const o = p.tangan.map((q, i) => Object.fromEntries(['v', 'siku', 'jempol'].map(k => [k, q[k].map((x, c) => H.x.tangan[i][k][c] - x)]))), d = max(...o.map(q => Math.hypot(...q.v))); H.alih = d > (sikap === 'gerak' ? 0.15 : 0.4) ? { t: 0, T: jepit(d * 1.25, 0.45, 1.25), o } : null; }
+      if (H.alih) { const a = H.alih; a.t += dt; const m = halus(0, a.T, a.t), e = 1 - m; p.tangan = p.tangan.map(q => ({ ...q, v: q.v.slice() })); p.tangan.forEach((q, i) => { for (const k in a.o[i]) q[k] = q[k].map((x, c) => x + a.o[i][k][c] * e); const l = Math.hypot(...a.o[i].v), b = 4 * m * e * min(1, l); q.v[2] += 0.16 * b; q.v[0] += 0.08 * b; }); if (a.t >= a.T) H.alih = null; }
       const langkah = max(1, Math.ceil(dt * 120)), h = dt / langkah;
       for (let k = 0; k < langkah; k++) for (const kunci in p) {
         const s = kunci === 'kaki' ? SIFAT.kaki : [SIFAT[kunci][0] * lunak, SIFAT[kunci][1] + 0.25 * (1 - lunak)];

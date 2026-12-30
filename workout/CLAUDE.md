@@ -124,7 +124,12 @@ Halaman sendiri: `judul/dumbbell/index.html`, dibuka dari galeri lewat `halaman`
 - **Suara kedua, ditandai** (keputusan pemilik 28-12-2026, karena kredit habis): 12 obrolan terakhir dan 5 omongan pendek direkam dengan Voice Design baru, disimpan di `suara-baru/` dengan
   `rekaman: 'baru'`. Diganti suara lama bulan depan, atau dibiarkan kalau pemilik merasa sudah mirip. Daftar ulangnya: `naskah-rekam.cjs ulang`.
 - **Rekam ulang Januari 2027** (kredit ElevenLabs baru, suara lama): `O-g-lunge-nama-1` dan `O-gemetar-2`, karena "lunge" terbaca "lunja"/"lunye"; teks rekamannya "lanj" (`PERBAIKI` di `obrolan.js`),
-  subtitle tetap "lunge". Naskahnya rekaman pertama di `prompt/naskah-rekam.html` (`naskah-rekam.cjs ulang`).
+  subtitle tetap "lunge". Naskahnya rekaman pertama di `prompt/naskah-rekam.html` (`naskah-rekam.cjs ulang`). Rekaman terakhir di halaman itu = `V-SAPA-1..5`,
+  sapaan Kak Anti khusus video YouTube (suara Kak Anti, bukan Sekar/Damar); tidak dipakai di permainan.
+- **Gestur yang terpotong kembali pelan** (temuan pemilik 30-12-2026): saat istirahat habis atau dilewati di tengah gestur, sasaran tangan digeser bertahap (`H.alih` di `roh-hidup.js`).
+  `regang` butuh 3 dtk, jadi hanya dipilih kalau jedanya cukup (`LAMA_REGANG`). Ujinya `node uji/uji-peralihan.cjs`. "Mulai!" bertahan 1 dtk sambil gerakan pertama berjalan (`LAMA_ABA`).
+- **Video YouTube** dibuat dari kode, bukan rekam layar: `uji/rekam-video.cjs` + parameter `rekam` (gerbang pembuka tanpa kamera). Intro yang disetujui pemilik 29-12-2026: cuplikan
+  gerakan 3–5 dtk → `V-SAPA` di gerbang dengan info di layar mengikuti ucapannya → masuk gerbang. **Belum dibuat**; menunggu rekaman Januari 2027.
 - Sementara belum direkam, Damar memakai suara laki-laki Edge (Ardi) yang direndahkan (`NADA`; coba nilai lain dengan `?nada=0.7`); Chrome tidak punya suara laki-laki.
 - Deteksi di sesi berdua pemilik (27-12-2026) hanya 3/dtk, 401 ms; di pengujian ±100 ms berdua dan sebabnya belum ditemukan. Menurunkan
   piksel atau gambar/dtk **tidak** mempercepatnya (sudah diukur). `#catatan` kini mencatat lama deteksi per seperempat sesi, baterai, dan

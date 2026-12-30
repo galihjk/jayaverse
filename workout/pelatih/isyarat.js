@@ -3,9 +3,9 @@
 // Tangan: v relatif bahu [ke luar badan, atas, depan] (m), j = arah ibu jari, s = arah siku. Kepala: geleng & angguk (kuat 0..1),
 // leng (miring), tunduk (+ ke bawah), toleh (+ ke rekan). luar = tangan di sisi luar panggung, dalam = tangan di sisi rekan.
 (function () {
-  const PL = window.PL, { sin, cos, abs, min, PI } = Math;
+  const PL = window.PL, { sin, cos, abs, min, max, PI } = Math;
   const K = (v, j, s) => ({ v, j, s }), RAPAT = K([-0.105, -0.40, 0.20], [-0.2, 0.9, 0.3], [0.8, -0.2, -0.7]), PINGGANG = K([0.000, -0.375, 0.045], [0.3, 0.4, -1], [1, -0.1, -0.5]);
-  const ayun = (t, f) => sin(t * f * 2 * PI), naik = (t, d) => { const m = min(1, t / d); return m * m * (3 - 2 * m); };
+  const ayun = (t, f) => sin(t * f * 2 * PI), naik = (t, d) => { const m = max(0, min(1, t / d)); return m * m * (3 - 2 * m); };   // t < 0 = belum mulai; tanpa max(0) sasarannya terlempar bermeter-meter
   PL.ISYARAT = {
     // --- untuk pemain
     sapa: t => ({ luar: K([0.20 + 0.075 * ayun(t, 1.7), 0.27, 0.20], [-0.6, 0.6, 0], [0.5, -1, -0.1]), dalam: RAPAT, leng: 0.10 }),
@@ -21,7 +21,7 @@
     lirik: t => ({ dua: RAPAT, toleh: 0.55 * naik(t, 0.7), leng: 0.08 * naik(t, 0.7) }),
     lemas: t => ({ bahu: 0.07 * ayun(t, 0.6), dua: K([0.10 + 0.02 * ayun(t, 2.4), -0.53, 0.06], [-0.1, 0, 1], [0.4, 0, -1]) }),
     // --- penyambung antarobrolan: melemaskan badan tanpa berkata apa-apa
-    regang: t => ({ dua: K([0.06 - 0.10 * naik(t, 1.1), -0.35 + 0.92 * naik(t, 1.1) * (1 - naik(t - 2.1, 0.9)), 0.12], [-1, 0.2, 0.2], [1, -0.1, 0.2]), tunduk: -0.10 * naik(t, 1), bahu: 0.05 * naik(t, 1) }),
+    regang: t => { const u = naik(t, 1.1) * (1 - naik(t - 2.0, 1.0)), d = 4 * u * (1 - u); return { dua: K([0.06 - 0.10 * u + 0.10 * d, -0.35 + 0.92 * u, 0.12 + 0.20 * d], [-1, 0.2, 0.2], [1, -0.1, 0.2]), tunduk: -0.10 * u, bahu: 0.05 * u }; },   // butuh 3 dtk; permainan memberinya waktu cukup (sela)
     leher: t => ({ dalam: K([0.09, -0.585, 0.04], [-0.1, 0, 1], [0.4, 0, -1]), luar: K([-0.075, 0.075, -0.045], [0, 0.4, -1], [1, -0.3, 0.3]), leng: 0.24 * ayun(t, 0.28), tunduk: 0.08 }),
     kibas: t => ({ dua: K([0.13 + 0.022 * ayun(t, 2.7), -0.55, 0.07 + 0.022 * cos(t * 15)], [-0.1, 0, 1], [0.4, 0, -1]), tunduk: 0.06 }),
     santai: () => ({ luar: PINGGANG, dalam: K([0.10, -0.59, 0.05], [-0.1, 0, 1], [0.4, 0, -1]), leng: 0.06 }),
