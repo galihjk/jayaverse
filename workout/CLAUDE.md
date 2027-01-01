@@ -138,6 +138,34 @@ Halaman sendiri: `judul/dumbbell/index.html`, dibuka dari galeri lewat `halaman`
 - Uji pemain pergi: `PL.Kamera.kosong = true`. Uji: `?otomatis&bisu&tiruan=1|2&pemain=2&laju=3&mulai=pemanasan|1|2|3|jembatan|pendinginan&hanya&n=4&tanpa`. `laju` ≤3 bila memakai
   pemain tiruan. Selesai = `#hasil` tampil; angkanya di `#catatan`. Pemain tiruan kedua sengaja bergerak 62%.
 
+## Membangunkan Pagi (judul ketiga, kardio tanpa alat, dewasa)
+`judul/kardio/`, dibangun 1-1-2027. Alasan lengkap, riset, dan batas buktinya di `judul/kardio/RANCANGAN.md`. **Belum diuji pemilik dengan
+kamera sungguhan dan belum diperiksa instruktur.**
+- **Lagu adalah jam.** `pelatih/irama.js` menjawab "ketukan ke berapa" dari jam AudioContext; pose = fungsi murni dari ketukan
+  (`PL.poseIrama`), jadi gambar yang macet tidak membuat pelatih tertinggal. Jangan menjumlahkan `dt` untuk gerakan pelatih di judul ini.
+- **Gerakan = jadwal mendarat** (`pelatih/gerak-irama.js`): tiap gerakan menyebut kaki mana menapak di ketukan berapa. Telapak yang menapak
+  tidak mungkin meluncur, lompatan mengikuti gravitasi, dan panggul dihitung dari tumpuan. Menambah gerakan = satu entri `GERAK_IRAMA`,
+  tambah patokan di `WAJAR` (`baca-gerak.js`), lalu `uji-irama.cjs`. Satu kalimat = 32 ketukan; gerakan hanya berganti di awal kalimat.
+- **Kait di kode bersama**, semuanya diam bila tidak dipakai: `g.irama` di `roh-hidup.js` (melewati pegas) dan `roh.js` (partikel tangan
+  dibatasi), `PL.dunia` di `roh-lukis.js` (menggantikan langit, lantai, pulau). Mengangkat Langit tidak memuat berkas barunya.
+- **Lagu, kampung, dan sampul dibuat kode** (`lagu.js`, `kampung.js`): lagu Suno yang ada goyah temponya (diukur `uji/ukur-ketukan.cjs`),
+  dan langkah tidak boleh meleset. Mengganti dengan lagu Suno berarti mengukur ketukannya dulu. Lapisan lagu bertambah selama kampung bangun.
+- **Kamera hanya membaca banyaknya gerakan** dalam 4 detik, dibanding wajarnya gerakan itu dan pemanasan pemain sendiri. Tidak ada jumlah langkah,
+  nilai ketukan, atau kalori: deteksi bisa hanya 3 kali per detik. Hasil akhir = waktu bergerak.
+- **Tanpa rasa gagal:** lampu tetap menyala pelan walau pemain diam, sisanya dilengkapi pelatih di akhir tempat; 26 detik tak terbaca = ikut
+  tempo pelatih. Silang tangan 2 detik sambil diam = jeda.
+- **Sekar selalu versi tanpa lompat**; Damar melompat di Bugar, hanya di warung dan lapangan. Sesudah lapangan jalan makin pelan dulu.
+- **Ucapan saat lagu paling panjang 6 kata**, satu per kalimat di luar aba-aba. 4-3-2-1 lewat angka dan bunyi, bukan suara.
+- **Tanpa jeda berhitung waktu** (disetujui pemilik 1-1-2027, sesudah riset SKJ di `RANCANGAN.md`): antartempat ada `peralihan` dua kalimat lagu (jalan sambil
+  tepuk tangan, lalu jalan pelan) di dalam lagu tempat itu sendiri, jadi musik tidak putus. Istirahat lewat Spasi atau silang tangan. **Ajakan minum hanya
+  sebelum mulai dan sesudah selesai sambil duduk**, jangan ditaruh di tengah gerakan. Tidak ada obrolan istirahat di judul ini.
+- Gestur lama, `suara.js`, dan Kak Anti diambil dari `judul/dumbbell/`. **Mengubah berkas itu ikut
+  mengubah judul ini.** Gerbang dan pencari posisi masih salinan; kalau diubah, ubah di kedua `permainan.js`.
+- Lelucon berulangnya alarm Damar (pembuka, lalu dibalas di penutup), bukan galon.
+- Baris tanpa `rekaman` di `naskah.js` memakai suara browser. Daftar rekamnya `judul/kardio/prompt/daftar-rekam.html`.
+- **Uji:** `node workout/uji/uji-irama.cjs` (`--bagian=satu|pasangan|ketukan|judul` untuk dijalankan bersamaan). Sesi penuh ±90 detik:
+  `judul/kardio/index.html?otomatis=1&tiruan=1&bisu=1&laju=16`. Parameter lain di kepala `permainan.js`; `laju` selain 1 mematikan lagu.
+
 ## Pelatih dan panggung (`pelatih/`, dipakai bersama)
 Dipakai permainan, `prototipe/roh.html` (panggung polos dengan tombol), dan `prototipe/uji-kamera.html`. Semua di `window.PL`.
 - `PL.keadaan` mengatur panggung: `gerak`, `w`, `laju`, `jeda`, `zum`, `langit` (0 sore – 1 malam), `pulau` (jenis 0 air terjun, 1 kristal,

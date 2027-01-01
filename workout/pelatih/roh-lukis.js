@@ -284,12 +284,16 @@
         gl.enable(gl.BLEND); gl.blendEquation(gl.MAX); gl.blendFunc(gl.ONE, gl.ONE); kain(2); lukis(2); gl.blendEquation(gl.FUNC_ADD); gl.disable(gl.BLEND); [S.g1, S.g2] = [S.g2, S.g1];
       }
       // 2. dunia
-      gl.bindFramebuffer(gl.FRAMEBUFFER, S.ms); gl.viewport(0, 0, w, h); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(G.latar.p); { const u = G.latar.u; gl.uniform1f(u.uAs, as); gl.uniform1f(u.uT, A.waktu); gl.uniform1f(u.uUfuk, ufuk); gl.uniform1f(u.uPutar, A.putar); gl.uniform1f(u.uNapas, A.napas); gl.uniform1f(u.uLangit, A.langit == null ? 0.5 : A.langit); gl.uniform1f(u.uAngin, min(1, hypot(...A.angin) / 6)); }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, S.ms); gl.viewport(0, 0, w, h); gl.clear(gl.DEPTH_BUFFER_BIT);
+      // PL.dunia(gl, {...}): judul yang punya tempat sendiri (judul/kardio/kampung.js) menggantikan langit, lantai, dan pulau
+      if (PL.dunia) PL.dunia(gl, { A, VP, ufuk, as, w, h, x, y, prog, penuh, tekstur, kosong, vLantai }); else {
+      gl.useProgram(G.latar.p); { const u = G.latar.u; gl.uniform1f(u.uAs, as); gl.uniform1f(u.uT, A.waktu); gl.uniform1f(u.uUfuk, ufuk); gl.uniform1f(u.uPutar, A.putar); gl.uniform1f(u.uNapas, A.napas); gl.uniform1f(u.uLangit, A.langit == null ? 0.5 : A.langit); gl.uniform1f(u.uAngin, min(1, hypot(...A.angin) / 6)); }
       penuh(); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(G.lantai.p); { const u = G.lantai.u; gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniform1f(u.uT, A.waktu); gl.uniform1f(u.uLangit, A.langit == null ? 0.5 : A.langit); gl.uniform4fv(u.uPj, A.lantai.pijak); gl.uniform3fv(u.uWr, A.lantai.warna); gl.uniform4fv(u.uRk, A.lantai.riak); gl.uniform4fv(u.uKk, A.lantai.kaki); }
       gl.bindVertexArray(vLantai); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       if (A.pulau && A.pulau.length) { gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(G.pulau.p); gl.bindVertexArray(kosong); const u = G.pulau.u; gl.uniformMatrix4fv(u.uVP, false, VP); f3(u.uX, x); f3(u.uY, y); gl.uniform1f(u.uT, A.waktu); gl.uniform1f(u.uLangit, A.langit);
         for (const p of A.pulau.slice().sort((a, b) => a.z - b.z)) { gl.uniform3f(u.uPos, p.x, p.y, p.z); gl.uniform1f(u.uS, p.s); gl.uniform1f(u.uJ, p.jenis); gl.uniform1f(u.uHidup, p.hidup); gl.uniform1f(u.uNyala, p.nyala || 0); gl.uniform1f(u.uKabut, p.kabut); gl.uniform1f(u.uAda, p.ada == null ? 1 : p.ada); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } }
-      if (A.aura > 0) { gl.blendFunc(gl.ONE, gl.ONE); gl.useProgram(G.aura.p); tekstur(0, S.r1.t); gl.uniform1i(G.aura.u.uG, 0); gl.uniform1f(G.aura.u.uKuat, A.aura); penuh(); }
+      }
+      if (A.aura > 0) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.useProgram(G.aura.p); tekstur(0, S.r1.t); gl.uniform1i(G.aura.u.uG, 0); gl.uniform1f(G.aura.u.uKuat, A.aura); penuh(); }
       if (A.gema > 0) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(G.gema.p); tekstur(0, S.g1.t); gl.uniform1i(G.gema.u.uG, 0); gl.uniform3fv(G.gema.u.uWr, A.lantai.warna); gl.uniform1f(G.gema.u.uKuat, A.gema); penuh(); }
       // 3. kain dan badan
       gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND); kain(0);

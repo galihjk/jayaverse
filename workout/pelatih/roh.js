@@ -138,7 +138,7 @@
       sendi.forEach((j, k) => { const e = t.jejak[k]; e.push(j.gg); if (e.length > 30) e.shift(); });
       const e = st.efek, kec = sendi.map((j, k) => { const u = t.jejak[k]; return u.length > 1 ? kl(kr(u[u.length - 1], u[u.length - 2]), 1 / dt) : [0, 0, 0]; }), ac = x => (random() - 0.5) * 2 * x;
       const lahir = (laju, f) => { let m = laju * e * dt; m = Math.floor(m) + (random() < m % 1 ? 1 : 0); while (m-- > 0) f(); };
-      kec.forEach((v, k) => lahir(min(90, hypot(...v) * 65), () => partikel.tambah(tb(sendi[k].gg, [ac(.07), ac(.05), ac(.07)]), kl(v, 0.35), 0.6 + random() * 0.9, 0.007 + random() * 0.011, t.aura, 'bara')));
+      kec.forEach((v, k) => lahir(g.irama ? min(9, hypot(...v) * 4) : min(90, hypot(...v) * 65), () => partikel.tambah(tb(sendi[k].gg, [ac(.07), ac(.05), ac(.07)]), kl(v, 0.35), 0.6 + random() * 0.9, 0.007 + random() * 0.011, t.aura, 'bara')));
       // tarik napas: cahaya dari sekeliling mengalir ke dada
       if (H.arahNapas.startsWith('tarik')) lahir(46, () => { const o = random() * 6.28, y = ac(1); partikel.tambah(tb(inti, [cos(o) * 0.62, y * 0.45, sin(o) * 0.62]), [sin(o) * 0.5, 0, -cos(o) * 0.5], 1.1, 0.008 + random() * 0.007, lp(t.aura, [0.8, 0.9, 1], 0.45), 'napas', () => t.inti); });
       // buang napas: semburan lembut dari bibir

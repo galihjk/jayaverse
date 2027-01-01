@@ -37,4 +37,19 @@ JW.DAFTAR_JUDUL = [
       ['Susunan', 'Pemanasan, tiga pulau, jembatan cahaya, pendinginan'],
     ],
   },
+  {
+    id: 'kardio', nama: 'Membangunkan Pagi', halaman: 'judul/kardio/index.html',
+    jenis: 'Olahraga', genre: ['Kardio', 'Kelas dipandu', 'Musik'],
+    cocok: 'Dewasa', durasi: '±20 menit',
+    ringkas: 'Bergerak mengikuti lagu dan nyalakan lampu kampung sampai pagi. Tanpa alat. Versi uji.',
+    deskripsi: 'Kampung Fajar masih gelap. Ikuti langkah Sekar dan Damar mengikuti irama lagu: setiap gerakanmu menyalakan ' +
+      'lampu gang, membuka warung, lalu menerangi lapangan sampai matahari terbit. Tidak ada nilai tepat atau meleset, dan versi ' +
+      'tanpa lompat selalu diperagakan.',
+    rincian: [
+      ['Cocok untuk', 'Orang dewasa sehat, sendiri atau berdua'],
+      ['Perlu disiapkan', 'Sepatu olahraga, air minum, dan lantai rata yang kosong di sekitarmu'],
+      ['Gerakan', 'Jalan, langkah samping, tumit, langkah V, lutut naik, lari kecil, buka-tutup, tekuk lalu raih'],
+      ['Susunan', 'Pemanasan, tiga tempat di kampung tanpa putus (jalan pelan di antaranya), pendinginan'],
+    ],
+  },
 ];

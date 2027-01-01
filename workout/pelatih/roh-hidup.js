@@ -55,8 +55,21 @@
       if (id === 'lirik' && !T.tugas && random() < (santai ? 0.7 : 0.3)) T.balas = 0.45 + random() * 0.6;
     }
     let ulangLama = -1, dalam = 1;
+    // gerakan bertanda `irama` (gerak-irama.js): pose dihitung dari nomor ketukan PL.ketukan, tidak lewat pegas, supaya selalu pas dengan lagu
+    function majuIrama(g, waktu, dt) {
+      const t = H.waktu, p = PL.poseIrama(benih, PL.ketukan || 0, t); H.jam += dt; H.tugas = null;
+      H.vNapas += (14 * (0.5 + 0.45 * sin(t * 2.1 + benih) - H.napas) - 7 * H.vNapas) * dt; H.napas += H.vNapas * dt; const n = H.napas - 0.4; p.dada -= 0.05 * n; p.bahu += 0.03 * n;
+      // dari gerakan berpegas: badan dan tangan menyusul dalam setengah detik; telapak langsung ikut jadwal
+      if (!H.irama) { H.irama = { t: 0, dari: H.x ? structuredClone(H.x) : null }; } const m = H.irama; m.t += dt; let q = p; if (m.dari && m.t < 0.55) { q = PL.campurPose(m.dari, p, halus(0, 0.55, m.t)); }
+      H.vAngguk += (-150 * H.angguk - 13 * H.vAngguk) * min(dt, 0.02); H.angguk += H.vAngguk * min(dt, 0.02);
+      const bicara = PL.giliran === benih, lafal = bicara ? PL.kuatSuara ? PL.kuatSuara() : (0.45 + 0.55 * Math.abs(sin(t * 11 + sin(t * 3.1) * 2))) * halus(-0.75, -0.35, sin(t * 2.3 + sin(t * 0.9))) : 0; H.suara += (lafal - H.suara) * min(1, dt * 18);
+      H.toleh = (H.toleh || 0) + ((bicara ? jepit(H.keKamera || 0, -0.6, 0.6) : 0.10 * riak(t * 0.5, benih + 7) + (sin(t * 0.37 + benih * 2.4) > 0.93 ? 0.4 : 0)) - (H.toleh || 0)) * min(1, dt * 4); H.tengok = H.toleh; H.leng += ((benih ? 0.05 : 0.03) * sin((PL.ketukan || 0) * PI / 2 + benih) - H.leng) * min(1, dt * 6);
+      H.beban += (0 - H.beban) * min(1, dt * 5); H.lantai = PL.alat === 'lantai' ? 1 : 0; H.tenaga += (0.55 - H.tenaga) * min(1, dt * 2); H.tawa = 0; H.tSikap = 9; H.sikap = 'gerak'; H.kunciIs = 'gerak|'; H.alih = null; H.arahNapas = ''; H.buang = false; H.u = 0;
+      H.x = q; H.v = nol(q); return H.fase = PL.fase(g, 0);
+    }
     H.maju = function (g, w, waktu, dt) {
       H.waktu += dt;
+      if (g.irama && PL.jadwal) return majuIrama(g, waktu, dt); H.irama = null;
       // sasaran diambil sedikit di depan waktu isyarat, karena pegas selalu menyusul
       // saat istirahat tiap pelatih memakai jamnya sendiri; pelatih pertama tetap mengikuti petunjuk napas di layar.
       // saat latihan selisihnya kecil dan berubah-ubah, supaya tetap jelas ditiru tetapi tidak seperti satu mesin
